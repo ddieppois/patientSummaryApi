@@ -1,5 +1,6 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.oscarServices;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.OscarFhirProperties;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.oscarModels.PractitionerData;
@@ -7,7 +8,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.RestClientException;
 
 @Service
 @Slf4j
@@ -19,8 +25,7 @@ public class PractitionerOscarDataService extends AbstractOscarDataService imple
 
     @Override
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
-        if (!StringUtils.isEmpty(patientSummaryResponse.getPatientDemographicData().getFamilyDoctorReference())) {
-            patientSummaryResponse.setPractitionerId(patientSummaryResponse.getPatientDemographicData().getFamilyDoctorReference());
+        if (!StringUtils.isEmpty(patientSummaryResponse.getPractitionerId())) {
             String fullUrl = oscarFhirProperties.getServerBaseUrl() + oscarFhirProperties.getEndpointPractitioner() + "/" + patientSummaryResponse.getPractitionerId();
 
             HttpHeaders headers = new HttpHeaders();
@@ -29,9 +34,56 @@ public class PractitionerOscarDataService extends AbstractOscarDataService imple
 
             PractitionerData practitionerData = new PractitionerData();
 
+            try {
+                ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
+                practitionerData = mapResponseToPractitionerData(response.getBody(), practitionerData);
+            } catch (HttpClientErrorException | HttpServerErrorException e) {
+                log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
+            } catch (RestClientException e) {
+                log.error("Error occurred while making REST call: {}", e.getMessage());
+            } catch (Exception e) {
+                log.error("An unexpected error occurred: {}", e.getMessage());
+            }
 
+            patientSummaryResponse.setPractitionerData(practitionerData);
         } else {
-            log.error("No family doctor reference found for patient: {}", patientSummaryResponse.getPatientId());
+            log.error("No practitioner reference found for patient: {}", patientSummaryResponse.getPatientId());
+        }
+    }
+
+    private PractitionerData mapResponseToPractitionerData(String response, PractitionerData practitionerData) {
+        try {
+            JsonNode rootNode = objectMapper.readTree(response);
+
+            mapName(rootNode, practitionerData);
+            mapQualification(rootNode, practitionerData);
+
+            return practitionerData;
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to map response to PractitionerData", e);
+        }
+    }
+
+    private void mapName(JsonNode rootNode, PractitionerData practitionerData) {
+        JsonNode nameArray = rootNode.path("name");
+        for (JsonNode nameNode : nameArray) {
+            String use = nameNode.path("use").asText();
+
+            if ("official".equals(use)) {
+                practitionerData.setLastName(nameNode.path("family").asText());
+                practitionerData.setFirstName(nameNode.path("given").get(0).asText());
+            }
+        }
+    }
+
+    private void mapQualification(JsonNode rootNode, PractitionerData practitionerData) {
+        JsonNode extensionArray = rootNode.path("extension");
+        for (JsonNode extensionNode : extensionArray) {
+            String url = extensionNode.path("url").asText();
+
+            if ("https://apps.health/Pratitioner/provider-type".equals(url)) {
+                practitionerData.setQualification(extensionNode.path("valueCodeableConcept").path("text").asText());
+            }
         }
     }
 }

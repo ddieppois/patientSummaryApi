@@ -9,7 +9,7 @@ public class PractitionerData {
     private String msp;
     private String qualification;
     private String phone;
-    private String primaryCareProvider;
+    private boolean primaryCareProvider;
     private String address;
     private String fax;
 }

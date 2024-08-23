@@ -5,6 +5,7 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.OscarFhirPropert
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.oscarModels.PatientDemographicData;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -45,6 +46,12 @@ public class PatientOscarDataService extends AbstractOscarDataService implements
             log.error("An unexpected error occurred: {}", e.getMessage());
         }
 
+        if (StringUtils.isNoneEmpty(patientDemographicData.getFamilyDoctorReference())) {
+            patientSummaryResponse.setPractitionerId(patientDemographicData.getFamilyDoctorReference());
+        } else if (StringUtils.isNoneEmpty(patientDemographicData.getReferralDoctorReference())) {
+            patientSummaryResponse.setPractitionerId(patientDemographicData.getReferralDoctorReference());
+        }
+
         patientSummaryResponse.setPatientDemographicData(patientDemographicData);
     }
 
@@ -60,7 +67,6 @@ public class PatientOscarDataService extends AbstractOscarDataService implements
             mapAddress(rootNode, patientDemographicData);
             mapLanguageAndInterpreter(rootNode, patientDemographicData);
             mapTelecom(rootNode, patientDemographicData);
-            mapMaritalStatus(rootNode, patientDemographicData);
 
             return patientDemographicData;
 
@@ -165,13 +171,6 @@ public class PatientOscarDataService extends AbstractOscarDataService implements
             } else if ("mobile".equals(use)) {
                 patientDemographicData.setCellPhone(value);
             }
-        }
-    }
-
-    private void mapMaritalStatus(JsonNode rootNode, PatientDemographicData patientDemographicData) {
-        JsonNode maritalStatusNode = rootNode.path("maritalStatus");
-        if (maritalStatusNode != null) {
-            patientDemographicData.setNotes("Marital Status: " + maritalStatusNode.path("text").asText());
         }
     }
 
