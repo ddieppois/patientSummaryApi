@@ -1,0 +1,178 @@
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.oscarServices;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.OscarFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.oscarModels.PatientDemographicData;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.RestClientException;
+
+import java.time.LocalDate;
+
+@Service
+@Slf4j
+public class PatientOscarDataService extends AbstractOscarDataService implements OscarDataService {
+
+    public PatientOscarDataService(OscarFhirProperties oscarFhirProperties) {
+        super(oscarFhirProperties);
+    }
+
+    public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+        String fullUrl = oscarFhirProperties.getServerBaseUrl() + oscarFhirProperties.getEndpointPatient() + "/" + patientSummaryResponse.getPatientId();
+        log.info("Requesting patient data from URL: {}", fullUrl);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", authorizationHeader);
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+
+        PatientDemographicData patientDemographicData = new PatientDemographicData();
+
+        try {
+            ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
+            patientDemographicData = mapResponseToPatientData(response.getBody(), patientDemographicData);
+        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
+        } catch (RestClientException e) {
+            log.error("Error occurred while making REST call: {}", e.getMessage());
+        } catch (Exception e) {
+            log.error("An unexpected error occurred: {}", e.getMessage());
+        }
+
+        patientSummaryResponse.setPatientDemographicData(patientDemographicData);
+    }
+
+    private PatientDemographicData mapResponseToPatientData(String response, PatientDemographicData patientDemographicData) {
+        try {
+            JsonNode rootNode = objectMapper.readTree(response);
+
+            mapNames(rootNode, patientDemographicData);
+            mapPractitionerReferences(rootNode, patientDemographicData);
+            mapHealthNumber(rootNode, patientDemographicData);
+            mapDob(rootNode, patientDemographicData);
+            mapGender(rootNode, patientDemographicData);
+            mapAddress(rootNode, patientDemographicData);
+            mapLanguageAndInterpreter(rootNode, patientDemographicData);
+            mapTelecom(rootNode, patientDemographicData);
+            mapMaritalStatus(rootNode, patientDemographicData);
+
+            return patientDemographicData;
+
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to map response to PatientData", e);
+        }
+    }
+
+    private void mapNames(JsonNode rootNode, PatientDemographicData patientDemographicData) {
+        JsonNode nameArray = rootNode.path("name");
+        for (JsonNode nameNode : nameArray) {
+            String use = nameNode.path("use").asText();
+
+            if ("official".equals(use)) {
+                patientDemographicData.setLastName(nameNode.path("family").asText());
+                patientDemographicData.setFirstName(nameNode.path("given").get(0).asText());
+            }
+
+            if ("usual".equals(use)) {
+                patientDemographicData.setNameUsed(nameNode.path("given").get(0).asText());
+            }
+        }
+
+        if (patientDemographicData.getNameUsed() == null) {
+            patientDemographicData.setNameUsed(patientDemographicData.getFirstName());
+        }
+    }
+
+    private void mapPractitionerReferences(JsonNode rootNode, PatientDemographicData patientDemographicData) {
+        JsonNode generalPractitionerArray = rootNode.path("generalPractitioner");
+        for (JsonNode practitionerNode : generalPractitionerArray) {
+            String reference = practitionerNode.path("reference").asText();
+
+            String practitionerId = reference.replace("Practitioner/", "");
+
+            JsonNode extensionArray = practitionerNode.path("extension");
+            for (JsonNode extensionNode : extensionArray) {
+                String url = extensionNode.path("url").asText();
+
+                if ("https://apps.health/Patient/isFamilyDoctor".equals(url) && extensionNode.path("valueBoolean").asBoolean()) {
+                    patientDemographicData.setFamilyDoctorReference(practitionerId);
+                }
+
+                if ("https://apps.health/Patient/isReferralDoctor".equals(url) && extensionNode.path("valueBoolean").asBoolean()) {
+                    patientDemographicData.setReferralDoctorReference(practitionerId);
+                }
+            }
+        }
+    }
+
+    private void mapHealthNumber(JsonNode rootNode, PatientDemographicData patientDemographicData) {
+        JsonNode identifierArray = rootNode.path("identifier");
+        for (JsonNode identifierNode : identifierArray) {
+            JsonNode typeNode = identifierNode.path("type");
+            JsonNode codingArray = typeNode.path("coding");
+            for (JsonNode codingNode : codingArray) {
+                String code = codingNode.path("code").asText();
+                if ("hin".equalsIgnoreCase(code)) {
+                    String healthNumber = identifierNode.path("value").asText();
+                    patientDemographicData.setHealthNumber(healthNumber);
+                    return;
+                }
+            }
+        }
+    }
+
+    private void mapDob(JsonNode rootNode, PatientDemographicData patientDemographicData) {
+        String birthDate = rootNode.path("birthDate").asText();
+        if (birthDate != null && !birthDate.isEmpty()) {
+            patientDemographicData.setDob(LocalDate.parse(birthDate, DATE_FORMATTER));
+        }
+    }
+
+    private void mapGender(JsonNode rootNode, PatientDemographicData patientDemographicData) {
+        patientDemographicData.setGender(rootNode.path("gender").asText());
+    }
+
+    private void mapAddress(JsonNode rootNode, PatientDemographicData patientDemographicData) {
+        JsonNode addressNode = rootNode.path("address").get(0);
+        String line = addressNode.path("line").get(0).asText();
+        String city = addressNode.path("city").asText();
+        String state = addressNode.path("state").asText();
+        String postalCode = addressNode.path("postalCode").asText();
+        String country = addressNode.path("country").asText();
+        String fullAddress = line + ", " + city + ", " + state + " " + postalCode + ", " + country;
+        patientDemographicData.setAddress(fullAddress);
+    }
+
+    private void mapLanguageAndInterpreter(JsonNode rootNode, PatientDemographicData patientDemographicData) {
+        JsonNode communicationNode = rootNode.path("communication").get(0);
+        patientDemographicData.setPreferredLanguage(communicationNode.path("language").path("text").asText());
+    }
+
+    private void mapTelecom(JsonNode rootNode, PatientDemographicData patientDemographicData) {
+        JsonNode telecomArray = rootNode.path("telecom");
+        for (JsonNode telecomNode : telecomArray) {
+            String value = telecomNode.path("value").asText();
+            String use = telecomNode.path("use").asText();
+
+            if ("home".equals(use)) {
+                patientDemographicData.setHomePhone(value);
+            } else if ("mobile".equals(use)) {
+                patientDemographicData.setCellPhone(value);
+            }
+        }
+    }
+
+    private void mapMaritalStatus(JsonNode rootNode, PatientDemographicData patientDemographicData) {
+        JsonNode maritalStatusNode = rootNode.path("maritalStatus");
+        if (maritalStatusNode != null) {
+            patientDemographicData.setNotes("Marital Status: " + maritalStatusNode.path("text").asText());
+        }
+    }
+
+}
