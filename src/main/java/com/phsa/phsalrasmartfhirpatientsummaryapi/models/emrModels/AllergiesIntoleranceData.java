@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.models.oscarModels;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels;
 
 import lombok.Data;
 

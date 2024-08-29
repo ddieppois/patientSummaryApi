@@ -1,9 +1,9 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.oscarServices;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.OscarFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.oscarModels.PractitionerData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PractitionerData;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpEntity;
@@ -17,16 +17,16 @@ import org.springframework.web.client.RestClientException;
 
 @Service
 @Slf4j
-public class PractitionerOscarDataService extends AbstractOscarDataService implements OscarDataService {
+public class PractitionerEmrDataService extends AbstractEmrDataService implements EmrDataService {
 
-    public PractitionerOscarDataService(OscarFhirProperties oscarFhirProperties) {
-        super(oscarFhirProperties);
+    public PractitionerEmrDataService(EmrFhirProperties emrFhirProperties) {
+        super(emrFhirProperties);
     }
 
     @Override
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         if (!StringUtils.isEmpty(patientSummaryResponse.getPractitionerId())) {
-            String fullUrl = oscarFhirProperties.getServerBaseUrl() + oscarFhirProperties.getPractitionerEndpoint() + "/" + patientSummaryResponse.getPractitionerId();
+            String fullUrl = emrFhirProperties.getServerBaseUrl() + emrFhirProperties.getPractitionerEndpoint() + "/" + patientSummaryResponse.getPractitionerId();
 
             HttpHeaders headers = new HttpHeaders();
             headers.set("Authorization", authorizationHeader);

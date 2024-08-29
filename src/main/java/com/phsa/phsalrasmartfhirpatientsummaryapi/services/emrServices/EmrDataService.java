@@ -1,7 +1,7 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.oscarServices;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 
-public interface OscarDataService {
+public interface EmrDataService {
     void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader);
 }

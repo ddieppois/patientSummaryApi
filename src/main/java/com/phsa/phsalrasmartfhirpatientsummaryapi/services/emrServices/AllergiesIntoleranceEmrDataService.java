@@ -1,9 +1,9 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.oscarServices;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.OscarFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.oscarModels.AllergiesIntoleranceData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.AllergiesIntoleranceData;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -21,17 +21,17 @@ import java.util.List;
 
 @Service
 @Slf4j
-public class AllergiesIntoleranceOscarDataService extends AbstractOscarDataService implements OscarDataService {
+public class AllergiesIntoleranceEmrDataService extends AbstractEmrDataService implements EmrDataService {
 
     protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
-    public AllergiesIntoleranceOscarDataService(OscarFhirProperties oscarFhirProperties) {
-        super(oscarFhirProperties);
+    public AllergiesIntoleranceEmrDataService(EmrFhirProperties emrFhirProperties) {
+        super(emrFhirProperties);
     }
 
     @Override
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
-        String fullUrl = oscarFhirProperties.getServerBaseUrl() + oscarFhirProperties.getAllergyIntoleranceEndpoint() + "?patient.id=" + patientSummaryResponse.getPatientId();
+        String fullUrl = emrFhirProperties.getServerBaseUrl() + emrFhirProperties.getAllergyIntoleranceEndpoint() + "?patient.id=" + patientSummaryResponse.getPatientId();
         log.info("Requesting allergies and intolerances data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();

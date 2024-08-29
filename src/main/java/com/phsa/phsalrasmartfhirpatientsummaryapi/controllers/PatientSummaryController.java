@@ -1,9 +1,7 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.controllers;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.oscarModels.PatientDemographicData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.PatientResponseProcessor;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.oscarServices.PatientOscarDataService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

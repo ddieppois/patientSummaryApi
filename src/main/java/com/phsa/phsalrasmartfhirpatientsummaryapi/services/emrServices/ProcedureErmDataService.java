@@ -1,9 +1,9 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.oscarServices;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.OscarFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.oscarModels.ProcedureData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ProcedureData;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -21,17 +21,17 @@ import java.util.List;
 
 @Service
 @Slf4j
-public class ProcedureErmDataService extends AbstractOscarDataService implements OscarDataService {
+public class ProcedureErmDataService extends AbstractEmrDataService implements EmrDataService {
 
     protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
-    public ProcedureErmDataService(OscarFhirProperties oscarFhirProperties) {
-        super(oscarFhirProperties);
+    public ProcedureErmDataService(EmrFhirProperties emrFhirProperties) {
+        super(emrFhirProperties);
     }
 
     @Override
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
-        String fullUrl = oscarFhirProperties.getServerBaseUrl() + oscarFhirProperties.getProcedureEndpoint() + "?patient.id=" + patientSummaryResponse.getPatientId();
+        String fullUrl = emrFhirProperties.getServerBaseUrl() + emrFhirProperties.getProcedureEndpoint() + "?patient.id=" + patientSummaryResponse.getPatientId();
         log.info("Requesting procedures data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();

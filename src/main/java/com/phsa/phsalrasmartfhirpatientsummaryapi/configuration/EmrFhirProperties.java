@@ -6,17 +6,19 @@ import org.springframework.stereotype.Component;
 
 @Component
 @Getter
-public class OscarFhirProperties {
+public class EmrFhirProperties {
 
-    @Value("${oscar.fhir.server.base.url}")
+    @Value("${emr.fhir.server.base.url}")
     private String serverBaseUrl;
-    @Value("${oscar.fhir.endpoint.patient}")
+    @Value("${emr.fhir.endpoint.patient}")
     private String patientEndpoint;
-    @Value("${oscar.fhir.endpoint.practitioner}")
+    @Value("${emr.fhir.endpoint.practitioner}")
     private String practitionerEndpoint;
-    @Value("${oscar.fhir.endpoint.allergyIntolerance}")
+    @Value("${emr.fhir.endpoint.allergyIntolerance}")
     private String allergyIntoleranceEndpoint;
-    @Value("${oscar.fhir.endpoint.procedure}")
+    @Value("${emr.fhir.endpoint.procedure}")
     private String procedureEndpoint;
+    @Value("${emr.fhir.endpoint.immunization}")
+    private String immunizationEndpoint;
 
 }

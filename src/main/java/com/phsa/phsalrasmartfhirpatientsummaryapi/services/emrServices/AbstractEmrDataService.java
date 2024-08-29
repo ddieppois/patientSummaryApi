@@ -1,19 +1,19 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.oscarServices;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.OscarFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.format.DateTimeFormatter;
 
-public class AbstractOscarDataService {
-    protected final OscarFhirProperties oscarFhirProperties;
+public class AbstractEmrDataService {
+    protected final EmrFhirProperties emrFhirProperties;
     protected final RestTemplate restTemplate;
     protected final ObjectMapper objectMapper;
     protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_DATE;
 
-    public AbstractOscarDataService(OscarFhirProperties oscarFhirProperties) {
-        this.oscarFhirProperties = oscarFhirProperties;
+    public AbstractEmrDataService(EmrFhirProperties emrFhirProperties) {
+        this.emrFhirProperties = emrFhirProperties;
         this.restTemplate = new RestTemplate();
         this.objectMapper = new ObjectMapper();
     }
