@@ -1,0 +1,98 @@
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.oscarServices;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.OscarFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.oscarModels.ProcedureData;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.RestClientException;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@Slf4j
+public class ProcedureErmDataService extends AbstractOscarDataService implements OscarDataService {
+
+    protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
+
+    public ProcedureErmDataService(OscarFhirProperties oscarFhirProperties) {
+        super(oscarFhirProperties);
+    }
+
+    @Override
+    public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+        String fullUrl = oscarFhirProperties.getServerBaseUrl() + oscarFhirProperties.getProcedureEndpoint() + "?patient.id=" + patientSummaryResponse.getPatientId();
+        log.info("Requesting procedures data from URL: {}", fullUrl);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", authorizationHeader);
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+
+        try {
+            ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
+            List<ProcedureData> procedureDataList = mapResponseToProcedureData(response.getBody());
+
+            patientSummaryResponse.setProcedureData(procedureDataList);
+
+        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
+        } catch (RestClientException e) {
+            log.error("Error occurred while making REST call: {}", e.getMessage());
+        } catch (Exception e) {
+            log.error("An unexpected error occurred: {}", e.getMessage());
+        }
+    }
+
+    private List<ProcedureData> mapResponseToProcedureData(String response) {
+        List<ProcedureData> procedureDataList = new ArrayList<>();
+
+        try {
+            JsonNode rootNode = objectMapper.readTree(response);
+            JsonNode entries = rootNode.path("entry");
+
+            if (entries.isArray()) {
+                for (JsonNode entry : entries) {
+                    JsonNode resource = entry.path("resource");
+                    ProcedureData procedureData = new ProcedureData();
+
+                    // Map procedure code or category to `procedure`
+                    JsonNode codeNode = resource.path("code");
+                    if (!codeNode.path("text").isMissingNode()) {
+                        procedureData.setProcedure(codeNode.path("text").asText());
+                    } else if (!resource.path("category").path("text").isMissingNode()) {
+                        procedureData.setProcedure(resource.path("category").path("text").asText());
+                    }
+
+                    // Map performedDateTime to `datePerformed`
+                    String performedDateTime = resource.path("performedDateTime").asText();
+                    if (!performedDateTime.isEmpty()) {
+                        procedureData.setDatePerformed(LocalDate.parse(performedDateTime, DATE_FORMATTER));
+                    }
+
+                    // Map note
+                    JsonNode noteArray = resource.path("note");
+                    if (noteArray.isArray() && noteArray.size() > 0) {
+                        procedureData.setNote(noteArray.get(0).path("text").asText());
+                    }
+
+                    procedureDataList.add(procedureData);
+                }
+            }
+
+            return procedureDataList;
+
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to map response to ProcedureData", e);
+        }
+    }
+}

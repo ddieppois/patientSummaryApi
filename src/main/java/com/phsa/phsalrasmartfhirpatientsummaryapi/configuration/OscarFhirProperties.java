@@ -16,5 +16,7 @@ public class OscarFhirProperties {
     private String practitionerEndpoint;
     @Value("${oscar.fhir.endpoint.allergyIntolerance}")
     private String allergyIntoleranceEndpoint;
+    @Value("${oscar.fhir.endpoint.procedure}")
+    private String procedureEndpoint;
 
 }
