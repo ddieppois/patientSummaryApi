@@ -26,7 +26,7 @@ public class PractitionerOscarDataService extends AbstractOscarDataService imple
     @Override
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         if (!StringUtils.isEmpty(patientSummaryResponse.getPractitionerId())) {
-            String fullUrl = oscarFhirProperties.getServerBaseUrl() + oscarFhirProperties.getEndpointPractitioner() + "/" + patientSummaryResponse.getPractitionerId();
+            String fullUrl = oscarFhirProperties.getServerBaseUrl() + oscarFhirProperties.getPractitionerEndpoint() + "/" + patientSummaryResponse.getPractitionerId();
 
             HttpHeaders headers = new HttpHeaders();
             headers.set("Authorization", authorizationHeader);

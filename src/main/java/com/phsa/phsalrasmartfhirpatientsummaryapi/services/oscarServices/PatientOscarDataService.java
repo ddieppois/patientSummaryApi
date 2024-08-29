@@ -26,7 +26,7 @@ public class PatientOscarDataService extends AbstractOscarDataService implements
     }
 
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
-        String fullUrl = oscarFhirProperties.getServerBaseUrl() + oscarFhirProperties.getEndpointPatient() + "/" + patientSummaryResponse.getPatientId();
+        String fullUrl = oscarFhirProperties.getServerBaseUrl() + oscarFhirProperties.getPatientEndpoint() + "/" + patientSummaryResponse.getPatientId();
         log.info("Requesting patient data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
