@@ -17,7 +17,7 @@ public class PatientDemographicData {
     private String homePhone;
     private String email;
     private String preferredLanguage;
-    private Boolean interpreterNeeded;
+    private boolean interpreterNeeded;
     private String address;
     private String familyContact;
     private String relationship;

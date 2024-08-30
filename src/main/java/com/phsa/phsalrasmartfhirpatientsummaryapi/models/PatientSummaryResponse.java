@@ -2,10 +2,12 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.models;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.*;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Data
+@NoArgsConstructor
 public class PatientSummaryResponse {
     private String patientId;
     private PatientDemographicData patientDemographicData;

@@ -9,5 +9,5 @@ public class ProblemData {
     private String problem;
     private LocalDate onsetDate;
     private String note;
-    private Boolean active;
+    private boolean active;
 }
