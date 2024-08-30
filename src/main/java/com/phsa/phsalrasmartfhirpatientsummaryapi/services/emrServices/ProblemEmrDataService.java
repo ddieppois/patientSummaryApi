@@ -1,0 +1,99 @@
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ProblemData;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.RestClientException;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@Slf4j
+public class ProblemEmrDataService extends AbstractEmrDataService implements EmrDataService {
+
+    protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
+
+    public ProblemEmrDataService(EmrFhirProperties emrFhirProperties) {
+        super(emrFhirProperties);
+    }
+
+    @Override
+    public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+        String fullUrl = emrFhirProperties.getServerBaseUrl() + emrFhirProperties.getConditionEndpoint() + "?patient.id=" + patientSummaryResponse.getPatientId();
+        log.info("Requesting problems data from URL: {}", fullUrl);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", authorizationHeader);
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+
+        try {
+            ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
+            List<ProblemData> problemDataList = mapResponseToProblemData(response.getBody());
+
+            patientSummaryResponse.setProblemData(problemDataList);
+
+        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
+        } catch (RestClientException e) {
+            log.error("Error occurred while making REST call: {}", e.getMessage());
+        } catch (Exception e) {
+            log.error("An unexpected error occurred: {}", e.getMessage());
+        }
+    }
+
+    private List<ProblemData> mapResponseToProblemData(String response) {
+        List<ProblemData> problemDataList = new ArrayList<>();
+
+        try {
+            JsonNode rootNode = objectMapper.readTree(response);
+            JsonNode entries = rootNode.path("entry");
+
+            if (entries.isArray()) {
+                for (JsonNode entry : entries) {
+                    JsonNode resource = entry.path("resource");
+                    ProblemData problemData = new ProblemData();
+
+                    // Map problem field (using system + code)
+                    JsonNode codeNode = resource.path("code").path("coding");
+                    if (codeNode.isArray() && codeNode.size() > 0) {
+                        String system = codeNode.get(0).path("system").asText();
+                        String code = codeNode.get(0).path("code").asText();
+                        problemData.setProblem(system + " " + code);
+                    }
+
+                    // Map onsetDate (using recordedDate)
+                    String recordedDate = resource.path("recordedDate").asText();
+                    if (!recordedDate.isEmpty()) {
+                        problemData.setOnsetDate(LocalDate.parse(recordedDate, DATE_FORMATTER));
+                    }
+
+                    // Map active field (using clinicalStatus)
+                    JsonNode clinicalStatusNode = resource.path("clinicalStatus").path("coding");
+                    if (clinicalStatusNode.isArray() && clinicalStatusNode.size() > 0) {
+                        String clinicalStatus = clinicalStatusNode.get(0).path("code").asText();
+                        problemData.setActive("active".equalsIgnoreCase(clinicalStatus));
+                    }
+
+                    problemDataList.add(problemData);
+                }
+            }
+
+            return problemDataList;
+
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to map response to ProblemData", e);
+        }
+    }
+}

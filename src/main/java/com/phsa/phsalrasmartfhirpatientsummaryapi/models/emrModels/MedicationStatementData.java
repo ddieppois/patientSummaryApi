@@ -1,0 +1,17 @@
+package com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels;
+
+import lombok.Data;
+
+import java.time.LocalDate;
+
+@Data
+public class MedicationStatementData {
+    private String medication;
+    private String dose;
+    private String unit;
+    private String frequency;
+    private boolean prn;
+    private String indication;
+    private LocalDate startDate;
+    private LocalDate endDate;
+}

@@ -1,10 +1,7 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices.AllergiesIntoleranceEmrDataService;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices.PatientEmrDataService;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices.PractitionerEmrDataService;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices.ProcedureErmDataService;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices.*;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -14,15 +11,21 @@ public class PatientResponseProcessor {
     private PractitionerEmrDataService practitionerEmrDataService;
     private AllergiesIntoleranceEmrDataService allergiesIntoleranceEmrDataService;
     private ProcedureErmDataService procedureErmDataService;
+    private MedicationEmrDataService medicationEmrDataService;
+    private ProblemEmrDataService problemEmrDataService;
 
     public PatientResponseProcessor(PatientEmrDataService patientEmrDataService,
                                     PractitionerEmrDataService practitionerEmrDataService,
                                     AllergiesIntoleranceEmrDataService allergiesIntoleranceEmrDataService,
-                                    ProcedureErmDataService procedureErmDataService) {
+                                    ProcedureErmDataService procedureErmDataService,
+                                    MedicationEmrDataService medicationEmrDataService,
+                                    ProblemEmrDataService problemEmrDataService) {
         this.patientEmrDataService = patientEmrDataService;
         this.practitionerEmrDataService = practitionerEmrDataService;
         this.allergiesIntoleranceEmrDataService = allergiesIntoleranceEmrDataService;
         this.procedureErmDataService = procedureErmDataService;
+        this.medicationEmrDataService = medicationEmrDataService;
+        this.problemEmrDataService = problemEmrDataService;
     }
 
     public PatientSummaryResponse processPatientSummaryResponse(String patientId, String authorizationHeader) {
@@ -31,6 +34,8 @@ public class PatientResponseProcessor {
         practitionerEmrDataService.processData(patientSummaryResponse, authorizationHeader);
         allergiesIntoleranceEmrDataService.processData(patientSummaryResponse, authorizationHeader);
         procedureErmDataService.processData(patientSummaryResponse, authorizationHeader);
+        medicationEmrDataService.processData(patientSummaryResponse, authorizationHeader);
+        problemEmrDataService.processData(patientSummaryResponse, authorizationHeader);
         return patientSummaryResponse;
     }
 }
