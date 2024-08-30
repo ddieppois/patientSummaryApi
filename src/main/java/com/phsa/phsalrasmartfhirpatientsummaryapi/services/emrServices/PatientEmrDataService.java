@@ -48,8 +48,8 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
 
         if (StringUtils.isNoneEmpty(patientDemographicData.getFamilyDoctorReference())) {
             patientSummaryResponse.setPractitionerId(patientDemographicData.getFamilyDoctorReference());
-        } else if (StringUtils.isNoneEmpty(patientDemographicData.getReferralDoctorReference())) {
-            patientSummaryResponse.setPractitionerId(patientDemographicData.getReferralDoctorReference());
+        } else if (StringUtils.isNoneEmpty(patientDemographicData.getDefaultDoctorReference())) {
+            patientSummaryResponse.setPractitionerId(patientDemographicData.getDefaultDoctorReference());
         }
 
         patientSummaryResponse.setPatientDemographicData(patientDemographicData);
@@ -97,9 +97,10 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
 
     private void mapPractitionerReferences(JsonNode rootNode, PatientDemographicData patientDemographicData) {
         JsonNode generalPractitionerArray = rootNode.path("generalPractitioner");
+        boolean familyDoctorFound = false;
+
         for (JsonNode practitionerNode : generalPractitionerArray) {
             String reference = practitionerNode.path("reference").asText();
-
             String practitionerId = reference.replace("Practitioner/", "");
 
             JsonNode extensionArray = practitionerNode.path("extension");
@@ -108,14 +109,23 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
 
                 if ("https://apps.health/Patient/isFamilyDoctor".equals(url) && extensionNode.path("valueBoolean").asBoolean()) {
                     patientDemographicData.setFamilyDoctorReference(practitionerId);
-                }
-
-                if ("https://apps.health/Patient/isReferralDoctor".equals(url) && extensionNode.path("valueBoolean").asBoolean()) {
-                    patientDemographicData.setReferralDoctorReference(practitionerId);
+                    familyDoctorFound = true;
+                    break;
                 }
             }
+
+            if (familyDoctorFound) {
+                break;
+            }
+        }
+
+        if (!familyDoctorFound && generalPractitionerArray.size() > 0) {
+            JsonNode firstPractitionerNode = generalPractitionerArray.get(0);
+            String defaultPractitionerReference = firstPractitionerNode.path("reference").asText().replace("Practitioner/", "");
+            patientDemographicData.setDefaultDoctorReference(defaultPractitionerReference);
         }
     }
+
 
     private void mapHealthNumber(JsonNode rootNode, PatientDemographicData patientDemographicData) {
         JsonNode identifierArray = rootNode.path("identifier");

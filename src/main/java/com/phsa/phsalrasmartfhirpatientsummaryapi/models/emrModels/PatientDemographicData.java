@@ -24,5 +24,5 @@ public class PatientDemographicData {
     private String familyPhone;
     private String notes;
     private String familyDoctorReference;
-    private String referralDoctorReference;
+    private String defaultDoctorReference;
 }
