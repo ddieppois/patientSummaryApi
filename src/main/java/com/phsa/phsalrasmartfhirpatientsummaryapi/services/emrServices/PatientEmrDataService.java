@@ -67,6 +67,8 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
             mapAddress(rootNode, patientDemographicData);
             mapLanguageAndInterpreter(rootNode, patientDemographicData);
             mapTelecom(rootNode, patientDemographicData);
+            mapFamilyContact(rootNode, patientDemographicData);
+            mapNotes(rootNode, patientDemographicData);
 
             return patientDemographicData;
 
@@ -126,7 +128,6 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
         }
     }
 
-
     private void mapHealthNumber(JsonNode rootNode, PatientDemographicData patientDemographicData) {
         JsonNode identifierArray = rootNode.path("identifier");
         for (JsonNode identifierNode : identifierArray) {
@@ -175,13 +176,82 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
         for (JsonNode telecomNode : telecomArray) {
             String value = telecomNode.path("value").asText();
             String use = telecomNode.path("use").asText();
+            String system = telecomNode.path("system").asText();
 
-            if ("home".equals(use)) {
+            if ("home".equals(use) && "phone".equals(system)) {
                 patientDemographicData.setHomePhone(value);
-            } else if ("mobile".equals(use)) {
+            } else if ("mobile".equals(use) && "phone".equals(system)) {
                 patientDemographicData.setCellPhone(value);
+            } else if ("home".equals(use) && "email".equals(system)) {
+                patientDemographicData.setEmail(value);
             }
         }
+    }
+
+    private void mapFamilyContact(JsonNode rootNode, PatientDemographicData patientDemographicData) {
+        JsonNode contactArray = rootNode.path("contact");
+        if (contactArray.isArray() && contactArray.size() > 0) {
+            JsonNode contactNode = contactArray.get(0);
+
+            // Map the family contact name
+            patientDemographicData.setFamilyContact(contactNode.path("name").path("text").asText());
+
+            // Map the relationship
+            patientDemographicData.setRelationship(contactNode.path("relationship").get(0).path("text").asText());
+
+            // Map the family contact phone
+            JsonNode telecomArray = contactNode.path("telecom");
+            for (JsonNode telecomNode : telecomArray) {
+                String use = telecomNode.path("use").asText();
+                if ("home".equals(use) || "mobile".equals(use)) {
+                    patientDemographicData.setFamilyPhone(telecomNode.path("value").asText());
+                    break;
+                }
+            }
+        }
+    }
+
+    private void mapNotes(JsonNode rootNode, PatientDemographicData patientDemographicData) {
+        StringBuilder notesBuilder = new StringBuilder();
+
+        JsonNode phoneCommentNode = getExtensionNode(rootNode, "https://apps.health/Patient/phoneComment");
+        if (phoneCommentNode != null) {
+            notesBuilder.append("Phone Comment: ").append(phoneCommentNode.asText()).append("\n");
+        }
+
+        JsonNode rosterStatusNode = getExtensionNode(rootNode, "https://apps.health/Patient/rosterStatus");
+        if (rosterStatusNode != null) {
+            notesBuilder.append("Roster Status: ").append(rosterStatusNode.asText()).append("\n");
+        }
+
+        JsonNode newsletterNode = getExtensionNode(rootNode, "https://apps.health/Patient/newsletter");
+        if (newsletterNode != null) {
+            notesBuilder.append("Newsletter Preference: ").append(newsletterNode.asText()).append("\n");
+        }
+
+        JsonNode dateJoinedNode = getExtensionNode(rootNode, "https://apps.health/Patient/dateJoined");
+        if (dateJoinedNode != null) {
+            notesBuilder.append("Date Joined: ").append(dateJoinedNode.asText()).append("\n");
+        }
+
+        JsonNode hcTypeNode = getExtensionNode(rootNode, "https://apps.health/Patient/hcType");
+        if (hcTypeNode != null) {
+            notesBuilder.append("Healthcard Type: ").append(hcTypeNode.asText()).append("\n");
+        }
+
+        patientDemographicData.setNotes(notesBuilder.toString().trim());
+    }
+
+    private JsonNode getExtensionNode(JsonNode rootNode, String url) {
+        JsonNode extensions = rootNode.path("extension");
+        if (extensions.isArray()) {
+            for (JsonNode extension : extensions) {
+                if (url.equals(extension.path("url").asText())) {
+                    return extension.path("valueString").isMissingNode() ? extension.path("valueBoolean") : extension.path("valueString");
+                }
+            }
+        }
+        return null;
     }
 
 }
