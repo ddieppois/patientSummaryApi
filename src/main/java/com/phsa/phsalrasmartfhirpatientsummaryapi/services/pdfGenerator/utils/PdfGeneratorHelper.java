@@ -19,9 +19,8 @@ public class PdfGeneratorHelper {
 
     // Create a cell with text and custom styling
     public static Cell createCell(String content, boolean isHeader) {
-        // Ensure content is not null to avoid IllegalArgumentException
         if (content == null) {
-            content = "";  // or you can use a default value like "N/A"
+            content = "";
         }
 
         Cell cell = new Cell().add(new Paragraph(content));
@@ -39,6 +38,26 @@ public class PdfGeneratorHelper {
         return cell;
     }
 
+    public static Cell createEmptyCell(int rowspan, int colspan, boolean isHeader) {
+        Cell cell = new Cell(rowspan, colspan);
+        cell.setPadding(5);
+
+        if (isHeader) {
+            cell.setBackgroundColor(BLUE_COLOR);
+            cell.setFontColor(WHITE_COLOR);
+            cell.setTextAlignment(TextAlignment.CENTER);
+        } else {
+            cell.setBackgroundColor(LIGHT_GRAY_COLOR);
+            cell.setTextAlignment(TextAlignment.LEFT);
+        }
+
+        return cell;
+    }
+
+    // Create a paragraph safely, handling null content
+    public static Paragraph safeParagraph(String content) {
+        return new Paragraph(content != null ? content : "");
+    }
 
     // Create a table with a specific number of columns
     public static Table createTable(int numColumns) {
@@ -48,21 +67,11 @@ public class PdfGeneratorHelper {
         return table;
     }
 
-    // Create a paragraph with a specific style
-    public static Paragraph createStyledParagraph(String content, boolean isHeader) {
-        Paragraph paragraph = new Paragraph(content);
-        if (isHeader) {
-            paragraph.setFontColor(WHITE_COLOR).setBackgroundColor(BLUE_COLOR);
-            paragraph.setTextAlignment(TextAlignment.CENTER);
-            paragraph.setBold();
-        } else {
-            paragraph.setTextAlignment(TextAlignment.LEFT);
-        }
-        return paragraph;
-    }
-
     // Create a main section header with a dark blue background
     public static Paragraph createMainSectionHeader(String title) {
+        if (title == null) {
+            title = "";
+        }
         Paragraph header = new Paragraph(title)
                 .setFontSize(18)
                 .setBold()
@@ -76,6 +85,9 @@ public class PdfGeneratorHelper {
 
     // Create a subsection header with a lighter blue background
     public static Paragraph createSectionHeader(String title) {
+        if (title == null) {
+            title = "";
+        }
         Paragraph header = new Paragraph(title)
                 .setFontSize(14)
                 .setBold()
