@@ -65,11 +65,13 @@ public class AllergiesIntoleranceEmrDataService extends AbstractEmrDataService i
                     JsonNode resource = entry.path("resource");
                     AllergiesIntoleranceData allergiesIntoleranceData = new AllergiesIntoleranceData();
 
+                    // Set the allergen
                     JsonNode noteArray = resource.path("note");
                     if (noteArray.isArray() && noteArray.size() > 0) {
                         allergiesIntoleranceData.setAllergen(noteArray.get(0).path("text").asText());
                     }
 
+                    // Set the reaction
                     JsonNode reactionArray = resource.path("reaction");
                     if (reactionArray.isArray() && reactionArray.size() > 0) {
                         JsonNode manifestationArray = reactionArray.get(0).path("manifestation");
@@ -78,6 +80,7 @@ public class AllergiesIntoleranceEmrDataService extends AbstractEmrDataService i
                         }
                     }
 
+                    // Set the date identified
                     String onsetDateTime = resource.path("onsetDateTime").asText();
                     if (!onsetDateTime.isEmpty()) {
                         allergiesIntoleranceData.setDateIdentified(LocalDate.parse(onsetDateTime, DATE_FORMATTER));

@@ -36,15 +36,13 @@ public class PatientSummaryController {
 
         log.info("Received PatientSummaryResponse: {}", summaryResponse);
 
-        byte[] pdfBytes = patientSummaryPdfGenerator.generatePatientSummaryPdf(summaryResponse);
+        byte[] pdfBytes = patientSummaryPdfGenerator.generatePdf(summaryResponse);
 
-        // Prepare the response headers
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
         headers.setContentDispositionFormData("attachment", "PatientSummary_" + summaryResponse.getPatientId() + ".pdf");
         headers.setContentLength(pdfBytes.length);
 
-        // Return the PDF as a response entity
         return ResponseEntity.ok()
                 .headers(headers)
                 .body(pdfBytes);

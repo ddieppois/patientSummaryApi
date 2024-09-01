@@ -1,8 +1,6 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator;
 
 import com.itextpdf.io.source.ByteArrayOutputStream;
-import com.itextpdf.kernel.colors.Color;
-import com.itextpdf.kernel.colors.DeviceRgb;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
@@ -18,14 +16,12 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator.u
 
 @Service
 @Slf4j
-public class PatientSummaryPdfGeneratorService {
+public class PatientSummaryPdfGeneratorService implements PdfGenerator {
 
-    Color lightYellow = new DeviceRgb(255, 255, 204);
-
-    public byte[] generatePatientSummaryPdf(@NonNull PatientSummaryResponse summary) {
+    public byte[] generatePdf(@NonNull PatientSummaryResponse summary) {
         log.info("Generating PDF for Patient ID: {}", summary.getPatientId());
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        PdfWriter writer = new PdfWriter(baos);
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+        PdfWriter writer = new PdfWriter(byteArrayOutputStream);
         PdfDocument pdf = new PdfDocument(writer);
         Document document = new Document(pdf);
 
@@ -37,7 +33,7 @@ public class PatientSummaryPdfGeneratorService {
         generateAllergiesIntolerancesSection(summary, document);
 
         document.close();
-        return baos.toByteArray();
+        return byteArrayOutputStream.toByteArray();
     }
 
     private void generateAllergiesIntolerancesSection(PatientSummaryResponse summary, Document document) {
@@ -84,7 +80,7 @@ public class PatientSummaryPdfGeneratorService {
             }
 
             medicationTable.addCell(createEmptyCell(1, 5, true).add(new Paragraph("Notes")));
-            medicationTable.addCell(createEmptyCell(1, 5, false).add(safeParagraph(medicationData.getNote())).setBackgroundColor(lightYellow));
+            medicationTable.addCell(createEmptyCell(1, 5, false).add(safeParagraph(medicationData.getNote())).setBackgroundColor(LIGHT_YELLOW_COLOR));
 
             document.add(medicationTable);
         }
@@ -109,7 +105,7 @@ public class PatientSummaryPdfGeneratorService {
                 procedureTable.addCell(createEmptyCell(1, 2, false).add(safeParagraph(procedure.getProcedure())));
                 procedureTable.addCell(createCell(procedure.getDatePerformed() != null ? procedure.getDatePerformed().toString() : "", false));
 
-                procedureTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(procedure.getNote())).setBackgroundColor(lightYellow));
+                procedureTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(procedure.getNote())).setBackgroundColor(LIGHT_YELLOW_COLOR));
             }
 
             document.add(procedureTable);
@@ -136,7 +132,7 @@ public class PatientSummaryPdfGeneratorService {
                 problemTable.addCell(createCell(problem.getOnsetDate() != null ? problem.getOnsetDate().toString() : "", false));
                 problemTable.addCell(createCell(problem.isActive() ? "Yes" : "No", false));
 
-                problemTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(problem.getNote())).setBackgroundColor(lightYellow));
+                problemTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(problem.getNote())).setBackgroundColor(LIGHT_YELLOW_COLOR));
             }
 
             document.add(problemTable);
@@ -242,7 +238,7 @@ public class PatientSummaryPdfGeneratorService {
             demographicTable.addCell(createCell(demographicData.getFamilyPhone(), false));
 
             demographicTable.addCell(createEmptyCell(1, 3, true).add(new Paragraph("Notes")));
-            demographicTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(demographicData.getNotes())).setBackgroundColor(lightYellow));
+            demographicTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(demographicData.getNotes())).setBackgroundColor(LIGHT_YELLOW_COLOR));
 
             document.add(demographicTable);
         }
