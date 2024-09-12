@@ -66,7 +66,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         if (medicationData != null && medicationData.getMedicationStatementList() != null && !medicationData.getMedicationStatementList().isEmpty()) {
             document.add(createSectionHeader("Medications"));
 
-            Table medicationTable = createTable(5);
+            Table medicationTable = createTable(6);
 
             medicationTable.addCell(createCell("Medication", true));
             medicationTable.addCell(createCell("Dose", true));
@@ -84,8 +84,8 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
                 medicationTable.addCell(createCell(medication.getEndDate() != null ? medication.getEndDate().toString() : "", false));
             }
 
-            medicationTable.addCell(createEmptyCell(1, 5, true).add(new Paragraph("Notes")));
-            medicationTable.addCell(createEmptyCell(1, 5, false).add(safeParagraph(medicationData.getNote())).setBackgroundColor(LIGHT_YELLOW_COLOR));
+            medicationTable.addCell(createEmptyCell(1, 6, true).add(new Paragraph("Notes")));
+            medicationTable.addCell(createEmptyCell(1, 6, false).add(safeParagraph(medicationData.getNote())).setBackgroundColor(LIGHT_YELLOW_COLOR));
 
             document.add(medicationTable);
         }
