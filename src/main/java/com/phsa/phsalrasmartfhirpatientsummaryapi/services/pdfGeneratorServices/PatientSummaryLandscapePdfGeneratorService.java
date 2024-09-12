@@ -45,7 +45,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         return byteArrayOutputStream.toByteArray();
     }
 
-    // Generate Patient and Practitioner sections side by side with headers and space between
+    // Generate Patient and Practitioner sections side by side using two individual tables in one row
     private void generatePatientPractitionerSection(PatientSummaryResponse summary, Document document) {
         // Headers for each section
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
@@ -57,17 +57,31 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         // Add vertical space between headers and sections
         addVerticalSpace(document);
 
-        // Create a table with two columns and 5% space between them
+        // Create a table with two columns (side by side)
         Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
 
-        // Left section (Patient Information)
-        twoColumnTable.addCell(createCell(getPatientSectionContent(summary.getPatientDemographicData()), false));
+        // Left section: Patient Information (in its own table within the first column)
+        String patientContent = getPatientSectionContent(summary.getPatientDemographicData());
+        if (!patientContent.isEmpty()) {
+            Table patientTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();  // Single column table for Patient Information
+            patientTable.addCell(createCell(patientContent, false));  // Add patient content
+            twoColumnTable.addCell(new Cell().add(patientTable).setBorder(Border.NO_BORDER));  // Add Patient table to the first column
+        } else {
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));  // Empty space if no data
+        }
 
-        // Add space between the sections
+        // Add space between the sections (White space column between Patient and Practitioner)
         twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // White space
 
-        // Right section (Practitioner Information)
-        twoColumnTable.addCell(createCell(getPractitionerSectionContent(summary.getPractitionerData()), false));
+        // Right section: Practitioner Information (in its own table within the second column)
+        String practitionerContent = getPractitionerSectionContent(summary.getPractitionerData());
+        if (!practitionerContent.isEmpty()) {
+            Table practitionerTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();  // Single column table for Practitioner Information
+            practitionerTable.addCell(createCell(practitionerContent, false));  // Add practitioner content
+            twoColumnTable.addCell(new Cell().add(practitionerTable).setBorder(Border.NO_BORDER));  // Add Practitioner table to the second column
+        } else {
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));  // Empty space if no data
+        }
 
         // Add the table to the document
         document.add(twoColumnTable);
@@ -89,13 +103,23 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
 
         // LEFT COLUMN: Problems (split into Active and Inactive Problems)
-        twoColumnTable.addCell(createProblemsSubSections(summary, document));
+        Cell problemsSubSections = createProblemsSubSections(summary, document);
+        if (!problemsSubSections.isEmpty()) {
+            twoColumnTable.addCell(problemsSubSections);
+        } else {
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));  // Empty space if no data
+        }
 
         // Add space between the sections
         twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // White space
 
         // RIGHT COLUMN: Procedures
-        twoColumnTable.addCell(createCell(getProceduresSectionContent(summary.getProcedureData()), false));
+        String proceduresContent = getProceduresSectionContent(summary.getProcedureData());
+        if (!proceduresContent.isEmpty()) {
+            twoColumnTable.addCell(createCell(proceduresContent, false));
+        } else {
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));  // Empty space if no data
+        }
 
         // Add the table to the document
         document.add(twoColumnTable);
@@ -165,7 +189,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         return problemsCell;
     }
 
-    // Generate Medications and Allergies sections side by side with headers and space between
+    // Generate Medications and Allergies sections side by side using two individual tables in one row
     private void generateMedicationsAllergiesSection(PatientSummaryResponse summary, Document document) {
         // Headers for each section
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
@@ -177,17 +201,31 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         // Add vertical space between headers and sections
         addVerticalSpace(document);
 
-        // Create a table with two columns and 5% space between them
+        // Create a table with two columns (side by side)
         Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
 
-        // Left section (Medications)
-        twoColumnTable.addCell(createCell(getMedicationSectionContent(summary.getMedicationData()), false));
+        // Left section: Medications (in its own table within the first column)
+        String medicationsContent = getMedicationSectionContent(summary.getMedicationData());
+        if (!medicationsContent.isEmpty()) {
+            Table medicationsTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();  // Single column table for Medications
+            medicationsTable.addCell(createCell(medicationsContent, false));  // Add medications content
+            twoColumnTable.addCell(new Cell().add(medicationsTable).setBorder(Border.NO_BORDER));  // Add Medications table to the first column
+        } else {
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));  // Empty space if no data
+        }
 
-        // Add space between the sections
+        // Add space between the sections (White space column between Medications and Allergies)
         twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // White space
 
-        // Right section (Allergies & Intolerances)
-        twoColumnTable.addCell(createCell(getAllergiesIntolerancesSectionContent(summary.getAllergiesIntoleranceData()), false));
+        // Right section: Allergies & Intolerances (in its own table within the second column)
+        String allergiesContent = getAllergiesIntolerancesSectionContent(summary.getAllergiesIntoleranceData());
+        if (!allergiesContent.isEmpty()) {
+            Table allergiesTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();  // Single column table for Allergies
+            allergiesTable.addCell(createCell(allergiesContent, false));  // Add allergies content
+            twoColumnTable.addCell(new Cell().add(allergiesTable).setBorder(Border.NO_BORDER));  // Add Allergies table to the second column
+        } else {
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));  // Empty space if no data
+        }
 
         // Add the table to the document
         document.add(twoColumnTable);
