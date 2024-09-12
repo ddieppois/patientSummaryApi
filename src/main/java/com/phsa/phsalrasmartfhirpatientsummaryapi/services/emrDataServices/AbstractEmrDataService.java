@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;

@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices;
 
 import com.itextpdf.io.source.ByteArrayOutputStream;
 import com.itextpdf.kernel.geom.PageSize;
@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator.utils.PdfGeneratorHelper.*;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.utils.PdfGeneratorHelper.*;
 
 @Slf4j
 @Service
@@ -32,7 +32,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         Document document = new Document(pdf, PageSize.A4.rotate()); // Landscape mode
 
         generatePatientPractitionerSection(summary, document);
-        addVerticalSpace(document);
+        addPatientPractitionerVerticalSpace(document);
 
         generateProblemsProceduresSection(summary, document);
         addVerticalSpace(document);
@@ -48,7 +48,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         // Headers for each section
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
         headerTable.addCell(createCell("Patient Information", true).setBorder(Border.NO_BORDER));  // Left header
-        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));  // Space between headers
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // Space between headers
         headerTable.addCell(createCell("Practitioner Information", true).setBorder(Border.NO_BORDER));  // Right header
         document.add(headerTable);
 
@@ -76,7 +76,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         // Headers for each section
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
         headerTable.addCell(createCell("Problems", true).setBorder(Border.NO_BORDER));  // Left header
-        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));  // Space between headers
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // Space between headers
         headerTable.addCell(createCell("Procedures", true).setBorder(Border.NO_BORDER));  // Right header
         document.add(headerTable);
 
@@ -104,7 +104,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         // Headers for each section
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
         headerTable.addCell(createCell("Medications", true).setBorder(Border.NO_BORDER));  // Left header
-        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));  // Space between headers
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // Space between headers
         headerTable.addCell(createCell("Allergies & Intolerances", true).setBorder(Border.NO_BORDER));  // Right header
         document.add(headerTable);
 
@@ -133,42 +133,47 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         document.add(space);
     }
 
-    // Helper methods to extract content for each section
+    private void addPatientPractitionerVerticalSpace(Document document) {
+        Paragraph space = new Paragraph(" ").setPaddingTop(40).setBackgroundColor(WHITE_COLOR);  // White background
+        document.add(space);
+    }
+
+    // Helper methods to extract content for each section, replacing null values with an empty string
     private String getPatientSectionContent(PatientDemographicData demographicData) {
         StringBuilder content = new StringBuilder();
-        content.append("Patient Name: ").append(demographicData.getFirstName()).append(" ").append(demographicData.getLastName());
-        content.append("\nDOB: ").append(demographicData.getDob());
-        content.append("\nGender: ").append(demographicData.getGender());
-        content.append("\nGender Identity: ").append(demographicData.getGenderIdentity());
-        content.append("\nPersonal Health Number: ").append(demographicData.getHealthNumber());
-        content.append("\nCell Phone: ").append(demographicData.getCellPhone());
-        content.append("\nHome Phone: ").append(demographicData.getHomePhone());
-        content.append("\nEmail: ").append(demographicData.getEmail());
-        content.append("\nPreferred Language: ").append(demographicData.getPreferredLanguage());
+        content.append("Patient Name: ").append(safeValue(demographicData.getFirstName())).append(" ").append(safeValue(demographicData.getLastName()));
+        content.append("\nDOB: ").append(safeValue(demographicData.getDob()));
+        content.append("\nGender: ").append(safeValue(demographicData.getGender()));
+        content.append("\nGender Identity: ").append(safeValue(demographicData.getGenderIdentity()));
+        content.append("\nPersonal Health Number: ").append(safeValue(demographicData.getHealthNumber()));
+        content.append("\nCell Phone: ").append(safeValue(demographicData.getCellPhone()));
+        content.append("\nHome Phone: ").append(safeValue(demographicData.getHomePhone()));
+        content.append("\nEmail: ").append(safeValue(demographicData.getEmail()));
+        content.append("\nPreferred Language: ").append(safeValue(demographicData.getPreferredLanguage()));
         content.append("\nInterpreter Needed: ").append(demographicData.isInterpreterNeeded() ? "Yes" : "No");
-        content.append("\nAddress: ").append(demographicData.getAddress());
-        content.append("\nFamily Contact: ").append(demographicData.getFamilyContact());
-        content.append("\nRelationship: ").append(demographicData.getRelationship());
-        content.append("\nFamily Phone: ").append(demographicData.getFamilyPhone());
-        content.append("\nNotes: ").append(demographicData.getNotes());
+        content.append("\nAddress: ").append(safeValue(demographicData.getAddress()));
+        content.append("\nFamily Contact: ").append(safeValue(demographicData.getFamilyContact()));
+        content.append("\nRelationship: ").append(safeValue(demographicData.getRelationship()));
+        content.append("\nFamily Phone: ").append(safeValue(demographicData.getFamilyPhone()));
+        content.append("\nNotes: ").append(safeValue(demographicData.getNotes()));
 
         return content.toString();
     }
 
     private String getPractitionerSectionContent(PractitionerData practitionerData) {
         StringBuilder content = new StringBuilder();
-        content.append("Practitioner Name: ").append(practitionerData.getFirstName()).append(" ").append(practitionerData.getLastName());
-        content.append("\nMSP: ").append(practitionerData.getMsp());
-        content.append("\nQualification: ").append(practitionerData.getQualification());
-        content.append("\nPhone: ").append(practitionerData.getPhone());
-        content.append("\nAlternate Phone: ").append(practitionerData.getAlternatePhone());
+        content.append("Practitioner Name: ").append(safeValue(practitionerData.getFirstName())).append(" ").append(safeValue(practitionerData.getLastName()));
+        content.append("\nMSP: ").append(safeValue(practitionerData.getMsp()));
+        content.append("\nQualification: ").append(safeValue(practitionerData.getQualification()));
+        content.append("\nPhone: ").append(safeValue(practitionerData.getPhone()));
+        content.append("\nAlternate Phone: ").append(safeValue(practitionerData.getAlternatePhone()));
         if (!practitionerData.isPrimaryCareProvider()) {
-            content.append("\nMost responsible provider: ").append(practitionerData.getMrpName());
+            content.append("\nMost responsible provider: ").append(safeValue(practitionerData.getMrpName()));
         } else {
             content.append("\nIs most responsible provider: Yes");
         }
-        content.append("\nAddress: ").append(practitionerData.getAddress());
-        content.append("\nFax: ").append(practitionerData.getFax());
+        content.append("\nAddress: ").append(safeValue(practitionerData.getAddress()));
+        content.append("\nFax: ").append(safeValue(practitionerData.getFax()));
 
         return content.toString();
     }
@@ -177,10 +182,10 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         StringBuilder problemsSection = new StringBuilder();
         if (problemDataList != null) {
             for (ProblemData problem : problemDataList) {
-                problemsSection.append("Problem: ").append(problem.getProblem())
-                        .append("\nOnset Date: ").append(problem.getOnsetDate())
+                problemsSection.append("Problem: ").append(safeValue(problem.getProblem()))
+                        .append("\nOnset Date: ").append(safeValue(problem.getOnsetDate()))
                         .append("\nActive: ").append(problem.isActive() ? "Yes" : "No")
-                        .append("\nNotes: ").append(problem.getNote())
+                        .append("\nNotes: ").append(safeValue(problem.getNote()))
                         .append("\n\n");
             }
         }
@@ -191,9 +196,9 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         StringBuilder proceduresSection = new StringBuilder();
         if (procedureDataList != null) {
             for (ProcedureData procedure : procedureDataList) {
-                proceduresSection.append("Procedure: ").append(procedure.getProcedure())
-                        .append("\nDate Performed: ").append(procedure.getDatePerformed())
-                        .append("\nNotes: ").append(procedure.getNote())
+                proceduresSection.append("Procedure: ").append(safeValue(procedure.getProcedure()))
+                        .append("\nDate Performed: ").append(safeValue(procedure.getDatePerformed()))
+                        .append("\nNotes: ").append(safeValue(procedure.getNote()))
                         .append("\n\n");
             }
         }
@@ -204,15 +209,15 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         StringBuilder medicationsSection = new StringBuilder();
         if (medicationData != null && medicationData.getMedicationStatementList() != null) {
             for (MedicationStatementData medication : medicationData.getMedicationStatementList()) {
-                medicationsSection.append("Medication: ").append(medication.getMedication())
-                        .append("\nDose: ").append(medication.getDose())
-                        .append("\nFrequency: ").append(medication.getFrequency())
+                medicationsSection.append("Medication: ").append(safeValue(medication.getMedication()))
+                        .append("\nDose: ").append(safeValue(medication.getDose()))
+                        .append("\nFrequency: ").append(safeValue(medication.getFrequency()))
                         .append("\nPRN: ").append(medication.isPrn() ? "Yes" : "No")
-                        .append("\nStart Date: ").append(medication.getStartDate())
-                        .append("\nEnd Date: ").append(medication.getEndDate())
+                        .append("\nStart Date: ").append(safeValue(medication.getStartDate()))
+                        .append("\nEnd Date: ").append(safeValue(medication.getEndDate()))
                         .append("\n\n");
             }
-            medicationsSection.append("Notes: ").append(medicationData.getNote());
+            medicationsSection.append("Notes: ").append(safeValue(medicationData.getNote()));
         }
         return medicationsSection.toString();
     }
@@ -221,12 +226,16 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         StringBuilder allergiesSection = new StringBuilder();
         if (allergiesIntoleranceDataList != null) {
             for (AllergiesIntoleranceData allergy : allergiesIntoleranceDataList) {
-                allergiesSection.append("Allergen: ").append(allergy.getAllergen())
-                        .append("\nReaction: ").append(allergy.getReaction())
-                        .append("\nDate Identified: ").append(allergy.getDateIdentified())
+                allergiesSection.append("Allergen: ").append(safeValue(allergy.getAllergen()))
+                        .append("\nReaction: ").append(safeValue(allergy.getReaction()))
+                        .append("\nDate Identified: ").append(safeValue(allergy.getDateIdentified()))
                         .append("\n\n");
             }
         }
         return allergiesSection.toString();
+    }
+
+    private String safeValue(Object value) {
+        return value != null ? value.toString() : "";
     }
 }

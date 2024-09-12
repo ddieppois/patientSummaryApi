@@ -1,7 +1,7 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrServices.*;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.*;
 import org.springframework.stereotype.Service;
 
 @Service

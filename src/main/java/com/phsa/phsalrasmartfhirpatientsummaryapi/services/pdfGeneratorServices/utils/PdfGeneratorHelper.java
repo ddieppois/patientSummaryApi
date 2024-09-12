@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator.utils;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.utils;
 
 import com.itextpdf.kernel.colors.Color;
 import com.itextpdf.kernel.colors.DeviceRgb;

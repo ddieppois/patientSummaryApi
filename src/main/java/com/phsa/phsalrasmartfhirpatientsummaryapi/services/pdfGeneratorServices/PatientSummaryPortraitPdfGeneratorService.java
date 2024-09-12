@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices;
 
 import com.itextpdf.io.source.ByteArrayOutputStream;
 import com.itextpdf.kernel.pdf.PdfDocument;
@@ -12,7 +12,7 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator.utils.PdfGeneratorHelper.*;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.utils.PdfGeneratorHelper.*;
 
 @Service
 @Slf4j

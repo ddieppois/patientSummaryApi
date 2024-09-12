@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import lombok.NonNull;
