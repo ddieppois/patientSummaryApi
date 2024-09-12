@@ -6,6 +6,7 @@ import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
+import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
 import com.itextpdf.layout.properties.UnitValue;
@@ -15,6 +16,7 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.utils.PdfGeneratorHelper.*;
@@ -73,30 +75,94 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
 
     // Generate Problems and Procedures sections side by side with headers and space between
     private void generateProblemsProceduresSection(PatientSummaryResponse summary, Document document) {
-        // Headers for each section
+        // Headers for each section (Problems and Procedures)
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
-        headerTable.addCell(createCell("Problems", true).setBorder(Border.NO_BORDER));  // Left header
+        headerTable.addCell(createCell("Problems", true).setBorder(Border.NO_BORDER));  // Left header (Problems)
         headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // Space between headers
-        headerTable.addCell(createCell("Procedures", true).setBorder(Border.NO_BORDER));  // Right header
+        headerTable.addCell(createCell("Procedures", true).setBorder(Border.NO_BORDER));  // Right header (Procedures)
         document.add(headerTable);
 
         // Add vertical space between headers and sections
         addVerticalSpace(document);
 
-        // Create a table with two columns and 5% space between them
+        // Create a table with two columns and 5% space between them for Problems (left) and Procedures (right)
         Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
 
-        // Left section (Problems)
-        twoColumnTable.addCell(createCell(getProblemsSectionContent(summary.getProblemData()), false));
+        // LEFT COLUMN: Problems (split into Active and Inactive Problems)
+        twoColumnTable.addCell(createProblemsSubSections(summary, document));
 
         // Add space between the sections
         twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // White space
 
-        // Right section (Procedures)
+        // RIGHT COLUMN: Procedures
         twoColumnTable.addCell(createCell(getProceduresSectionContent(summary.getProcedureData()), false));
 
         // Add the table to the document
         document.add(twoColumnTable);
+    }
+
+    // Create Problems Subsections (Active and Inactive)
+    private Cell createProblemsSubSections(PatientSummaryResponse summary, Document document) {
+        Cell problemsCell = new Cell().setBorder(Border.NO_BORDER);
+
+        // Separate problems into active and inactive lists
+        List<ProblemData> activeProblems = new ArrayList<>();
+        List<ProblemData> inactiveProblems = new ArrayList<>();
+
+        if (summary.getProblemData() != null) {
+            for (ProblemData problem : summary.getProblemData()) {
+                if (problem.isActive()) {
+                    activeProblems.add(problem);
+                } else {
+                    inactiveProblems.add(problem);
+                }
+            }
+        }
+
+        // Active Problems Section
+        if (!activeProblems.isEmpty()) {
+            problemsCell.add(createSubSectionHeader("Active Problems", LIGHT_BLUE_COLOR));
+
+            Table activeProblemsTable = createTable(2); // Two columns: Problem, Onset Date
+            activeProblemsTable.addCell(createCell("Problem", true));
+            activeProblemsTable.addCell(createCell("Onset Date", true));
+
+            for (ProblemData problem : activeProblems) {
+                activeProblemsTable.addCell(createCell(problem.getProblem(), false));
+                activeProblemsTable.addCell(createCell(problem.getOnsetDate() != null ? problem.getOnsetDate().toString() : "", false));
+
+                // Add the note below the problem
+                activeProblemsTable.addCell(createEmptyCell(1, 2, false)
+                        .add(safeParagraph(problem.getNote()))
+                        .setBackgroundColor(LIGHT_YELLOW_COLOR));
+            }
+
+            problemsCell.add(activeProblemsTable);
+        }
+
+        // Inactive Problems Section
+        if (!inactiveProblems.isEmpty()) {
+            problemsCell.add(createSubSectionHeader("Inactive Problems", LIGHT_BLUE_COLOR));
+
+            Table inactiveProblemsTable = createTable(2); // Two columns: Problem, Onset Date
+            inactiveProblemsTable.addCell(createCell("Problem", true).setFontColor(GRAY_COLOR)); // Gray text for inactive
+            inactiveProblemsTable.addCell(createCell("Onset Date", true).setFontColor(GRAY_COLOR));
+
+            for (ProblemData problem : inactiveProblems) {
+                inactiveProblemsTable.addCell(createCell(problem.getProblem(), false).setFontColor(GRAY_COLOR));
+                inactiveProblemsTable.addCell(createCell(problem.getOnsetDate() != null ? problem.getOnsetDate().toString() : "", false).setFontColor(GRAY_COLOR));
+
+                // Add the note below the problem with gray font
+                inactiveProblemsTable.addCell(createEmptyCell(1, 2, false)
+                        .add(safeParagraph(problem.getNote()))
+                        .setBackgroundColor(LIGHT_YELLOW_COLOR)
+                        .setFontColor(GRAY_COLOR));
+            }
+
+            problemsCell.add(inactiveProblemsTable);
+        }
+
+        return problemsCell;
     }
 
     // Generate Medications and Allergies sections side by side with headers and space between

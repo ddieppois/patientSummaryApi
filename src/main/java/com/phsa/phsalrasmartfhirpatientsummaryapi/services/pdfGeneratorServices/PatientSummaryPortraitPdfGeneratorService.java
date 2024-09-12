@@ -12,6 +12,9 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.utils.PdfGeneratorHelper.*;
 
 @Service
@@ -123,21 +126,62 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
                     "List of clinical conditions, problems, diagnoses, or other events, situations, issues, or clinical concepts that have/had risen to a level of concern. Can include the name of other clinicians (e.g., specialists) involved in addressing the problem in the free text section."
             ));
 
-            Table problemTable = createTable(3);
-
-            problemTable.addCell(createCell("Problem", true));
-            problemTable.addCell(createCell("Onset Date", true));
-            problemTable.addCell(createCell("Active", true));
+            // Separate problems into active and inactive lists
+            List<ProblemData> activeProblems = new ArrayList<>();
+            List<ProblemData> inactiveProblems = new ArrayList<>();
 
             for (ProblemData problem : summary.getProblemData()) {
-                problemTable.addCell(createCell(problem.getProblem(), false));
-                problemTable.addCell(createCell(problem.getOnsetDate() != null ? problem.getOnsetDate().toString() : "", false));
-                problemTable.addCell(createCell(problem.isActive() ? "Yes" : "No", false));
-
-                problemTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(problem.getNote())).setBackgroundColor(LIGHT_YELLOW_COLOR));
+                if (problem.isActive()) {
+                    activeProblems.add(problem);
+                } else {
+                    inactiveProblems.add(problem);
+                }
             }
 
-            document.add(problemTable);
+            // Active Problems Section
+            if (!activeProblems.isEmpty()) {
+                document.add(createSubSectionHeader("Active Problems", LIGHT_BLUE_COLOR));
+
+                Table activeProblemsTable = createTable(2); // Two columns: Problem, Onset Date
+
+                activeProblemsTable.addCell(createCell("Problem", true));
+                activeProblemsTable.addCell(createCell("Onset Date", true));
+
+                for (ProblemData problem : activeProblems) {
+                    activeProblemsTable.addCell(createCell(problem.getProblem(), false));
+                    activeProblemsTable.addCell(createCell(problem.getOnsetDate() != null ? problem.getOnsetDate().toString() : "", false));
+
+                    // Add the note below the problem
+                    activeProblemsTable.addCell(createEmptyCell(1, 2, false)
+                            .add(safeParagraph(problem.getNote()))
+                            .setBackgroundColor(LIGHT_YELLOW_COLOR));
+                }
+
+                document.add(activeProblemsTable);
+            }
+
+            // Inactive Problems Section
+            if (!inactiveProblems.isEmpty()) {
+                document.add(createSubSectionHeader("Inactive Problems", LIGHT_BLUE_COLOR));
+
+                Table inactiveProblemsTable = createTable(2); // Two columns: Problem, Onset Date
+
+                inactiveProblemsTable.addCell(createCell("Problem", true).setFontColor(GRAY_COLOR)); // Gray text for inactive
+                inactiveProblemsTable.addCell(createCell("Onset Date", true).setFontColor(GRAY_COLOR));
+
+                for (ProblemData problem : inactiveProblems) {
+                    inactiveProblemsTable.addCell(createCell(problem.getProblem(), false).setFontColor(GRAY_COLOR));
+                    inactiveProblemsTable.addCell(createCell(problem.getOnsetDate() != null ? problem.getOnsetDate().toString() : "", false).setFontColor(GRAY_COLOR));
+
+                    // Add the note below the problem with gray font
+                    inactiveProblemsTable.addCell(createEmptyCell(1, 2, false)
+                            .add(safeParagraph(problem.getNote()))
+                            .setBackgroundColor(LIGHT_YELLOW_COLOR)
+                            .setFontColor(GRAY_COLOR));
+                }
+
+                document.add(inactiveProblemsTable);
+            }
         }
     }
 
