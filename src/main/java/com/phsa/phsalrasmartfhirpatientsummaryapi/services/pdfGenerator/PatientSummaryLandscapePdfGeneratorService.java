@@ -1,0 +1,232 @@
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator;
+
+import com.itextpdf.io.source.ByteArrayOutputStream;
+import com.itextpdf.kernel.geom.PageSize;
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfWriter;
+import com.itextpdf.layout.Document;
+import com.itextpdf.layout.borders.Border;
+import com.itextpdf.layout.element.Paragraph;
+import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.properties.UnitValue;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.*;
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator.utils.PdfGeneratorHelper.*;
+
+@Slf4j
+@Service
+public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator {
+
+    public byte[] generatePdf(@NonNull PatientSummaryResponse summary) {
+        log.info("Generating Landscape PDF for Patient ID: {}", summary.getPatientId());
+
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+        PdfWriter writer = new PdfWriter(byteArrayOutputStream);
+        PdfDocument pdf = new PdfDocument(writer);
+        Document document = new Document(pdf, PageSize.A4.rotate()); // Landscape mode
+
+        generatePatientPractitionerSection(summary, document);
+        addVerticalSpace(document);
+
+        generateProblemsProceduresSection(summary, document);
+        addVerticalSpace(document);
+
+        generateMedicationsAllergiesSection(summary, document);
+
+        document.close();
+        return byteArrayOutputStream.toByteArray();
+    }
+
+    // Generate Patient and Practitioner sections side by side with headers and space between
+    private void generatePatientPractitionerSection(PatientSummaryResponse summary, Document document) {
+        // Headers for each section
+        Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+        headerTable.addCell(createCell("Patient Information", true).setBorder(Border.NO_BORDER));  // Left header
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));  // Space between headers
+        headerTable.addCell(createCell("Practitioner Information", true).setBorder(Border.NO_BORDER));  // Right header
+        document.add(headerTable);
+
+        // Add vertical space between headers and sections
+        addVerticalSpace(document);
+
+        // Create a table with two columns and 5% space between them
+        Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+
+        // Left section (Patient Information)
+        twoColumnTable.addCell(createCell(getPatientSectionContent(summary.getPatientDemographicData()), false));
+
+        // Add space between the sections
+        twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // White space
+
+        // Right section (Practitioner Information)
+        twoColumnTable.addCell(createCell(getPractitionerSectionContent(summary.getPractitionerData()), false));
+
+        // Add the table to the document
+        document.add(twoColumnTable);
+    }
+
+    // Generate Problems and Procedures sections side by side with headers and space between
+    private void generateProblemsProceduresSection(PatientSummaryResponse summary, Document document) {
+        // Headers for each section
+        Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+        headerTable.addCell(createCell("Problems", true).setBorder(Border.NO_BORDER));  // Left header
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));  // Space between headers
+        headerTable.addCell(createCell("Procedures", true).setBorder(Border.NO_BORDER));  // Right header
+        document.add(headerTable);
+
+        // Add vertical space between headers and sections
+        addVerticalSpace(document);
+
+        // Create a table with two columns and 5% space between them
+        Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+
+        // Left section (Problems)
+        twoColumnTable.addCell(createCell(getProblemsSectionContent(summary.getProblemData()), false));
+
+        // Add space between the sections
+        twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // White space
+
+        // Right section (Procedures)
+        twoColumnTable.addCell(createCell(getProceduresSectionContent(summary.getProcedureData()), false));
+
+        // Add the table to the document
+        document.add(twoColumnTable);
+    }
+
+    // Generate Medications and Allergies sections side by side with headers and space between
+    private void generateMedicationsAllergiesSection(PatientSummaryResponse summary, Document document) {
+        // Headers for each section
+        Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+        headerTable.addCell(createCell("Medications", true).setBorder(Border.NO_BORDER));  // Left header
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));  // Space between headers
+        headerTable.addCell(createCell("Allergies & Intolerances", true).setBorder(Border.NO_BORDER));  // Right header
+        document.add(headerTable);
+
+        // Add vertical space between headers and sections
+        addVerticalSpace(document);
+
+        // Create a table with two columns and 5% space between them
+        Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+
+        // Left section (Medications)
+        twoColumnTable.addCell(createCell(getMedicationSectionContent(summary.getMedicationData()), false));
+
+        // Add space between the sections
+        twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // White space
+
+        // Right section (Allergies & Intolerances)
+        twoColumnTable.addCell(createCell(getAllergiesIntolerancesSectionContent(summary.getAllergiesIntoleranceData()), false));
+
+        // Add the table to the document
+        document.add(twoColumnTable);
+    }
+
+    // Helper method to add vertical space between sections
+    private void addVerticalSpace(Document document) {
+        Paragraph space = new Paragraph(" ").setPaddingTop(10).setBackgroundColor(WHITE_COLOR);  // White background
+        document.add(space);
+    }
+
+    // Helper methods to extract content for each section
+    private String getPatientSectionContent(PatientDemographicData demographicData) {
+        StringBuilder content = new StringBuilder();
+        content.append("Patient Name: ").append(demographicData.getFirstName()).append(" ").append(demographicData.getLastName());
+        content.append("\nDOB: ").append(demographicData.getDob());
+        content.append("\nGender: ").append(demographicData.getGender());
+        content.append("\nGender Identity: ").append(demographicData.getGenderIdentity());
+        content.append("\nPersonal Health Number: ").append(demographicData.getHealthNumber());
+        content.append("\nCell Phone: ").append(demographicData.getCellPhone());
+        content.append("\nHome Phone: ").append(demographicData.getHomePhone());
+        content.append("\nEmail: ").append(demographicData.getEmail());
+        content.append("\nPreferred Language: ").append(demographicData.getPreferredLanguage());
+        content.append("\nInterpreter Needed: ").append(demographicData.isInterpreterNeeded() ? "Yes" : "No");
+        content.append("\nAddress: ").append(demographicData.getAddress());
+        content.append("\nFamily Contact: ").append(demographicData.getFamilyContact());
+        content.append("\nRelationship: ").append(demographicData.getRelationship());
+        content.append("\nFamily Phone: ").append(demographicData.getFamilyPhone());
+        content.append("\nNotes: ").append(demographicData.getNotes());
+
+        return content.toString();
+    }
+
+    private String getPractitionerSectionContent(PractitionerData practitionerData) {
+        StringBuilder content = new StringBuilder();
+        content.append("Practitioner Name: ").append(practitionerData.getFirstName()).append(" ").append(practitionerData.getLastName());
+        content.append("\nMSP: ").append(practitionerData.getMsp());
+        content.append("\nQualification: ").append(practitionerData.getQualification());
+        content.append("\nPhone: ").append(practitionerData.getPhone());
+        content.append("\nAlternate Phone: ").append(practitionerData.getAlternatePhone());
+        if (!practitionerData.isPrimaryCareProvider()) {
+            content.append("\nMost responsible provider: ").append(practitionerData.getMrpName());
+        } else {
+            content.append("\nIs most responsible provider: Yes");
+        }
+        content.append("\nAddress: ").append(practitionerData.getAddress());
+        content.append("\nFax: ").append(practitionerData.getFax());
+
+        return content.toString();
+    }
+
+    private String getProblemsSectionContent(List<ProblemData> problemDataList) {
+        StringBuilder problemsSection = new StringBuilder();
+        if (problemDataList != null) {
+            for (ProblemData problem : problemDataList) {
+                problemsSection.append("Problem: ").append(problem.getProblem())
+                        .append("\nOnset Date: ").append(problem.getOnsetDate())
+                        .append("\nActive: ").append(problem.isActive() ? "Yes" : "No")
+                        .append("\nNotes: ").append(problem.getNote())
+                        .append("\n\n");
+            }
+        }
+        return problemsSection.toString();
+    }
+
+    private String getProceduresSectionContent(List<ProcedureData> procedureDataList) {
+        StringBuilder proceduresSection = new StringBuilder();
+        if (procedureDataList != null) {
+            for (ProcedureData procedure : procedureDataList) {
+                proceduresSection.append("Procedure: ").append(procedure.getProcedure())
+                        .append("\nDate Performed: ").append(procedure.getDatePerformed())
+                        .append("\nNotes: ").append(procedure.getNote())
+                        .append("\n\n");
+            }
+        }
+        return proceduresSection.toString();
+    }
+
+    private String getMedicationSectionContent(MedicationData medicationData) {
+        StringBuilder medicationsSection = new StringBuilder();
+        if (medicationData != null && medicationData.getMedicationStatementList() != null) {
+            for (MedicationStatementData medication : medicationData.getMedicationStatementList()) {
+                medicationsSection.append("Medication: ").append(medication.getMedication())
+                        .append("\nDose: ").append(medication.getDose())
+                        .append("\nFrequency: ").append(medication.getFrequency())
+                        .append("\nPRN: ").append(medication.isPrn() ? "Yes" : "No")
+                        .append("\nStart Date: ").append(medication.getStartDate())
+                        .append("\nEnd Date: ").append(medication.getEndDate())
+                        .append("\n\n");
+            }
+            medicationsSection.append("Notes: ").append(medicationData.getNote());
+        }
+        return medicationsSection.toString();
+    }
+
+    private String getAllergiesIntolerancesSectionContent(List<AllergiesIntoleranceData> allergiesIntoleranceDataList) {
+        StringBuilder allergiesSection = new StringBuilder();
+        if (allergiesIntoleranceDataList != null) {
+            for (AllergiesIntoleranceData allergy : allergiesIntoleranceDataList) {
+                allergiesSection.append("Allergen: ").append(allergy.getAllergen())
+                        .append("\nReaction: ").append(allergy.getReaction())
+                        .append("\nDate Identified: ").append(allergy.getDateIdentified())
+                        .append("\n\n");
+            }
+        }
+        return allergiesSection.toString();
+    }
+}

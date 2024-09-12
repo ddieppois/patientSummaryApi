@@ -13,8 +13,8 @@ public class PdfGeneratorHelper {
 
     private static final Color BLUE_COLOR = new DeviceRgb(33, 150, 243);
     private static final Color DARK_BLUE_COLOR = new DeviceRgb(0, 64, 128);
-    private static final Color WHITE_COLOR = new DeviceRgb(255, 255, 255);
-    private static final Color LIGHT_GRAY_COLOR = new DeviceRgb(240, 240, 240);
+    public static final Color WHITE_COLOR = new DeviceRgb(255, 255, 255);
+    public static final Color LIGHT_GRAY_COLOR = new DeviceRgb(240, 240, 240);
     public static final Color LIGHT_YELLOW_COLOR = new DeviceRgb(255, 255, 204);
 
     public static Cell createCell(String content, boolean isHeader) {

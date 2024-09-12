@@ -1,8 +1,10 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.controllers;
 
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PDFFormat;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.PatientResponseProcessor;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator.PatientSummaryPdfGeneratorService;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator.PatientSummaryLandscapePdfGeneratorService;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator.PatientSummaryPortraitPdfGeneratorService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -18,8 +20,8 @@ public class PatientSummaryController {
 
     private final PatientResponseProcessor patientResponseProcessor;
 
-    private final PatientSummaryPdfGeneratorService patientSummaryPdfGenerator;
-
+    private final PatientSummaryPortraitPdfGeneratorService patientSummaryPortraitPdfGenerator;
+    private final PatientSummaryLandscapePdfGeneratorService patientSummaryLandscapePdfGeneratorService;
 
     @GetMapping("/{patientId:[0-9]+}")
     public ResponseEntity<PatientSummaryResponse> getPatientData(@PathVariable String patientId,
@@ -28,7 +30,8 @@ public class PatientSummaryController {
     }
 
     @PostMapping("/generate-pdf")
-    public ResponseEntity<byte[]> generatePatientSummaryPdf(@RequestBody PatientSummaryResponse summaryResponse) {
+    public ResponseEntity<byte[]> generatePatientSummaryPdf(@RequestBody PatientSummaryResponse summaryResponse,
+                                                            @RequestParam("orientation") PDFFormat orientation) {
         if (summaryResponse == null) {
             log.error("Received null PatientSummaryResponse");
             return ResponseEntity.badRequest().build();
@@ -36,7 +39,8 @@ public class PatientSummaryController {
 
         log.info("Received PatientSummaryResponse: {}", summaryResponse);
 
-        byte[] pdfBytes = patientSummaryPdfGenerator.generatePdf(summaryResponse);
+        byte[] pdfBytes = orientation == PDFFormat.LANDSCAPE ? patientSummaryLandscapePdfGeneratorService.generatePdf(summaryResponse) :
+                patientSummaryPortraitPdfGenerator.generatePdf(summaryResponse);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);

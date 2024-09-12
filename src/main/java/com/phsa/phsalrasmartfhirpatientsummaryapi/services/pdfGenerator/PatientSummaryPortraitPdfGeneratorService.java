@@ -16,7 +16,7 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGenerator.u
 
 @Service
 @Slf4j
-public class PatientSummaryPdfGeneratorService implements PdfGenerator {
+public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
     public byte[] generatePdf(@NonNull PatientSummaryResponse summary) {
         log.info("Generating PDF for Patient ID: {}", summary.getPatientId());
@@ -68,6 +68,7 @@ public class PatientSummaryPdfGeneratorService implements PdfGenerator {
             medicationTable.addCell(createCell("Medication", true));
             medicationTable.addCell(createCell("Dose", true));
             medicationTable.addCell(createCell("Frequency", true));
+            medicationTable.addCell(createCell("PRN?", true));
             medicationTable.addCell(createCell("Start Date", true));
             medicationTable.addCell(createCell("End Date", true));
 
@@ -75,6 +76,7 @@ public class PatientSummaryPdfGeneratorService implements PdfGenerator {
                 medicationTable.addCell(createCell(medication.getMedication(), false));
                 medicationTable.addCell(createCell(medication.getDose(), false));
                 medicationTable.addCell(createCell(medication.getFrequency(), false));
+                medicationTable.addCell(createCell(medication.isPrn() ? "Yes" : "", false));
                 medicationTable.addCell(createCell(medication.getStartDate() != null ? medication.getStartDate().toString() : "", false));
                 medicationTable.addCell(createCell(medication.getEndDate() != null ? medication.getEndDate().toString() : "", false));
             }
@@ -184,7 +186,7 @@ public class PatientSummaryPdfGeneratorService implements PdfGenerator {
     private void generatePatientSection(PatientSummaryResponse summary, Document document) {
         PatientDemographicData demographicData = summary.getPatientDemographicData();
 
-        String patientNameTitle = "Patient Summary for " + demographicData.getLastName() + " " + demographicData.getFirstName() + " #" + summary.getPatientId();
+        String patientNameTitle = "Patient Summary for " + demographicData.getFirstName() + " " + demographicData.getLastName() + " #" + summary.getPatientId();
         document.add(createMainSectionHeader(patientNameTitle));
 
         document.add(new Paragraph(" "));

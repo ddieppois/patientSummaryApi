@@ -16,6 +16,9 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClientException;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 @Service
 @Slf4j
@@ -193,13 +196,10 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
         if (contactArray.isArray() && contactArray.size() > 0) {
             JsonNode contactNode = contactArray.get(0);
 
-            // Map the family contact name
             patientDemographicData.setFamilyContact(contactNode.path("name").path("text").asText());
 
-            // Map the relationship
             patientDemographicData.setRelationship(contactNode.path("relationship").get(0).path("text").asText());
 
-            // Map the family contact phone
             JsonNode telecomArray = contactNode.path("telecom");
             for (JsonNode telecomNode : telecomArray) {
                 String use = telecomNode.path("use").asText();
@@ -231,12 +231,24 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
 
         JsonNode dateJoinedNode = getExtensionNode(rootNode, "https://apps.health/Patient/dateJoined");
         if (dateJoinedNode != null) {
-            notesBuilder.append("Date Joined: ").append(dateJoinedNode.asText()).append("\n");
+            try {
+                String dateJoined = dateJoinedNode.asText();
+                LocalDateTime dateTime = LocalDateTime.parse(dateJoined, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+                String formattedDate = dateTime.format(DATE_FORMATTER);
+                notesBuilder.append("Date Joined: ").append(formattedDate).append("\n");
+            } catch (DateTimeParseException e) {
+                log.warn("Failed to parse dateJoined: {}", dateJoinedNode.asText(), e);
+            }
         }
 
         JsonNode hcTypeNode = getExtensionNode(rootNode, "https://apps.health/Patient/hcType");
         if (hcTypeNode != null) {
             notesBuilder.append("Healthcard Type: ").append(hcTypeNode.asText()).append("\n");
+        }
+
+        JsonNode countryOfOriginNode = getExtensionNode(rootNode, "https://apps.health/Patient/countryOfOrigin");
+        if (countryOfOriginNode != null) {
+            notesBuilder.append("Country of Origin: ").append(countryOfOriginNode.asText()).append("\n");
         }
 
         patientDemographicData.setNotes(notesBuilder.toString().trim());
@@ -247,7 +259,15 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
         if (extensions.isArray()) {
             for (JsonNode extension : extensions) {
                 if (url.equals(extension.path("url").asText())) {
-                    return extension.path("valueString").isMissingNode() ? extension.path("valueBoolean") : extension.path("valueString");
+                    if (!extension.path("valueString").isMissingNode()) {
+                        return extension.path("valueString");
+                    } else if (!extension.path("valueBoolean").isMissingNode()) {
+                        return extension.path("valueBoolean");
+                    } else if (!extension.path("valueDateTime").isMissingNode()) {
+                        return extension.path("valueDateTime");
+                    } else if (!extension.path("valueInteger").isMissingNode()) {
+                        return extension.path("valueInteger");
+                    }
                 }
             }
         }
