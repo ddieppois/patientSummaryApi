@@ -5,6 +5,7 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.PatientResponseProcessor;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryLandscapePdfGeneratorService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryPortraitPdfGeneratorService;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.BundleGeneratorService; // Make sure this service exists
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -19,9 +20,9 @@ import org.springframework.web.bind.annotation.*;
 public class PatientSummaryController {
 
     private final PatientResponseProcessor patientResponseProcessor;
-
     private final PatientSummaryPortraitPdfGeneratorService patientSummaryPortraitPdfGenerator;
     private final PatientSummaryLandscapePdfGeneratorService patientSummaryLandscapePdfGeneratorService;
+    private final BundleGeneratorService bundleGeneratorService;
 
     @GetMapping("/{patientId:[0-9]+}")
     public ResponseEntity<PatientSummaryResponse> getPatientData(@PathVariable String patientId,
@@ -52,4 +53,20 @@ public class PatientSummaryController {
                 .body(pdfBytes);
     }
 
+    @PostMapping("/generate-fhir-bundle")
+    public ResponseEntity<String> generateFhirBundle(@RequestBody PatientSummaryResponse summaryResponse) {
+        if (summaryResponse == null) {
+            log.error("Received null PatientSummaryResponse for FHIR bundle generation");
+            return ResponseEntity.badRequest().build();
+        }
+
+        log.info("Generating FHIR bundle for PatientSummaryResponse: {}", summaryResponse);
+
+        // Generate the FHIR bundle in JSON format
+        String fhirBundleJson = bundleGeneratorService.generateFhirBundle(summaryResponse);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        return ResponseEntity.ok().headers(headers).body(fhirBundleJson);
+    }
 }
