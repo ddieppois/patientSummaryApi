@@ -64,6 +64,7 @@ public class ProcedureErmDataService extends AbstractEmrDataService implements E
                 for (JsonNode entry : entries) {
                     JsonNode resource = entry.path("resource");
                     ProcedureData procedureData = new ProcedureData();
+                    procedureData.setProcedureId(resource.path("id").asText());
 
                     // Map procedure code or category to `procedure`
                     JsonNode codeNode = resource.path("code");

@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 @Data
 public class PatientDemographicData {
+    private String patientId;
     private String lastName;
     private String firstName;
     private String nameUsed;

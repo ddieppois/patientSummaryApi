@@ -64,6 +64,7 @@ public class AllergiesIntoleranceEmrDataService extends AbstractEmrDataService i
                 for (JsonNode entry : entries) {
                     JsonNode resource = entry.path("resource");
                     AllergiesIntoleranceData allergiesIntoleranceData = new AllergiesIntoleranceData();
+                    allergiesIntoleranceData.setId(resource.path("id").asText());
 
                     // Set the allergen
                     JsonNode noteArray = resource.path("note");

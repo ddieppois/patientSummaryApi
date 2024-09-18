@@ -10,6 +10,7 @@ import java.util.List;
 @NoArgsConstructor
 public class PatientSummaryResponse {
     private String patientId;
+    private String patientFullName;
     private PatientDemographicData patientDemographicData;
     private String practitionerId;
     private PractitionerData practitionerData;

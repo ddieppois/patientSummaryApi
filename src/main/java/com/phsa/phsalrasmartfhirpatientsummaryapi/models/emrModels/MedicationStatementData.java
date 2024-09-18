@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 @Data
 public class MedicationStatementData {
+    private String medicationId;
     private String medication;
     private String dose;
     private String unit;

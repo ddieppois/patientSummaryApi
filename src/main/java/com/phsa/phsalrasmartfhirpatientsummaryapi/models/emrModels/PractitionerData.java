@@ -4,6 +4,7 @@ import lombok.Data;
 
 @Data
 public class PractitionerData {
+    private String practitionerId;
     private String lastName;
     private String firstName;
     private String msp;

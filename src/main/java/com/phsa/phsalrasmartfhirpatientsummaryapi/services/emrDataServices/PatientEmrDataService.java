@@ -37,6 +37,7 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
         HttpEntity<String> entity = new HttpEntity<>(headers);
 
         PatientDemographicData patientDemographicData = new PatientDemographicData();
+        patientDemographicData.setPatientId(patientSummaryResponse.getPatientId());
 
         try {
             ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
@@ -55,6 +56,7 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
             patientSummaryResponse.setPractitionerId(patientDemographicData.getDefaultDoctorReference());
         }
 
+        patientSummaryResponse.setPatientFullName(patientDemographicData.getFirstName() + " " + patientDemographicData.getLastName());
         patientSummaryResponse.setPatientDemographicData(patientDemographicData);
     }
 

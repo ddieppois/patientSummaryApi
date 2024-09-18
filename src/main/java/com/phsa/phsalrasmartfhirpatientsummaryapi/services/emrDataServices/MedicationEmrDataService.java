@@ -67,6 +67,7 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
                 for (JsonNode entry : entries) {
                     JsonNode resource = entry.path("resource");
                     MedicationStatementData medicationStatementData = new MedicationStatementData();
+                    medicationStatementData.setMedicationId(resource.path("id").asText());
 
                     // Map medication
                     medicationStatementData.setMedication(resource.path("medicationCodeableConcept").path("text").asText());

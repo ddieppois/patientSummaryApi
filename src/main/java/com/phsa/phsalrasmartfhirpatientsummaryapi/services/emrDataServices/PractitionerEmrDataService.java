@@ -34,6 +34,7 @@ public class PractitionerEmrDataService extends AbstractEmrDataService implement
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
             PractitionerData practitionerData = new PractitionerData();
+            practitionerData.setPractitionerId(patientSummaryResponse.getPractitionerId());
 
             try {
                 ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);

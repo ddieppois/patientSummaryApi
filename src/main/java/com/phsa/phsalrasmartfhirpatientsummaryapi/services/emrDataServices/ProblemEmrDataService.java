@@ -64,6 +64,7 @@ public class ProblemEmrDataService extends AbstractEmrDataService implements Emr
                 for (JsonNode entry : entries) {
                     JsonNode resource = entry.path("resource");
                     ProblemData problemData = new ProblemData();
+                    problemData.setConditionId(resource.path("id").asText());
 
                     // Map problem field (using system + code)
                     JsonNode codeNode = resource.path("code").path("coding");
