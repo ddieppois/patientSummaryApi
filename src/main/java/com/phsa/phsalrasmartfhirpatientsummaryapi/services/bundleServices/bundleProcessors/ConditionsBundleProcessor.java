@@ -29,20 +29,22 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
 
         for (ProblemData problemData : problemDataList) {
             Condition condition;
+            Bundle.BundleEntryComponent conditionEntry = new Bundle.BundleEntryComponent();
 
             if (problemData.getConditionId() != null && !problemData.getConditionId().isEmpty()) {
                 condition = emrResourcesRequestService.getConditionResource(problemData.getConditionId(), authorizationHeader);
             } else {
                 condition = new Condition();
                 condition = createNewConditionResource(condition, problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+                conditionEntry.setFullUrl(FULL_URL_BASE + "Condition/" + condition.getId());
             }
 
             updateConditionActiveStatus(condition, problemData.isActive());
             updateConditionNoteField(condition, problemData.getNote());
 
-            Bundle.BundleEntryComponent conditionEntry = new Bundle.BundleEntryComponent();
+
             conditionEntry.setResource(condition);
-            conditionEntry.setFullUrl(FULL_URL_BASE + "Condition/" + condition.getId());
+
 
             conditionEntries.add(conditionEntry);
         }

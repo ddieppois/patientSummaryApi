@@ -28,21 +28,12 @@ public class EmrResourcesRequestService {
     }
 
     public Patient getPatientResource(String patientId, String authorizationHeader) {
-        try {
-            return getFhirClient(authorizationHeader)
-                    .read()
-                    .resource(Patient.class)
-                    .withId(patientId)
-                    .execute();
-        } catch (ca.uhn.fhir.rest.server.exceptions.BaseServerResponseException e) {
-            log.error("FHIR server returned error: {} - {}", e.getStatusCode(), e.getResponseBody());
-            throw e;
-        } catch (Exception e) {
-            log.error("Unexpected error occurred: {}", e.getMessage());
-            throw e;
-        }
+        return getFhirClient(authorizationHeader)
+                .read()
+                .resource(Patient.class)
+                .withId(patientId)
+                .execute();
     }
-
 
     public Practitioner getPractitionerResource(String practitionerId, String authorizationHeader) {
         return getFhirClient(authorizationHeader)

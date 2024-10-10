@@ -1,0 +1,314 @@
+{
+  "patientId": "794576",
+  "patientDemographicData": {
+    "lastName": "WIEBE",
+    "firstName": "GRETA",
+    "nameUsed": "GRETA",
+    "dob": "1937-03-09",
+    "gender": "female",
+    "genderIdentity": null,
+    "healthNumber": "9874344507::",
+    "cellPhone": "250-597-1234",
+    "homePhone": "250-597-1234",
+    "email": "wiebe.greta@testEmail.com",
+    "preferredLanguage": "English",
+    "interpreterNeeded": false,
+    "address": "2044 Martin Crescent  Duncan, Vancouver, BC V9L 3G5, Canada",
+    "familyContact": "MS PATIENT TEST",
+    "relationship": "Father",
+    "familyPhone": "604-555-5555",
+    "notes": "Phone Comment: Alternate contact: Jennifer Toews (daughter)\nRoster Status: RO\nNewsletter Preference: Electronic\nDate Joined: 2024-08-07\nHealthcard Type: BC\nCountry of Origin: AU"
+  },
+  "practitionerId": "1",
+  "practitionerData": {
+    "lastName": "App",
+    "firstName": "Teledact",
+    "msp": null,
+    "qualification": "doctor",
+    "phone": null,
+    "alternatePhone": null,
+    "primaryCareProvider": false,
+    "mrpName": null,
+    "address": null,
+    "fax": null
+  },
+  "allergiesIntoleranceData": [
+    {
+      "allergen": "GRASS POLLEN",
+      "reaction": "Sneezing, Rhinitis",
+      "dateIdentified": "2015-10-20"
+    },
+    {
+      "allergen": "PENICILLINS",
+      "reaction": "rash",
+      "dateIdentified": "2018-10-19"
+    }
+  ],
+  "procedureData": [
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Lives alone, would benefit from home support for bath assist, has declined in the past\n4 drinks/week\nSmoked 1 pack/day, quit in 1992"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Lives alone, would benefit from home support for bath assist, has declined in the past\n\n4 drinks/week\n\nSmoked 1 pack/day, quit in 1992"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Lives alone, would benefit from home support for bath assist, has declined in the past"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "4 drinks/week"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Smoked 1 pack/day, quit in 1992"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Osteoarthritis"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Depression"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Hypertension"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Diabetes Mellitis"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Bacterial Pneumonia"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Depression"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Osteoarthritis"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Uterine Fibroids"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Vitamin B12 Deficiency"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Melanoma: Left cheek"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Viral Pneumonia"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Vitamin B12 Supplement, Dosage 1000 mcg Route: Oral, 1D"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Father, Hypertension, died 1980"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Mother, Breast Cancer"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Osteoarthritis"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-07",
+      "noteVisible": false,
+      "note": "Osteoarthritis"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-29",
+      "noteVisible": false,
+      "note": "Test Medical History!"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-29",
+      "noteVisible": false,
+      "note": "Test reminder"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-29",
+      "noteVisible": false,
+      "note": "Social history test"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-29",
+      "noteVisible": false,
+      "note": "Test risk"
+    },
+    {
+      "procedure": "Medical History",
+      "datePerformed": "2024-08-29",
+      "noteVisible": false,
+      "note": "Social history test\n30-Aug-2024 Removed following issue(s):\nSocial History as part of cpp\n"
+    }
+  ],
+  "medicationData": {
+    "medicationStatementList": [
+      {
+        "medication": "ATACAND 16 MG TABLET",
+        "dose": "16 MG",
+        "unit": null,
+        "frequency": null,
+        "prn": false,
+        "indication": null,
+        "startDate": "2024-08-07",
+        "endDate": "2025-08-02"
+      },
+      {
+        "medication": "APO-MOXIFLOXACIN 400 MG TABLET",
+        "dose": "400 MG",
+        "unit": null,
+        "frequency": null,
+        "prn": false,
+        "indication": null,
+        "startDate": "2024-08-07",
+        "endDate": "2024-08-12"
+      },
+      {
+        "medication": "ACETYLGLUCOSAMINE 500 MG CAPSULE",
+        "dose": "500 MG",
+        "unit": null,
+        "frequency": null,
+        "prn": true,
+        "indication": null,
+        "startDate": "2024-08-07",
+        "endDate": "2024-12-05"
+      },
+      {
+        "medication": "TYLENOL ARTHRITIS ER 650MG TAB",
+        "dose": "650 MG",
+        "unit": null,
+        "frequency": null,
+        "prn": true,
+        "indication": null,
+        "startDate": "2024-08-07",
+        "endDate": "2025-08-02"
+      },
+      {
+        "medication": "WELLBUTRIN XL 300 MG TABLET",
+        "dose": "300 MG",
+        "unit": null,
+        "frequency": null,
+        "prn": false,
+        "indication": null,
+        "startDate": "2024-08-07",
+        "endDate": "2025-08-02"
+      },
+      {
+        "medication": "JARDIANCE 10 MG TABLET",
+        "dose": "10 MG",
+        "unit": null,
+        "frequency": null,
+        "prn": false,
+        "indication": null,
+        "startDate": "2024-08-07",
+        "endDate": "2025-04-04"
+      }
+    ],
+    "note": "ATACAND 16 MG TABLET\ntablet(s) once a day\nQty:90 TABLET Repeats:3\nAPO-MOXIFLOXACIN 400 MG TABLET\ntablet(s) once daily for 5 days\nQty:5 TABLET Repeats:0\nACETYLGLUCOSAMINE 500 MG CAPSULE\ncapsule(s) once a day\nQty:30 CAPSULE Repeats:3\nTYLENOL ARTHRITIS ER 650MG TAB\n1 for 90 days\nQty:180 TABLET, EXTENDED RELEASE Repeats:3\nWELLBUTRIN XL 300 MG TABLET\nTABLET, EXTENDED RELEASE 24 HR ocne a day\nQty:90 TABLET, EXTENDED RELEASE 24 HR Repeats:3\nJARDIANCE 10 MG TABLET\ntablets(s) once a day\nQty:90 TABLET Repeats:3"
+  },
+  "problemData": [
+    {
+      "problem": "icd9 v5861",
+      "onsetDate": "2024-09-12",
+      "noteVisible": false,
+      "note": null,
+      "active": true
+    },
+    {
+      "problem": "icd9 v1251",
+      "onsetDate": "2024-08-29",
+      "noteVisible": false,
+      "note": null,
+      "active": true
+    },
+    {
+      "problem": "icd9 042",
+      "onsetDate": "2024-08-29",
+      "noteVisible": false,
+      "note": null,
+      "active": true
+    },
+    {
+      "problem": "icd9 401",
+      "onsetDate": "2024-08-29",
+      "noteVisible": false,
+      "note": null,
+      "active": true
+    },
+    {
+      "problem": "icd9 250",
+      "onsetDate": "2024-08-29",
+      "noteVisible": false,
+      "note": null,
+      "active": true
+    },
+    {
+      "problem": "icd9 493",
+      "onsetDate": "2024-09-12",
+      "noteVisible": false,
+      "note": null,
+      "active": true
+    }
+  ]
+}
