@@ -26,7 +26,6 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorSe
 public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator {
 
     public byte[] generatePdf(@NonNull PatientSummaryResponse summary) {
-        log.info("Generating Landscape PDF for Patient ID: {}", summary.getPatientId());
 
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         PdfWriter writer = new PdfWriter(byteArrayOutputStream);

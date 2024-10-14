@@ -24,21 +24,35 @@ public class PatientSummaryController {
     private final PatientSummaryLandscapePdfGeneratorService patientSummaryLandscapePdfGeneratorService;
     private final BundleGeneratorService bundleGeneratorService;
 
+    /**
+     * Get patient summary data for a given patientId
+     * @param patientId
+     * @param authorizationHeader
+     * @return
+     */
     @GetMapping("/{patientId:[0-9]+}")
     public ResponseEntity<PatientSummaryResponse> getPatientData(@PathVariable String patientId,
                                                                  @RequestHeader("Authorization") String authorizationHeader) {
+        log.info("Received request for patient summary data for patientId: {}", patientId);
         return ResponseEntity.ok(patientResponseProcessor.processPatientSummaryResponse(patientId, authorizationHeader));
     }
 
+    /**
+     * Generate a PDF for the given PatientSummaryResponse
+     * @param summaryResponse
+     * @param orientation
+     * @return
+     */
     @PostMapping("/generate-pdf")
     public ResponseEntity<byte[]> generatePatientSummaryPdf(@RequestBody PatientSummaryResponse summaryResponse,
                                                             @RequestParam("orientation") PDFFormat orientation) {
+
         if (summaryResponse == null) {
             log.error("Received null PatientSummaryResponse");
             return ResponseEntity.badRequest().build();
         }
 
-        log.info("Received PatientSummaryResponse: {}", summaryResponse);
+        log.info("Received request to generate PDF for patientId: {}", summaryResponse.getPatientId());
 
         byte[] pdfBytes = orientation == PDFFormat.LANDSCAPE ? patientSummaryLandscapePdfGeneratorService.generatePdf(summaryResponse) :
                 patientSummaryPortraitPdfGenerator.generatePdf(summaryResponse);
@@ -53,13 +67,22 @@ public class PatientSummaryController {
                 .body(pdfBytes);
     }
 
+    /**
+     * Generate a FHIR bundle for the given PatientSummaryResponse
+     * @param summaryResponse
+     * @param authorizationHeader
+     * @return
+     */
     @PostMapping("/generate-fhir-bundle")
     public ResponseEntity<String> generateFhirBundle(@RequestBody PatientSummaryResponse summaryResponse,
                                                      @RequestHeader("Authorization") String authorizationHeader) {
+
         if (summaryResponse == null) {
             log.error("Received null PatientSummaryResponse for FHIR bundle generation");
             return ResponseEntity.badRequest().build();
         }
+
+        log.info("Received request to generate FHIR bundle for patientId: {}", summaryResponse.getPatientId());
 
         String fhirBundleJson = bundleGeneratorService.generateFhirBundle(summaryResponse, authorizationHeader);
 
