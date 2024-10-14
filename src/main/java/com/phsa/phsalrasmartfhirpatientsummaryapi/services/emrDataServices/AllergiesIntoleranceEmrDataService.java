@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -25,8 +26,8 @@ public class AllergiesIntoleranceEmrDataService extends AbstractEmrDataService i
 
     protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
-    public AllergiesIntoleranceEmrDataService(EmrFhirProperties emrFhirProperties) {
-        super(emrFhirProperties);
+    public AllergiesIntoleranceEmrDataService(EmrFhirProperties emrFhirProperties, RestTemplate restTemplate) {
+        super(emrFhirProperties, restTemplate);
     }
 
     @Override
@@ -68,15 +69,15 @@ public class AllergiesIntoleranceEmrDataService extends AbstractEmrDataService i
 
                     // Set the allergen
                     JsonNode noteArray = resource.path("note");
-                    if (noteArray.isArray() && noteArray.size() > 0) {
+                    if (noteArray.isArray() && !noteArray.isEmpty()) {
                         allergiesIntoleranceData.setAllergen(noteArray.get(0).path("text").asText());
                     }
 
                     // Set the reaction
                     JsonNode reactionArray = resource.path("reaction");
-                    if (reactionArray.isArray() && reactionArray.size() > 0) {
+                    if (reactionArray.isArray() && !reactionArray.isEmpty()) {
                         JsonNode manifestationArray = reactionArray.get(0).path("manifestation");
-                        if (manifestationArray.isArray() && manifestationArray.size() > 0) {
+                        if (manifestationArray.isArray() && !manifestationArray.isEmpty()) {
                             allergiesIntoleranceData.setReaction(manifestationArray.get(0).path("text").asText());
                         }
                     }

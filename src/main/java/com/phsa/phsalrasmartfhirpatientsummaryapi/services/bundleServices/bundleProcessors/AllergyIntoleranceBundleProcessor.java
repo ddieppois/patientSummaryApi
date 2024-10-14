@@ -28,16 +28,17 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
         List<Bundle.BundleEntryComponent> allergyEntries = new ArrayList<>();
 
         List<AllergiesIntoleranceData> allergyDataList = patientSummaryResponse.getAllergiesIntoleranceData();
+        if (allergyDataList == null) {
+            return allergyEntries;
+        }
 
         for (AllergiesIntoleranceData allergyData : allergyDataList) {
-            AllergyIntolerance allergyIntolerance;
+            AllergyIntolerance allergyIntolerance = allergyData.getId() != null && !allergyData.getId().isEmpty()
+                    ? emrResourcesRequestService.getAllergyIntoleranceResource(allergyData.getId(), authorizationHeader)
+                    : createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
 
             if (allergyData.getId() != null && !allergyData.getId().isEmpty()) {
-                allergyIntolerance = emrResourcesRequestService.getAllergyIntoleranceResource(allergyData.getId(), authorizationHeader);
                 updateAllergyReaction(allergyIntolerance, allergyData.getReaction());
-            } else {
-                allergyIntolerance = new AllergyIntolerance();
-                allergyIntolerance = createNewAllergyIntolerance(allergyIntolerance, allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
             }
 
             Bundle.BundleEntryComponent allergyEntry = new Bundle.BundleEntryComponent();

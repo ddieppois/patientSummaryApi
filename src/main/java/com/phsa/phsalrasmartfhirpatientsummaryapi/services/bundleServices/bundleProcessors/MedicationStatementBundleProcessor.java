@@ -7,6 +7,7 @@ import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
@@ -23,51 +24,54 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         List<Bundle.BundleEntryComponent> medicationEntries = new ArrayList<>();
 
+        if (patientSummaryResponse == null || patientSummaryResponse.getMedicationData() == null) {
+            return medicationEntries;
+        }
+
         List<MedicationStatementData> medicationDataList = patientSummaryResponse.getMedicationData().getMedicationStatementList();
         String medicationNote = patientSummaryResponse.getMedicationData().getNote();
 
-        for (MedicationStatementData medicationData : medicationDataList) {
-            MedicationStatement medicationStatement;
+        if (medicationDataList == null) {
+            return medicationEntries;
+        }
 
-            if (medicationData.getMedicationId() != null && !medicationData.getMedicationId().isEmpty()) {
-                medicationStatement = emrResourcesRequestService.getMedicationStatementResource(medicationData.getMedicationId(), authorizationHeader);
-            } else {
-                medicationStatement = new MedicationStatement();
-                medicationStatement = createNewMedicationStatement(medicationStatement, medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), medicationNote);
+        for (MedicationStatementData medicationData : medicationDataList) {
+            if (medicationData == null) {
+                continue;
             }
 
-            // Create a new BundleEntryComponent for this medication statement
+            MedicationStatement medicationStatement = (medicationData.getMedicationId() != null && !medicationData.getMedicationId().isEmpty())
+                    ? emrResourcesRequestService.getMedicationStatementResource(medicationData.getMedicationId(), authorizationHeader)
+                    : createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), medicationNote);
+
             Bundle.BundleEntryComponent medicationEntry = new Bundle.BundleEntryComponent();
             medicationEntry.setResource(medicationStatement);
             medicationEntry.setFullUrl(FULL_URL_BASE + "MedicationStatement/" + medicationStatement.getId());
 
-            // Add the entry to the list of medication entries
             medicationEntries.add(medicationEntry);
         }
 
         return medicationEntries;
     }
 
-    private MedicationStatement createNewMedicationStatement(MedicationStatement medicationStatement, MedicationStatementData medicationData, String patientId, String patientFullName, String medicationNote) {
+    private MedicationStatement createNewMedicationStatement(MedicationStatementData medicationData, String patientId, String patientFullName, String medicationNote) {
+        MedicationStatement medicationStatement = new MedicationStatement();
         medicationStatement.getMeta().addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/medicationstatement-ca-ps");
 
         medicationStatement.setStatus(MedicationStatement.MedicationStatementStatus.ACTIVE);
-
-        medicationStatement.setMedication(new org.hl7.fhir.r4.model.CodeableConcept()
-                .addCoding(new Coding()
-                        .setSystem(UNKOWN_SYSTEM)
-                        .setCode(medicationData.getMedication())
-                        .setDisplay(medicationData.getMedication())
-                ).setText(medicationData.getMedication()));
+        medicationStatement.setMedication(new CodeableConcept().addCoding(new Coding()
+                .setSystem(UNKOWN_SYSTEM)
+                .setCode(medicationData.getMedication())
+                .setDisplay(medicationData.getMedication())
+        ).setText(medicationData.getMedication()));
 
         medicationStatement.setSubject(new Reference("Patient/" + patientId).setDisplay(patientFullName));
 
         if (medicationData.getStartDate() != null) {
-            medicationStatement.setEffective(new org.hl7.fhir.r4.model.DateTimeType(medicationData.getStartDate().toString()));
+            medicationStatement.setEffective(new DateTimeType(medicationData.getStartDate().toString()));
         }
 
         updateMedicationDetails(medicationStatement, medicationData);
-
         updateMedicationNoteField(medicationStatement, medicationNote);
 
         return medicationStatement;
@@ -81,20 +85,21 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
     }
 
     private void updateMedicationDetails(MedicationStatement medicationStatement, MedicationStatementData medicationData) {
-        medicationStatement.getDosage().clear();
-
         Dosage dosage = new Dosage();
         dosage.setText(medicationData.getDose() + " " + medicationData.getUnit() + " " + medicationData.getFrequency());
+        dosage.setAsNeeded(new BooleanType(medicationData.isPrn()));
 
-        dosage.setAsNeeded(new org.hl7.fhir.r4.model.BooleanType(medicationData.isPrn()));
+        String numericDose = medicationData.getDose().replaceAll("[^\\d.]", "");
 
-        dosage.getDoseAndRateFirstRep().getDoseQuantity()
-                .setValue(Double.parseDouble(medicationData.getDose()))  // Parsing dose as double
-                .setUnit(medicationData.getUnit())
-                .setSystem("http://unitsofmeasure.org")
-                .setCode(medicationData.getUnit());
+        if (!numericDose.isEmpty()) {
+            dosage.getDoseAndRateFirstRep().getDoseQuantity()
+                    .setValue(Double.parseDouble(numericDose))
+                    .setUnit(medicationData.getUnit())
+                    .setSystem("http://unitsofmeasure.org")
+                    .setCode(medicationData.getUnit());
+        }
 
         medicationStatement.addDosage(dosage);
-
     }
+
 }

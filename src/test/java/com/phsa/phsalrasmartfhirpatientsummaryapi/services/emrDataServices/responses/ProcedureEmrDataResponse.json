@@ -1,0 +1,46 @@
+{
+  "entry": [
+    {
+      "resource": {
+        "id": "1",
+        "code": {
+          "text": "Appendectomy"
+        },
+        "performedDateTime": "2021-06-15T00:00:00Z",
+        "note": [
+          {
+            "text": "Surgery was successful with no complications."
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "id": "2",
+        "code": {
+          "text": "Knee Replacement"
+        },
+        "performedDateTime": "2020-09-10T00:00:00Z",
+        "note": [
+          {
+            "text": "Post-operative recovery was normal."
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "id": "3",
+        "category": {
+          "text": "Minor Procedure"
+        },
+        "performedDateTime": "2022-01-20T00:00:00Z",
+        "note": [
+          {
+            "text": "Follow-up required in 6 months."
+          }
+        ]
+      }
+    }
+  ]
+}

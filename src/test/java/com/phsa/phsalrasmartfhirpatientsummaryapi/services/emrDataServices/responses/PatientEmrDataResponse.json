@@ -1,0 +1,90 @@
+{
+  "id": "12345",
+  "name": [
+    {
+      "use": "official",
+      "family": "Doe",
+      "given": ["John"]
+    },
+    {
+      "use": "usual",
+      "given": ["Johnny"]
+    }
+  ],
+  "gender": "male",
+  "birthDate": "1990-01-01",
+  "identifier": [
+    {
+      "type": {
+        "coding": [
+          { "code": "hin" }
+        ]
+      },
+      "value": "H123456789"
+    }
+  ],
+  "communication": [
+    {
+      "language": { "text": "English" },
+      "preferred": true
+    }
+  ],
+  "address": [
+    {
+      "line": ["123 Main St"],
+      "city": "Anytown",
+      "state": "CA",
+      "postalCode": "12345",
+      "country": "USA"
+    }
+  ],
+  "telecom": [
+    { "system": "phone", "value": "555-1234", "use": "home" },
+    { "system": "phone", "value": "555-5678", "use": "mobile" },
+    { "system": "email", "value": "johndoe@example.com", "use": "home" }
+  ],
+  "contact": [
+    {
+      "name": { "text": "Jane Doe" },
+      "relationship": [{ "text": "Mother" }],
+      "telecom": [{ "value": "555-8765", "use": "home" }]
+    }
+  ],
+  "generalPractitioner": [
+    {
+      "reference": "Practitioner/67890",
+      "extension": [
+        { "url": "https://apps.health/Patient/isFamilyDoctor", "valueBoolean": true }
+      ]
+    },
+    {
+      "reference": "Practitioner/98765"
+    }
+  ],
+  "extension": [
+    {
+      "url": "https://apps.health/Patient/phoneComment",
+      "valueString": "Preferred contact in the morning"
+    },
+    {
+      "url": "https://apps.health/Patient/rosterStatus",
+      "valueString": "Active"
+    },
+    {
+      "url": "https://apps.health/Patient/newsletter",
+      "valueString": "Subscribed"
+    },
+    {
+      "url": "https://apps.health/Patient/dateJoined",
+      "valueDateTime": "2020-01-01T00:00:00Z"
+    },
+    {
+      "url": "https://apps.health/Patient/hcType",
+      "valueString": "Premium"
+    },
+    {
+      "url": "https://apps.health/Patient/countryOfOrigin",
+      "valueString": "Canada"
+    }
+  ]
+}

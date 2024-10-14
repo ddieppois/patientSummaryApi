@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -25,8 +26,8 @@ public class ProblemEmrDataService extends AbstractEmrDataService implements Emr
 
     protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
-    public ProblemEmrDataService(EmrFhirProperties emrFhirProperties) {
-        super(emrFhirProperties);
+    public ProblemEmrDataService(EmrFhirProperties emrFhirProperties, RestTemplate restTemplate) {
+        super(emrFhirProperties, restTemplate);
     }
 
     @Override
@@ -68,7 +69,7 @@ public class ProblemEmrDataService extends AbstractEmrDataService implements Emr
 
                     // Map problem field (using system + code)
                     JsonNode codeNode = resource.path("code").path("coding");
-                    if (codeNode.isArray() && codeNode.size() > 0) {
+                    if (codeNode.isArray() && !codeNode.isEmpty()) {
                         String system = codeNode.get(0).path("system").asText();
                         String code = codeNode.get(0).path("code").asText();
                         problemData.setProblem(system + " " + code);
@@ -82,7 +83,7 @@ public class ProblemEmrDataService extends AbstractEmrDataService implements Emr
 
                     // Map active field (using clinicalStatus)
                     JsonNode clinicalStatusNode = resource.path("clinicalStatus").path("coding");
-                    if (clinicalStatusNode.isArray() && clinicalStatusNode.size() > 0) {
+                    if (clinicalStatusNode.isArray() && !clinicalStatusNode.isEmpty()) {
                         String clinicalStatus = clinicalStatusNode.get(0).path("code").asText();
                         problemData.setActive("active".equalsIgnoreCase(clinicalStatus));
                     }

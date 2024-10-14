@@ -1,0 +1,46 @@
+{
+  "entry": [
+    {
+      "resource": {
+        "id": "1",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "J45"
+            }
+          ]
+        },
+        "recordedDate": "2022-01-15T00:00:00Z",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "code": "active"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "resource": {
+        "id": "2",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "I10"
+            }
+          ]
+        },
+        "recordedDate": "2021-05-20T00:00:00Z",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "code": "inactive"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

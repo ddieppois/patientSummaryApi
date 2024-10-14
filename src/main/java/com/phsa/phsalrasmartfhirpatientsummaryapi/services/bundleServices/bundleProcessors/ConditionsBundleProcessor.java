@@ -26,25 +26,21 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
         List<Bundle.BundleEntryComponent> conditionEntries = new ArrayList<>();
 
         List<ProblemData> problemDataList = patientSummaryResponse.getProblemData();
+        if (problemDataList == null) {
+            return conditionEntries;
+        }
 
         for (ProblemData problemData : problemDataList) {
-            Condition condition;
-            Bundle.BundleEntryComponent conditionEntry = new Bundle.BundleEntryComponent();
-
-            if (problemData.getConditionId() != null && !problemData.getConditionId().isEmpty()) {
-                condition = emrResourcesRequestService.getConditionResource(problemData.getConditionId(), authorizationHeader);
-            } else {
-                condition = new Condition();
-                condition = createNewConditionResource(condition, problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
-                conditionEntry.setFullUrl(FULL_URL_BASE + "Condition/" + condition.getId());
-            }
+            Condition condition = (problemData.getConditionId() != null && !problemData.getConditionId().isEmpty())
+                    ? emrResourcesRequestService.getConditionResource(problemData.getConditionId(), authorizationHeader)
+                    : createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
 
             updateConditionActiveStatus(condition, problemData.isActive());
             updateConditionNoteField(condition, problemData.getNote());
 
-
+            Bundle.BundleEntryComponent conditionEntry = new Bundle.BundleEntryComponent();
             conditionEntry.setResource(condition);
-
+            conditionEntry.setFullUrl(FULL_URL_BASE + "Condition/" + condition.getId());
 
             conditionEntries.add(conditionEntry);
         }
@@ -52,21 +48,15 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
         return conditionEntries;
     }
 
-    private Condition createNewConditionResource(Condition condition, ProblemData problemData, String patientId, String patientFullName) {
-        String clinicalStatusCode = problemData.isActive() ? "active" : "inactive";
-        condition.setClinicalStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
-                new Coding("http://terminology.hl7.org/CodeSystem/condition-clinical", clinicalStatusCode, clinicalStatusCode)
-        ));
+    private Condition createNewConditionResource(ProblemData problemData, String patientId, String patientFullName) {
+        Condition condition = new Condition();
 
-        // Set verification status (assuming "confirmed" for this example)
         condition.setVerificationStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
                 new Coding("http://terminology.hl7.org/CodeSystem/condition-ver-status", "confirmed", "Confirmed")
         ));
-
         condition.addCategory(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
                 new Coding("http://terminology.hl7.org/CodeSystem/condition-category", "problem-list-item", "Problem List Item")
         ));
-
         condition.setCode(new org.hl7.fhir.r4.model.CodeableConcept().setText(problemData.getProblem()));
 
         if (problemData.getOnsetDate() != null) {
@@ -74,7 +64,6 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
         }
 
         condition.setSubject(new Reference("Patient/" + patientId).setDisplay(patientFullName));
-
         return condition;
     }
 

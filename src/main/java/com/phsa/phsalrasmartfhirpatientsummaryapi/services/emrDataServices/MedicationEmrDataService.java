@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -26,8 +27,8 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
 
     protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
-    public MedicationEmrDataService(EmrFhirProperties emrFhirProperties) {
-        super(emrFhirProperties);
+    public MedicationEmrDataService(EmrFhirProperties emrFhirProperties, RestTemplate restTemplate) {
+        super(emrFhirProperties, restTemplate);
     }
 
     @Override
@@ -73,7 +74,7 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
                     medicationStatementData.setMedication(resource.path("medicationCodeableConcept").path("text").asText());
 
                     // Map dose if available
-                    if (resource.path("dosage").isArray() && resource.path("dosage").size() > 0) {
+                    if (resource.path("dosage").isArray() && !resource.path("dosage").isEmpty()) {
                         medicationStatementData.setDose(resource.path("dosage").get(0).path("text").asText());
                     }
 
@@ -88,7 +89,7 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
                     }
 
                     // Collect notes
-                    if (resource.path("note").isArray() && resource.path("note").size() > 0) {
+                    if (resource.path("note").isArray() && !resource.path("note").isEmpty()) {
                         String note = resource.path("note").get(0).path("text").asText();
                         notesBuilder.append(note).append("\n");
                     }

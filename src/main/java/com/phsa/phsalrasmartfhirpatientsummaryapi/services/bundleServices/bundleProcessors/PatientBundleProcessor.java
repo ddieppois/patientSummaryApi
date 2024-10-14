@@ -5,15 +5,20 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PatientDemographicData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.ContactPoint;
 import org.hl7.fhir.r4.model.Patient;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
+import static org.hl7.fhir.r4.model.ContactPoint.ContactPointSystem;
+import static org.hl7.fhir.r4.model.ContactPoint.ContactPointUse;
 
 @Service
 public class PatientBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
+
     public PatientBundleProcessor(EmrResourcesRequestService emrResourcesRequestService) {
         super(emrResourcesRequestService);
     }
@@ -21,32 +26,30 @@ public class PatientBundleProcessor extends AbstractBundleProcessor implements B
     @Override
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         PatientDemographicData demographicData = patientSummaryResponse.getPatientDemographicData();
-        Bundle.BundleEntryComponent patientEntry = new Bundle.BundleEntryComponent();
+        if (demographicData == null) {
+            return List.of();
+        }
 
         Patient patient = emrResourcesRequestService.getPatientResource(demographicData.getPatientId(), authorizationHeader);
-        patient = updatePatientResource(patient, demographicData);
-        patient = updateTelecom(patient, demographicData);
+        updatePatientGenderIdentity(patient, demographicData);
+        updateTelecom(patient, demographicData);
 
-        patientEntry.setResource(patient);
-        patientEntry.setFullUrl(FULL_URL_BASE + "Patient/" + demographicData.getPatientId());
+        Bundle.BundleEntryComponent patientEntry = new Bundle.BundleEntryComponent()
+                .setResource(patient)
+                .setFullUrl(FULL_URL_BASE + "Patient/" + demographicData.getPatientId());
+
         return List.of(patientEntry);
     }
 
-    private Patient updatePatientResource(Patient patient, PatientDemographicData demographicData) {
-        patient = updatePatientGenderIdentity(patient, demographicData);
-        return patient;
-    }
-
-    private Patient updatePatientGenderIdentity(Patient patient, PatientDemographicData demographicData) {
+    private void updatePatientGenderIdentity(Patient patient, PatientDemographicData demographicData) {
         FhirGenderIdentity genderIdentity = FhirGenderIdentity.fromString(demographicData.getGenderIdentity());
-
         if (genderIdentity != null) {
-            patient.getExtension().removeIf(extension -> extension.getUrl().equals("http://hl7.org/fhir/StructureDefinition/individual-genderIdentity"));
+            patient.getExtension().removeIf(extension ->
+                    "http://hl7.org/fhir/StructureDefinition/individual-genderIdentity".equals(extension.getUrl()));
+
             patient.addExtension()
                     .setUrl("http://hl7.org/fhir/StructureDefinition/individual-genderIdentity")
-                    .addExtension()
-                    .setUrl("value")
-                    .setValue(new org.hl7.fhir.r4.model.CodeableConcept()
+                    .addExtension("value", new org.hl7.fhir.r4.model.CodeableConcept()
                             .addCoding(new org.hl7.fhir.r4.model.Coding()
                                     .setSystem(genderIdentity.getSystem())
                                     .setCode(genderIdentity.getCode())
@@ -54,43 +57,41 @@ public class PatientBundleProcessor extends AbstractBundleProcessor implements B
                             )
                     );
         }
-
-        return patient;
     }
 
-    private Patient updateTelecom(Patient patient, PatientDemographicData demographicData) {
+    private void updateTelecom(Patient patient, PatientDemographicData demographicData) {
+        // Home Phone - Set to Phone system and Home use
         if (demographicData.getHomePhone() != null && !demographicData.getHomePhone().isEmpty()) {
             patient.getTelecom().removeIf(telecom ->
-                    "phone".equals(telecom.getSystem()) && "home".equals(telecom.getUse())
+                    telecom.getSystem() == ContactPoint.ContactPointSystem.PHONE && telecom.getUse() == ContactPoint.ContactPointUse.HOME
             );
             patient.addTelecom()
-                    .setSystem(org.hl7.fhir.r4.model.ContactPoint.ContactPointSystem.PHONE)
+                    .setSystem(ContactPoint.ContactPointSystem.PHONE)
                     .setValue(demographicData.getHomePhone())
-                    .setUse(org.hl7.fhir.r4.model.ContactPoint.ContactPointUse.HOME);
+                    .setUse(ContactPoint.ContactPointUse.HOME);
         }
 
+        // Cell Phone - Set to Phone system and Mobile use
         if (demographicData.getCellPhone() != null && !demographicData.getCellPhone().isEmpty()) {
             patient.getTelecom().removeIf(telecom ->
-                    "phone".equals(telecom.getSystem()) && "mobile".equals(telecom.getUse())
+                    telecom.getSystem() == ContactPoint.ContactPointSystem.PHONE && telecom.getUse() == ContactPoint.ContactPointUse.MOBILE
             );
             patient.addTelecom()
-                    .setSystem(org.hl7.fhir.r4.model.ContactPoint.ContactPointSystem.PHONE)
+                    .setSystem(ContactPoint.ContactPointSystem.PHONE)
                     .setValue(demographicData.getCellPhone())
-                    .setUse(org.hl7.fhir.r4.model.ContactPoint.ContactPointUse.MOBILE);
+                    .setUse(ContactPoint.ContactPointUse.MOBILE);
         }
 
+        // Email - Set to Email system and Home use
         if (demographicData.getEmail() != null && !demographicData.getEmail().isEmpty()) {
             patient.getTelecom().removeIf(telecom ->
-                    "email".equals(telecom.getSystem())
+                    telecom.getSystem() == ContactPoint.ContactPointSystem.EMAIL && telecom.getUse() == ContactPoint.ContactPointUse.HOME
             );
             patient.addTelecom()
-                    .setSystem(org.hl7.fhir.r4.model.ContactPoint.ContactPointSystem.EMAIL)
+                    .setSystem(ContactPoint.ContactPointSystem.EMAIL)
                     .setValue(demographicData.getEmail())
-                    .setUse(org.hl7.fhir.r4.model.ContactPoint.ContactPointUse.HOME);
+                    .setUse(ContactPoint.ContactPointUse.HOME);
         }
-
-        return patient;
     }
-
 
 }

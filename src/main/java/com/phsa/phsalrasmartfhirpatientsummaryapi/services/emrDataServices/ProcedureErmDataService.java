@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -25,8 +26,8 @@ public class ProcedureErmDataService extends AbstractEmrDataService implements E
 
     protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
-    public ProcedureErmDataService(EmrFhirProperties emrFhirProperties) {
-        super(emrFhirProperties);
+    public ProcedureErmDataService(EmrFhirProperties emrFhirProperties, RestTemplate restTemplate) {
+        super(emrFhirProperties, restTemplate);
     }
 
     @Override
@@ -82,7 +83,7 @@ public class ProcedureErmDataService extends AbstractEmrDataService implements E
 
                     // Map note
                     JsonNode noteArray = resource.path("note");
-                    if (noteArray.isArray() && noteArray.size() > 0) {
+                    if (noteArray.isArray() && !noteArray.isEmpty()) {
                         procedureData.setNote(noteArray.get(0).path("text").asText());
                     }
 

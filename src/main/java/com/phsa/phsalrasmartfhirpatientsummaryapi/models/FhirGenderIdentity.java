@@ -1,5 +1,8 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.models;
 
+import lombok.Getter;
+
+@Getter
 public enum FhirGenderIdentity {
     FEMALE("446141000124107", "Female gender identity", "http://snomed.info/sct"),
     MALE("446151000124109", "Male gender identity", "http://snomed.info/sct"),
@@ -15,18 +18,6 @@ public enum FhirGenderIdentity {
         this.code = code;
         this.display = display;
         this.system = system;
-    }
-
-    public String getCode() {
-        return code;
-    }
-
-    public String getDisplay() {
-        return display;
-    }
-
-    public String getSystem() {
-        return system;
     }
 
     public static FhirGenderIdentity fromString(String value) {

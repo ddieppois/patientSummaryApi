@@ -45,7 +45,7 @@ public class PatientSummaryController {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
-        headers.setContentDispositionFormData("attachment", "PatientSummary_" + summaryResponse.getPatientId() + ".pdf");
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"PatientSummary_" + summaryResponse.getPatientId() + ".pdf\"");
         headers.setContentLength(pdfBytes.length);
 
         return ResponseEntity.ok()

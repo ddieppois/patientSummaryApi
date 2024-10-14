@@ -30,9 +30,7 @@ public class BundleGeneratorService {
     public String generateFhirBundle(PatientSummaryResponse response, String authorizationHeader) {
         Bundle bundle = createFhirBundle(response, authorizationHeader);
 
-        String bundleJson = fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
-
-        return bundleJson;
+        return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
     }
 
     private Bundle createFhirBundle(PatientSummaryResponse response, String authorizationHeader) {

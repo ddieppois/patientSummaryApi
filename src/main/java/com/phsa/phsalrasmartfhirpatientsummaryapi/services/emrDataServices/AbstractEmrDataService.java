@@ -12,9 +12,9 @@ public class AbstractEmrDataService {
     protected final ObjectMapper objectMapper;
     protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_DATE;
 
-    public AbstractEmrDataService(EmrFhirProperties emrFhirProperties) {
+    public AbstractEmrDataService(EmrFhirProperties emrFhirProperties, RestTemplate restTemplate) {
         this.emrFhirProperties = emrFhirProperties;
-        this.restTemplate = new RestTemplate();
+        this.restTemplate = restTemplate;
         this.objectMapper = new ObjectMapper();
     }
 }

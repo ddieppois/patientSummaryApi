@@ -1,0 +1,34 @@
+{
+  "entry": [
+    {
+      "resource": {
+        "id": "1",
+        "note": [{"text": "Pollen"}],
+        "reaction": [{
+          "manifestation": [{"text": "Sneezing"}]
+        }],
+        "onsetDateTime": "2023-01-01T00:00:00Z"
+      }
+    },
+    {
+      "resource": {
+        "id": "2",
+        "note": [{"text": "Peanuts"}],
+        "reaction": [{
+          "manifestation": [{"text": "Hives"}]
+        }],
+        "onsetDateTime": "2022-06-01T00:00:00Z"
+      }
+    },
+    {
+      "resource": {
+        "id": "3",
+        "note": [{"text": "Dust"}],
+        "reaction": [{
+          "manifestation": [{"text": "Coughing"}]
+        }],
+        "onsetDateTime": "2021-11-15T00:00:00Z"
+      }
+    }
+  ]
+}

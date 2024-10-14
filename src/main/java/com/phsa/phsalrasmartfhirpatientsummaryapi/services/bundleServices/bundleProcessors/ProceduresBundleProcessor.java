@@ -10,6 +10,7 @@ import org.hl7.fhir.r4.model.Reference;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
@@ -26,56 +27,53 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         List<Bundle.BundleEntryComponent> procedureEntries = new ArrayList<>();
 
-        List<ProcedureData> procedureDataList = patientSummaryResponse.getProcedureData();
+        List<ProcedureData> procedureDataList = (patientSummaryResponse.getProcedureData() != null)
+                ? patientSummaryResponse.getProcedureData()
+                : Collections.emptyList();
 
         for (ProcedureData procedureData : procedureDataList) {
-            Procedure procedure;
-
-            if (procedureData.getProcedureId() != null && !procedureData.getProcedureId().isEmpty()) {
-                procedure = emrResourcesRequestService.getProcedureResource(procedureData.getProcedureId(), authorizationHeader);
-            } else {
-                procedure = new Procedure();
-                procedure = createNewProcedureResource(procedure, procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+            if (procedureData == null) {
+                continue;
             }
 
-            updateProcedureNoteField(procedure, procedureData.getNote());
+            Procedure procedure = (procedureData.getProcedureId() != null && !procedureData.getProcedureId().isEmpty())
+                    ? emrResourcesRequestService.getProcedureResource(procedureData.getProcedureId(), authorizationHeader)
+                    : createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
 
-            Bundle.BundleEntryComponent procedureEntry = new Bundle.BundleEntryComponent();
-            procedureEntry.setResource(procedure);
-            procedureEntry.setFullUrl(FULL_URL_BASE + "Procedure/" + procedure.getId());
+            if (procedureData.getNote() != null && !procedureData.getNote().isEmpty()) {
+                updateProcedureNoteField(procedure, procedureData.getNote());
+            }
 
-            procedureEntries.add(procedureEntry);
+            procedureEntries.add(new Bundle.BundleEntryComponent()
+                    .setResource(procedure)
+                    .setFullUrl(FULL_URL_BASE + "Procedure/" + (procedure.getId() != null ? procedure.getId() : "")));
         }
 
         return procedureEntries;
     }
 
-    private Procedure createNewProcedureResource(Procedure procedure, ProcedureData procedureData, String patientId, String patientFullName) {
+    private Procedure createNewProcedureResource(ProcedureData procedureData, String patientId, String patientFullName) {
+        Procedure procedure = new Procedure();
         procedure.getMeta().addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/procedure-ca-ps");
-
-        // Set status (assuming 'completed')
         procedure.setStatus(Procedure.ProcedureStatus.COMPLETED);
 
         procedure.setCode(new org.hl7.fhir.r4.model.CodeableConcept()
                 .addCoding(new Coding()
                         .setSystem(SNOMED_INFO_SCT_SYSTEM)
                         .setCode(procedureData.getProcedure())
-                        .setDisplay(procedureData.getProcedure())
-                ).setText(procedureData.getProcedure()));
+                        .setDisplay(procedureData.getProcedure()))
+                .setText(procedureData.getProcedure()));
 
         if (procedureData.getDatePerformed() != null) {
             procedure.setPerformed(new org.hl7.fhir.r4.model.DateTimeType(procedureData.getDatePerformed().toString()));
         }
 
         procedure.setSubject(new Reference("Patient/" + patientId).setDisplay(patientFullName));
-
         return procedure;
     }
 
     private void updateProcedureNoteField(Procedure procedure, String note) {
-        if (note != null && !note.isEmpty()) {
-            procedure.getNote().clear();
-            procedure.addNote().setText(note);
-        }
+        procedure.getNote().clear();
+        procedure.addNote().setText(note);
     }
 }

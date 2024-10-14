@@ -1,0 +1,28 @@
+{
+  "entry": [
+    {
+      "resource": {
+        "id": "1",
+        "medicationCodeableConcept": {"text": "Ibuprofen"},
+        "dosage": [{"text": "200 mg"}],
+        "effectivePeriod": {
+          "start": "2023-01-01T00:00:00Z",
+          "end": "2023-02-01T00:00:00Z"
+        },
+        "note": [{"text": "Take with food"}]
+      }
+    },
+    {
+      "resource": {
+        "id": "2",
+        "medicationCodeableConcept": {"text": "Paracetamol"},
+        "dosage": [{"text": "500 mg"}],
+        "effectivePeriod": {
+          "start": "2023-03-01T00:00:00Z",
+          "end": "2023-04-01T00:00:00Z"
+        },
+        "note": [{"text": "No alcohol"}]
+      }
+    }
+  ]
+}

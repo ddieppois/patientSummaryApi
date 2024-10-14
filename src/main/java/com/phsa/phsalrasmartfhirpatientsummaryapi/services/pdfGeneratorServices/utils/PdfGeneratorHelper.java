@@ -73,7 +73,7 @@ public class PdfGeneratorHelper {
         if (title == null) {
             title = "";
         }
-        Paragraph header = new Paragraph(title)
+        return new Paragraph(title)
                 .setFontSize(18)
                 .setBold()
                 .setFontColor(WHITE_COLOR)
@@ -81,7 +81,6 @@ public class PdfGeneratorHelper {
                 .setTextAlignment(TextAlignment.CENTER)
                 .setPaddingTop(10)
                 .setPaddingBottom(10);
-        return header;
     }
 
     // Create a subsection header with a lighter blue background
@@ -89,7 +88,7 @@ public class PdfGeneratorHelper {
         if (title == null) {
             title = "";
         }
-        Paragraph header = new Paragraph(title)
+        return new Paragraph(title)
                 .setFontSize(14)
                 .setBold()
                 .setFontColor(WHITE_COLOR)
@@ -97,7 +96,6 @@ public class PdfGeneratorHelper {
                 .setTextAlignment(TextAlignment.CENTER)
                 .setPaddingTop(5)
                 .setPaddingBottom(5);
-        return header;
     }
 
     public static Paragraph createSubSectionHeader(String title, Color backgroundColor) {
@@ -116,11 +114,10 @@ public class PdfGeneratorHelper {
 
     // Add a description or note under section header
     public static Paragraph createSectionDescription(String description) {
-        Paragraph descriptionParagraph = new Paragraph(description)
+        return new Paragraph(description)
                 .setFontSize(10)
                 .setBackgroundColor(LIGHT_GRAY_COLOR)
                 .setPadding(5)
                 .setTextAlignment(TextAlignment.LEFT);
-        return descriptionParagraph;
     }
 }
