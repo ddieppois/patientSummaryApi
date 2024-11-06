@@ -46,7 +46,7 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
 
             procedureEntries.add(new Bundle.BundleEntryComponent()
                     .setResource(procedure)
-                    .setFullUrl(FULL_URL_BASE + "Procedure/" + (procedure.getId() != null ? procedure.getId() : "")));
+                    .setFullUrl(procedure.getId() != null ? procedure.getId() : ""));
         }
 
         return procedureEntries;

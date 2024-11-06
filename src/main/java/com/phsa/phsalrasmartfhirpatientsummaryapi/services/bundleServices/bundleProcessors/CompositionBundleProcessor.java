@@ -39,6 +39,7 @@ public class CompositionBundleProcessor extends AbstractBundleProcessor implemen
 
     private Composition createCompositionResource(PatientSummaryResponse patientSummaryResponse) {
         Composition composition = new Composition();
+        composition.setId(patientSummaryResponse.getPatientId());
 
         composition.getMeta().addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/composition-ca-ps");
 

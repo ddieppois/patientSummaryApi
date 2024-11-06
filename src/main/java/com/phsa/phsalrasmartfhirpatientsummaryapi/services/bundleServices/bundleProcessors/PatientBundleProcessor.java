@@ -1,20 +1,20 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
 
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.FhirGenderIdentity;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.ContactRelationshipEnum;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.FhirGenderIdentityEnum;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.LanguageEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PatientDemographicData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
-import org.hl7.fhir.r4.model.Bundle;
-import org.hl7.fhir.r4.model.ContactPoint;
-import org.hl7.fhir.r4.model.Patient;
+import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
-import static org.hl7.fhir.r4.model.ContactPoint.ContactPointSystem;
-import static org.hl7.fhir.r4.model.ContactPoint.ContactPointUse;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
 
 @Service
 public class PatientBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
@@ -30,10 +30,86 @@ public class PatientBundleProcessor extends AbstractBundleProcessor implements B
             return List.of();
         }
 
-        Patient patient = emrResourcesRequestService.getPatientResource(demographicData.getPatientId(), authorizationHeader);
+        // Initialize Patient resource
+        Patient patient = new Patient();
+        patient.setId(demographicData.getPatientId());
+
+        // Set meta profile
+        patient.getMeta().addProfile(PATIENT_PROFILE_URL);
+
+        // Add gender identity extension
         updatePatientGenderIdentity(patient, demographicData);
+
+        // Add interpreter needed extension
+        if (demographicData.isInterpreterNeeded()) {
+            patient.addExtension(new Extension()
+                    .setUrl(PATIENT_INTERPRETER_NEEDED_EXTENSION_URL)
+                    .setValue(new org.hl7.fhir.r4.model.BooleanType(demographicData.isInterpreterNeeded())));
+        }
+
+        // Set identifier for health number
+        if (demographicData.getHealthNumber() != null) {
+            patient.addIdentifier(new Identifier()
+                    .setSystem(PATIENT_IDENTIFIER_SYSTEM)
+                    .setValue(demographicData.getHealthNumber()));
+        }
+
+        patient.setActive(true);
+
+        // Set name
+        patient.addName()
+                .setFamily(demographicData.getLastName())
+                .addGiven(demographicData.getFirstName())
+                .setUse(HumanName.NameUse.OFFICIAL);
+
+        // Set nickname
+        patient.addName()
+                .addGiven(demographicData.getNameUsed())
+                .setUse(HumanName.NameUse.NICKNAME);
+
+        // Set gender
+        if (demographicData.getGender() != null) {
+            patient.setGender(Enumerations.AdministrativeGender.fromCode(demographicData.getGender().toLowerCase()));
+        }
+
+        // Set birthdate
+        if (demographicData.getDob() != null) {
+            LocalDate dob = demographicData.getDob();
+            Date birthDate = Date.from(dob.atStartOfDay(ZoneId.systemDefault()).toInstant());
+            patient.setBirthDate(birthDate);
+        }
+
+        // Set telecom details
         updateTelecom(patient, demographicData);
 
+        // Set address
+        if (demographicData.getAddress() != null) {
+            Address address = new Address();
+            address.addLine(demographicData.getAddress())
+                    .setCity("")
+                    .setState("")
+                    .setPostalCode("")
+                    .setCountry("");
+            patient.addAddress(address);
+        }
+
+        // Add preferred language as communication
+        if (demographicData.getPreferredLanguage() != null) {
+            LanguageEnum language = LanguageEnum.fromString(demographicData.getPreferredLanguage());
+            patient.addCommunication()
+                    .setLanguage(new CodeableConcept()
+                            .addCoding(new Coding()
+                                    .setSystem("urn:ietf:bcp:47#" + language.getCode())
+                                    .setCode(language.getCode())
+                                    .setDisplay(language.getDisplay()))
+                    )
+                    .setPreferred(true);
+        }
+
+        // Add contact
+        addContact(patient, demographicData);
+
+        // Create patient entry for the bundle
         Bundle.BundleEntryComponent patientEntry = new Bundle.BundleEntryComponent()
                 .setResource(patient)
                 .setFullUrl(FULL_URL_BASE + "Patient/" + demographicData.getPatientId());
@@ -42,51 +118,47 @@ public class PatientBundleProcessor extends AbstractBundleProcessor implements B
     }
 
     private void updatePatientGenderIdentity(Patient patient, PatientDemographicData demographicData) {
-        FhirGenderIdentity genderIdentity = FhirGenderIdentity.fromString(demographicData.getGenderIdentity());
-        if (genderIdentity != null) {
-            patient.getExtension().removeIf(extension ->
-                    "http://hl7.org/fhir/StructureDefinition/individual-genderIdentity".equals(extension.getUrl()));
+        if (demographicData.getGenderIdentity() != null) {
+            Extension genderIdentityExtension = new Extension()
+                    .setUrl(PATIENT_RECORDED_GENDER_EXTENSION_URL);
 
-            patient.addExtension()
-                    .setUrl("http://hl7.org/fhir/StructureDefinition/individual-genderIdentity")
-                    .addExtension("value", new org.hl7.fhir.r4.model.CodeableConcept()
-                            .addCoding(new org.hl7.fhir.r4.model.Coding()
-                                    .setSystem(genderIdentity.getSystem())
+            FhirGenderIdentityEnum genderIdentity = FhirGenderIdentityEnum.fromString(demographicData.getGenderIdentity());
+
+            Extension valueExtension = new Extension()
+                    .setUrl("value")
+                    .setValue(new CodeableConcept()
+                            .addCoding(new Coding()
                                     .setCode(genderIdentity.getCode())
-                                    .setDisplay(genderIdentity.getDisplay())
-                            )
-                    );
+                                    .setDisplay(genderIdentity.getDisplay())));
+
+            genderIdentityExtension.addExtension(valueExtension);
+
+            patient.addExtension(genderIdentityExtension);
+
         }
     }
 
     private void updateTelecom(Patient patient, PatientDemographicData demographicData) {
-        // Home Phone - Set to Phone system and Home use
+        // Add home phone
         if (demographicData.getHomePhone() != null && !demographicData.getHomePhone().isEmpty()) {
-            patient.getTelecom().removeIf(telecom ->
-                    telecom.getSystem() == ContactPoint.ContactPointSystem.PHONE && telecom.getUse() == ContactPoint.ContactPointUse.HOME
-            );
             patient.addTelecom()
                     .setSystem(ContactPoint.ContactPointSystem.PHONE)
                     .setValue(demographicData.getHomePhone())
-                    .setUse(ContactPoint.ContactPointUse.HOME);
+                    .setUse(ContactPoint.ContactPointUse.HOME)
+                    .setRank(DEFAULT_HOME_PHONE_RANK);
         }
 
-        // Cell Phone - Set to Phone system and Mobile use
+        // Add cell phone
         if (demographicData.getCellPhone() != null && !demographicData.getCellPhone().isEmpty()) {
-            patient.getTelecom().removeIf(telecom ->
-                    telecom.getSystem() == ContactPoint.ContactPointSystem.PHONE && telecom.getUse() == ContactPoint.ContactPointUse.MOBILE
-            );
             patient.addTelecom()
                     .setSystem(ContactPoint.ContactPointSystem.PHONE)
                     .setValue(demographicData.getCellPhone())
-                    .setUse(ContactPoint.ContactPointUse.MOBILE);
+                    .setUse(ContactPoint.ContactPointUse.MOBILE)
+                    .setRank(DEFAULT_MOBILE_PHONE_RANK);
         }
 
-        // Email - Set to Email system and Home use
+        // Add email
         if (demographicData.getEmail() != null && !demographicData.getEmail().isEmpty()) {
-            patient.getTelecom().removeIf(telecom ->
-                    telecom.getSystem() == ContactPoint.ContactPointSystem.EMAIL && telecom.getUse() == ContactPoint.ContactPointUse.HOME
-            );
             patient.addTelecom()
                     .setSystem(ContactPoint.ContactPointSystem.EMAIL)
                     .setValue(demographicData.getEmail())
@@ -94,4 +166,34 @@ public class PatientBundleProcessor extends AbstractBundleProcessor implements B
         }
     }
 
+    private void addContact(Patient patient, PatientDemographicData demographicData) {
+        if (demographicData.getFamilyContact() != null && demographicData.getRelationship() != null && demographicData.getFamilyPhone() != null) {
+            Patient.ContactComponent contact = new Patient.ContactComponent();
+
+            ContactRelationshipEnum relationshipEnum = ContactRelationshipEnum.fromFormValue(demographicData.getRelationship());
+            if (relationshipEnum != null) {
+                contact.addRelationship()
+                        .addCoding(new Coding()
+                                .setSystem("http://snomed.info/sct")
+                                .setCode(relationshipEnum.getCode())
+                                .setDisplay(relationshipEnum.getDisplay()));
+            }
+
+            String[] nameParts = demographicData.getFamilyContact().split(" ", 2);
+            HumanName contactName = new HumanName().setUse(HumanName.NameUse.OFFICIAL);
+            if (nameParts.length > 1) {
+                contactName.setFamily(nameParts[1]).addGiven(nameParts[0]);
+            } else {
+                contactName.addGiven(nameParts[0]);
+            }
+            contact.setName(contactName);
+
+            contact.addTelecom(new ContactPoint()
+                    .setSystem(ContactPoint.ContactPointSystem.PHONE)
+                    .setValue(demographicData.getFamilyPhone())
+                    .setUse(ContactPoint.ContactPointUse.MOBILE));
+
+            patient.addContact(contact);
+        }
+    }
 }

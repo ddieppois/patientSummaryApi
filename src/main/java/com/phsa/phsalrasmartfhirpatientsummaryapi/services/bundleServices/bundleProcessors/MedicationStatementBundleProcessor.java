@@ -46,7 +46,7 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
 
             Bundle.BundleEntryComponent medicationEntry = new Bundle.BundleEntryComponent();
             medicationEntry.setResource(medicationStatement);
-            medicationEntry.setFullUrl(FULL_URL_BASE + "MedicationStatement/" + medicationStatement.getId());
+            medicationEntry.setFullUrl(medicationStatement.getId());
 
             medicationEntries.add(medicationEntry);
         }

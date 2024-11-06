@@ -40,7 +40,7 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
 
             Bundle.BundleEntryComponent conditionEntry = new Bundle.BundleEntryComponent();
             conditionEntry.setResource(condition);
-            conditionEntry.setFullUrl(FULL_URL_BASE + "Condition/" + condition.getId());
+            conditionEntry.setFullUrl(condition.getId());
 
             conditionEntries.add(conditionEntry);
         }

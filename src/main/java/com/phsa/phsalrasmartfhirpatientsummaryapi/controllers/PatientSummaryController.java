@@ -1,6 +1,6 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.controllers;
 
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PDFFormat;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PDFFormatEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.PatientResponseProcessor;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryLandscapePdfGeneratorService;
@@ -45,7 +45,7 @@ public class PatientSummaryController {
      */
     @PostMapping("/generate-pdf")
     public ResponseEntity<byte[]> generatePatientSummaryPdf(@RequestBody PatientSummaryResponse summaryResponse,
-                                                            @RequestParam("orientation") PDFFormat orientation) {
+                                                            @RequestParam("orientation") PDFFormatEnum orientation) {
 
         if (summaryResponse == null) {
             log.error("Received null PatientSummaryResponse");
@@ -54,7 +54,7 @@ public class PatientSummaryController {
 
         log.info("Received request to generate PDF for patientId: {}", summaryResponse.getPatientId());
 
-        byte[] pdfBytes = orientation == PDFFormat.LANDSCAPE ? patientSummaryLandscapePdfGeneratorService.generatePdf(summaryResponse) :
+        byte[] pdfBytes = orientation == PDFFormatEnum.LANDSCAPE ? patientSummaryLandscapePdfGeneratorService.generatePdf(summaryResponse) :
                 patientSummaryPortraitPdfGenerator.generatePdf(summaryResponse);
 
         HttpHeaders headers = new HttpHeaders();

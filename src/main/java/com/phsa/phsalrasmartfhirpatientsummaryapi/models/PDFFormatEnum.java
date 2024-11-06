@@ -1,6 +1,6 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.models;
 
-public enum PDFFormat {
+public enum PDFFormatEnum {
     PORTRAIT,
     LANDSCAPE
 }

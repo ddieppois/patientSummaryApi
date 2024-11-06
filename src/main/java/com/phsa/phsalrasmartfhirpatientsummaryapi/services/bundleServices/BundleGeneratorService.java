@@ -1,9 +1,13 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices;
 
 import ca.uhn.fhir.context.FhirContext;
+import ca.uhn.fhir.validation.FhirValidator;
+import ca.uhn.fhir.validation.ValidationOptions;
+import ca.uhn.fhir.validation.ValidationResult;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Identifier;
 import org.springframework.stereotype.Service;
@@ -16,6 +20,7 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class BundleGeneratorService {
 
     private final FhirContext fhirContext;
@@ -29,6 +34,16 @@ public class BundleGeneratorService {
 
     public String generateFhirBundle(PatientSummaryResponse response, String authorizationHeader) {
         Bundle bundle = createFhirBundle(response, authorizationHeader);
+
+        ValidationResult validationResult = validateBundle(bundle);
+
+        if (!validationResult.isSuccessful()) {
+            log.info("Bundle is invalid:");
+            validationResult.getMessages().forEach(message ->
+                    log.info(" - " + message.getSeverity() + ": " + message.getLocationString() + " - " + message.getMessage()));
+        } else {
+            log.info("Bundle is valid.");
+        }
 
         return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
     }
@@ -58,5 +73,16 @@ public class BundleGeneratorService {
         bundle.setEntry(bundleEntries);
 
         return bundle;
+    }
+
+    private ValidationResult validateBundle(Bundle bundle) {
+        FhirValidator validator = fhirContext.newValidator();
+        validator.setValidateAgainstStandardSchema(false);
+        validator.setValidateAgainstStandardSchematron(false);
+
+        ValidationOptions options = new ValidationOptions()
+                .addProfile("http://hl7.org/fhir/StructureDefinition/Bundle");
+
+        return validator.validateWithResult(bundle, options);
     }
 }
