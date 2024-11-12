@@ -8,7 +8,7 @@ public class PractitionerData {
     private String lastName;
     private String firstName;
     private String msp;
-    private String qualification;
+    private ValueSetData qualification;
     private String phone;
     private String alternatePhone;
     private boolean primaryCareProvider;

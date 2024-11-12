@@ -11,7 +11,7 @@ import org.mockito.MockitoAnnotations;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
-class PatientResponseProcessorTest {
+class OscarPSResponseProcessorTest {
 
     @Mock
     private PatientEmrDataService patientEmrDataService;
@@ -31,8 +31,11 @@ class PatientResponseProcessorTest {
     @Mock
     private ProblemEmrDataService problemEmrDataService;
 
+    @Mock
+    private ImmunizationPhsaDataService immunizationPhsaDataService;
+
     @InjectMocks
-    private PatientResponseProcessor patientResponseProcessor;
+    private OscarPSResponseProcessor oscarPSResponseProcessor;
 
     @BeforeEach
     void setUp() {
@@ -47,7 +50,7 @@ class PatientResponseProcessorTest {
         PatientSummaryResponse expectedResponse = new PatientSummaryResponse(patientId);
 
         // Act
-        PatientSummaryResponse actualResponse = patientResponseProcessor.processPatientSummaryResponse(patientId, authorizationHeader);
+        PatientSummaryResponse actualResponse = oscarPSResponseProcessor.processPatientSummaryResponse(patientId, authorizationHeader);
 
         // Assert
         assertEquals(expectedResponse.getPatientId(), actualResponse.getPatientId());

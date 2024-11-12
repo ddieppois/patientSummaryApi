@@ -2,7 +2,7 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.controllers;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PDFFormatEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.PatientResponseProcessor;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.OscarPSResponseProcessor;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleGeneratorService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryLandscapePdfGeneratorService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryPortraitPdfGeneratorService;
@@ -31,7 +31,7 @@ class PatientSummaryControllerTest {
     private MockMvc mockMvc;
 
     @MockBean
-    private PatientResponseProcessor patientResponseProcessor;
+    private OscarPSResponseProcessor oscarPSResponseProcessor;
 
     @MockBean
     private PatientSummaryPortraitPdfGeneratorService portraitPdfGenerator;
@@ -54,7 +54,7 @@ class PatientSummaryControllerTest {
 
     @Test
     void testGetPatientData() throws Exception {
-        Mockito.when(patientResponseProcessor.processPatientSummaryResponse(eq(PATIENT_ID), any(String.class)))
+        Mockito.when(oscarPSResponseProcessor.processPatientSummaryResponse(eq(PATIENT_ID), any(String.class)))
                 .thenReturn(sampleResponse);
 
         mockMvc.perform(get("/api/patient/{patientId}", PATIENT_ID)
@@ -99,7 +99,7 @@ class PatientSummaryControllerTest {
     @Test
     void testGenerateFhirBundle() throws Exception {
         String bundleJson = "{\"resourceType\":\"Bundle\"}";
-        Mockito.when(bundleGeneratorService.generateFhirBundle(any(PatientSummaryResponse.class), any(String.class)))
+        Mockito.when(bundleGeneratorService.generateFhirBundle(any(PatientSummaryResponse.class), any(String.class), any(String.class)))
                 .thenReturn(bundleJson);
 
         mockMvc.perform(post("/api/patient/generate-fhir-bundle")

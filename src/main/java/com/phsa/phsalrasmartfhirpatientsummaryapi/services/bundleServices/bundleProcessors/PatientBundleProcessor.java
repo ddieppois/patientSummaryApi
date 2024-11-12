@@ -83,18 +83,18 @@ public class PatientBundleProcessor extends AbstractBundleProcessor implements B
         updateTelecom(patient, demographicData);
 
         // Set address
-        if (demographicData.getAddress() != null) {
+        if (demographicData.getAddressLine() != null) {
             Address address = new Address();
-            address.addLine(demographicData.getAddress())
-                    .setCity("")
-                    .setState("")
-                    .setPostalCode("")
-                    .setCountry("");
+            address.addLine(demographicData.getAddressLine())
+                    .setCity(demographicData.getCity())
+                    .setState(demographicData.getState())
+                    .setPostalCode(demographicData.getPostalCode())
+                    .setCountry(demographicData.getCountry());
             patient.addAddress(address);
         }
 
         // Add preferred language as communication
-        if (demographicData.getPreferredLanguage() != null) {
+        if (demographicData.getPreferredLanguage() != null && LanguageEnum.fromString(demographicData.getPreferredLanguage()) != null) {
             LanguageEnum language = LanguageEnum.fromString(demographicData.getPreferredLanguage());
             patient.addCommunication()
                     .setLanguage(new CodeableConcept()

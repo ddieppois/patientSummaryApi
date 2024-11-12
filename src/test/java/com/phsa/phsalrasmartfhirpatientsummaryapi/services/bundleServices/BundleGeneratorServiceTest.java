@@ -42,6 +42,9 @@ class BundleGeneratorServiceTest {
     @MockBean
     private ProceduresBundleProcessor proceduresBundleProcessor;
 
+    @MockBean
+    private ImmunizationBundleProcessor immunizationBundleProcessor;
+
     @Autowired
     private BundleGeneratorService bundleGeneratorService;
 
@@ -67,12 +70,14 @@ class BundleGeneratorServiceTest {
                 .thenReturn(Collections.singletonList(new Bundle.BundleEntryComponent().setFullUrl("MedicationStatement")));
         when(allergyIntoleranceBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
                 .thenReturn(Collections.singletonList(new Bundle.BundleEntryComponent().setFullUrl("AllergyIntolerance")));
+        when(immunizationBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
+                .thenReturn(Collections.singletonList(new Bundle.BundleEntryComponent().setFullUrl("Immunization")));
     }
 
     @Test
     void testGenerateFhirBundle() {
         // Act
-        String fhirBundleJson = bundleGeneratorService.generateFhirBundle(patientSummaryResponse, AUTHORIZATION_HEADER);
+        String fhirBundleJson = bundleGeneratorService.generateFhirBundle(patientSummaryResponse, AUTHORIZATION_HEADER, AUTHORIZATION_HEADER);
 
         // Assert the JSON contains the expected URLs directly
         List<String> expectedUrls = List.of(
@@ -82,7 +87,8 @@ class BundleGeneratorServiceTest {
                 "Condition",
                 "Procedure",
                 "MedicationStatement",
-                "AllergyIntolerance"
+                "AllergyIntolerance",
+                "Immunization"
         );
 
         // Verify each expected URL is present in the JSON string

@@ -18,8 +18,6 @@ public class EmrFhirProperties {
     private String allergyIntoleranceEndpoint;
     @Value("${emr.fhir.endpoint.procedure}")
     private String procedureEndpoint;
-    @Value("${emr.fhir.endpoint.immunization}")
-    private String immunizationEndpoint;
     @Value("${emr.fhir.endpoint.medicationStatement}")
     private String medicationStatementEndpoint;
     @Value("${emr.fhir.endpoint.condition}")

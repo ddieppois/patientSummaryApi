@@ -31,9 +31,10 @@ public class BundleGeneratorService {
     private final PatientBundleProcessor patientBundleProcessor;
     private final PractitionerBundleProcessor practitionerBundleProcessor;
     private final ProceduresBundleProcessor proceduresBundleProcessor;
+    private final ImmunizationBundleProcessor immunizationBundleProcessor;
 
-    public String generateFhirBundle(PatientSummaryResponse response, String authorizationHeader) {
-        Bundle bundle = createFhirBundle(response, authorizationHeader);
+    public String generateFhirBundle(PatientSummaryResponse response, String authorizationHeader, String phsaAuthorizationHeader) {
+        Bundle bundle = createFhirBundle(response, authorizationHeader, phsaAuthorizationHeader);
 
         ValidationResult validationResult = validateBundle(bundle);
 
@@ -48,7 +49,8 @@ public class BundleGeneratorService {
         return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
     }
 
-    private Bundle createFhirBundle(PatientSummaryResponse response, String authorizationHeader) {
+    private Bundle createFhirBundle(PatientSummaryResponse response, String authorizationHeader,
+                                    String phsaAuthorizationHeader) {
         Bundle bundle = new Bundle();
         bundle.setId("PatientSummary-" + response.getPatientId() + "-" + BUNDLE_TITLE);
         bundle.setType(Bundle.BundleType.DOCUMENT);
@@ -69,6 +71,7 @@ public class BundleGeneratorService {
         bundleEntries.addAll(proceduresBundleProcessor.processBundleResource(response, authorizationHeader));
         bundleEntries.addAll(medicationStatementBundleProcessor.processBundleResource(response, authorizationHeader));
         bundleEntries.addAll(allergyIntoleranceBundleProcessor.processBundleResource(response, authorizationHeader));
+        bundleEntries.addAll(immunizationBundleProcessor.processBundleResource(response, phsaAuthorizationHeader));
 
         bundle.setEntry(bundleEntries);
 

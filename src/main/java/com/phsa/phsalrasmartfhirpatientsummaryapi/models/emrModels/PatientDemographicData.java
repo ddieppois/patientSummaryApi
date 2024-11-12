@@ -19,7 +19,11 @@ public class PatientDemographicData {
     private String email;
     private String preferredLanguage;
     private boolean interpreterNeeded;
-    private String address;
+    private String addressLine;
+    private String city;
+    private String state;
+    private String postalCode;
+    private String country;
     private String familyContact;
     private String relationship;
     private String familyPhone;

@@ -2,6 +2,7 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PractitionerData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ValueSetData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Coding;
@@ -58,12 +59,13 @@ public class PractitionerBundleProcessor extends AbstractBundleProcessor impleme
 
         // Set qualification
         if (practitionerData.getQualification() != null) {
+            ValueSetData practitionerDataQualification = practitionerData.getQualification();
             PractitionerQualificationComponent qualification = new PractitionerQualificationComponent();
             qualification.setCode(new CodeableConcept()
                     .addCoding(new Coding()
-                            .setSystem("http://terminology.hl7.org/CodeSystem/v2-0360/2.7")
-                            .setCode(practitionerData.getQualification())
-                            .setDisplay(practitionerData.getQualification())));
+                            .setSystem(practitionerDataQualification.getSystem())
+                            .setCode(practitionerDataQualification.getCode())
+                            .setDisplay(practitionerDataQualification.getDisplay())));
             practitioner.addQualification(qualification);
         }
 

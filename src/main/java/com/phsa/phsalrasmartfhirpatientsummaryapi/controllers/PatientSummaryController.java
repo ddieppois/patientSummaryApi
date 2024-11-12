@@ -2,10 +2,12 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.controllers;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PDFFormatEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.PatientResponseProcessor;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.OscarPSResponseProcessor;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleGeneratorService;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.ImmunizationPhsaDataService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryLandscapePdfGeneratorService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryPortraitPdfGeneratorService;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleGeneratorService; // Make sure this service exists
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -13,19 +15,23 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/patient")
 @RequiredArgsConstructor
 @Slf4j
 public class PatientSummaryController {
 
-    private final PatientResponseProcessor patientResponseProcessor;
+    private final OscarPSResponseProcessor oscarPSResponseProcessor;
+    private final ImmunizationPhsaDataService immunizationPhsaDataService;
     private final PatientSummaryPortraitPdfGeneratorService patientSummaryPortraitPdfGenerator;
     private final PatientSummaryLandscapePdfGeneratorService patientSummaryLandscapePdfGeneratorService;
     private final BundleGeneratorService bundleGeneratorService;
 
     /**
-     * Get patient summary data for a given patientId
+     * Get patient summary data for the given patientId
+     *
      * @param patientId
      * @param authorizationHeader
      * @return
@@ -34,11 +40,26 @@ public class PatientSummaryController {
     public ResponseEntity<PatientSummaryResponse> getPatientData(@PathVariable String patientId,
                                                                  @RequestHeader("Authorization") String authorizationHeader) {
         log.info("Received request for patient summary data for patientId: {}", patientId);
-        return ResponseEntity.ok(patientResponseProcessor.processPatientSummaryResponse(patientId, authorizationHeader));
+        return ResponseEntity.ok(oscarPSResponseProcessor.processPatientSummaryResponse(patientId, authorizationHeader));
+    }
+
+    /**
+     * Get immunization data for the given patient PHN
+     *
+     * @param patientPhn
+     * @param authorizationHeader
+     * @return
+     */
+    @GetMapping("/{patientPhn:[0-9]+}/phsa")
+    public ResponseEntity<List<ImmunizationData>> getPhsaImmunizationData(@PathVariable String patientPhn,
+                                                                          @RequestHeader("Authorization") String authorizationHeader) {
+        log.info("Received request for Immunization data for patientPHN: {}", patientPhn);
+        return ResponseEntity.ok(immunizationPhsaDataService.retrieveImmunizationData(patientPhn, authorizationHeader));
     }
 
     /**
      * Generate a PDF for the given PatientSummaryResponse
+     *
      * @param summaryResponse
      * @param orientation
      * @return
@@ -69,13 +90,15 @@ public class PatientSummaryController {
 
     /**
      * Generate a FHIR bundle for the given PatientSummaryResponse
+     *
      * @param summaryResponse
      * @param authorizationHeader
      * @return
      */
     @PostMapping("/generate-fhir-bundle")
     public ResponseEntity<String> generateFhirBundle(@RequestBody PatientSummaryResponse summaryResponse,
-                                                     @RequestHeader("Authorization") String authorizationHeader) {
+                                                     @RequestHeader("Authorization") String authorizationHeader,
+                                                     @RequestHeader("PHSA-Authorization") String phsaAuthorizationHeader) {
 
         if (summaryResponse == null) {
             log.error("Received null PatientSummaryResponse for FHIR bundle generation");
@@ -84,7 +107,7 @@ public class PatientSummaryController {
 
         log.info("Received request to generate FHIR bundle for patientId: {}", summaryResponse.getPatientId());
 
-        String fhirBundleJson = bundleGeneratorService.generateFhirBundle(summaryResponse, authorizationHeader);
+        String fhirBundleJson = bundleGeneratorService.generateFhirBundle(summaryResponse, authorizationHeader, phsaAuthorizationHeader);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

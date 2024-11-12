@@ -42,7 +42,7 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
 
         try {
             ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
-            patientDemographicData = mapResponseToPatientData(response.getBody(), patientDemographicData);
+            mapResponseToPatientData(response.getBody(), patientDemographicData);
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
         } catch (RestClientException e) {
@@ -143,7 +143,7 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
                 String code = codingNode.path("code").asText();
                 if ("hin".equalsIgnoreCase(code)) {
                     String healthNumber = identifierNode.path("value").asText();
-                    patientDemographicData.setHealthNumber(healthNumber);
+                    patientDemographicData.setHealthNumber(ImmunizationPhsaDataService.extractNumericId(healthNumber));
                     return;
                 }
             }
@@ -166,7 +166,6 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
         }
     }
 
-
     private void mapAddress(JsonNode rootNode, PatientDemographicData patientDemographicData) {
         JsonNode addressArray = rootNode.path("address");
 
@@ -174,7 +173,6 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
         if (addressArray.isArray() && !addressArray.isEmpty() && !addressArray.get(0).isNull()) {
             JsonNode addressNode = addressArray.get(0);
 
-            // Use empty strings for missing fields
             String line = addressNode.path("line").isArray() && !addressNode.path("line").isEmpty()
                     ? addressNode.path("line").get(0).asText("")
                     : "";
@@ -183,13 +181,11 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
             String postalCode = addressNode.path("postalCode").asText("");
             String country = addressNode.path("country").asText("");
 
-            // Concatenate the address components
-            String fullAddress = String.join(", ", line, city, state + " " + postalCode, country).replaceAll(", ,", ",").trim();
-
-            // Only set the address if there's any meaningful content
-            if (!fullAddress.isBlank()) {
-                patientDemographicData.setAddress(fullAddress);
-            }
+            patientDemographicData.setAddressLine(line);
+            patientDemographicData.setCity(city);
+            patientDemographicData.setState(state);
+            patientDemographicData.setPostalCode(postalCode);
+            patientDemographicData.setCountry(country);
         }
     }
 

@@ -5,7 +5,8 @@ import lombok.Getter;
 @Getter
 public enum LanguageEnum {
     ENGLISH("en", "English", "english"),
-    FRENCH("fr", "French", "french");
+    FRENCH("fr", "French", "french"),
+    OTHER("other", "Other", "other");
 
     private final String code;
     private final String display;

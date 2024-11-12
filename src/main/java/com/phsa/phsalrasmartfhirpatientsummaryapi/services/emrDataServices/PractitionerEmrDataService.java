@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PractitionerData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ValueSetData;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpEntity;
@@ -85,7 +86,10 @@ public class PractitionerEmrDataService extends AbstractEmrDataService implement
             String url = extensionNode.path("url").asText();
 
             if ("https://apps.health/Pratitioner/provider-type".equals(url)) {
-                practitionerData.setQualification(extensionNode.path("valueCodeableConcept").path("text").asText());
+                ValueSetData qualification = new ValueSetData();
+                qualification.setCode(extensionNode.path("valueCodeableConcept").path("text").asText());
+                qualification.setDisplay(extensionNode.path("valueCodeableConcept").path("text").asText());
+                practitionerData.setQualification(qualification);
             }
         }
     }

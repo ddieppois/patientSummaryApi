@@ -204,7 +204,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             practitionerTable.addCell(createCell("Phone", true));
             practitionerTable.addCell(createCell("Alternate Phone", true));
 
-            practitionerTable.addCell(createCell(practitionerData.getQualification(), false));
+            practitionerTable.addCell(createCell(practitionerData.getQualification().getDisplay(), false));
             practitionerTable.addCell(createCell(practitionerData.getPhone(), false));
             practitionerTable.addCell(createCell(practitionerData.getAlternatePhone(), false));
 
@@ -272,7 +272,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
             demographicTable.addCell(createEmptyCell(1, 3, true).add(new Paragraph("Address"))
             );
-            demographicTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(demographicData.getAddress())));
+//            demographicTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(demographicData.getAddress())));
 
             demographicTable.addCell(createCell("Family Contact", true));
             demographicTable.addCell(createCell("Relationship", true));

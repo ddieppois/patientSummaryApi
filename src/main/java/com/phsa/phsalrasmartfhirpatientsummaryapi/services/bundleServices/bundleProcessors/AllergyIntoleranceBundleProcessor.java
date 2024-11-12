@@ -37,10 +37,6 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
                     ? emrResourcesRequestService.getAllergyIntoleranceResource(allergyData.getId(), authorizationHeader)
                     : createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
 
-            if (allergyData.getId() != null && !allergyData.getId().isEmpty()) {
-                updateAllergyReaction(allergyIntolerance, allergyData.getReaction());
-            }
-
             Bundle.BundleEntryComponent allergyEntry = new Bundle.BundleEntryComponent();
             allergyEntry.setResource(allergyIntolerance);
             allergyEntry.setFullUrl(FULL_URL_BASE + "AllergyIntolerance/" + allergyIntolerance.getId());

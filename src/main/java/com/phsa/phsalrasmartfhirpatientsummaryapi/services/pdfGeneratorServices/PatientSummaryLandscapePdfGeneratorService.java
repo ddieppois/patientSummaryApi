@@ -254,7 +254,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         content.append("\nEmail: ").append(safeValue(demographicData.getEmail()));
         content.append("\nPreferred Language: ").append(safeValue(demographicData.getPreferredLanguage()));
         content.append("\nInterpreter Needed: ").append(demographicData.isInterpreterNeeded() ? "Yes" : "No");
-        content.append("\nAddress: ").append(safeValue(demographicData.getAddress()));
+//        content.append("\nAddress: ").append(safeValue(demographicData.getAddress()));
         content.append("\nFamily Contact: ").append(safeValue(demographicData.getFamilyContact()));
         content.append("\nRelationship: ").append(safeValue(demographicData.getRelationship()));
         content.append("\nFamily Phone: ").append(safeValue(demographicData.getFamilyPhone()));

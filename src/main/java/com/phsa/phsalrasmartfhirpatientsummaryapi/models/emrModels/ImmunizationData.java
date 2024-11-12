@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 @Data
 public class ImmunizationData {
+    private String immunizationId;
     private String agent;
     private LocalDate dateAdministered;
 }

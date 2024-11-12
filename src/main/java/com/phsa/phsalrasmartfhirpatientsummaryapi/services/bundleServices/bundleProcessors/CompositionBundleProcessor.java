@@ -87,11 +87,11 @@ public class CompositionBundleProcessor extends AbstractBundleProcessor implemen
         }
         composition.addSection(medicationsSection);
 
-//        Composition.SectionComponent immunizationsSection = createSection("Immunizations", "11369-6", "History of immunizations");
-//        for (ImmunizationData immunization : patientSummaryResponse.getImmunizationData()) {
-//            immunizationsSection.addEntry(new Reference("Immunization/" + immunization.getAgent()));
-//        }
-//        composition.addSection(immunizationsSection);
+        Composition.SectionComponent immunizationsSection = createSection("Immunizations", "11369-6", "History of immunizations");
+        for (ImmunizationData immunization : patientSummaryResponse.getImmunizationData()) {
+            immunizationsSection.addEntry(new Reference("Immunization/" + immunization.getAgent()));
+        }
+        composition.addSection(immunizationsSection);
 
         Composition.SectionComponent allergiesSection = createSection("Allergies & Intolerances", "48765-2", "Allergies and Adverse Reactions");
         for (AllergiesIntoleranceData allergy : patientSummaryResponse.getAllergiesIntoleranceData()) {

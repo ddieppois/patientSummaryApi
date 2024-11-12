@@ -37,7 +37,7 @@ public class TestDataHelper {
         data.setEmail("john.doe@example.com");
         data.setPreferredLanguage("English");
         data.setInterpreterNeeded(false);
-        data.setAddress("123 Main St, Anytown, USA");
+        data.setAddressLine("123 Main St, Anytown, USA");
         data.setFamilyContact("Jane Doe");
         data.setRelationship("Spouse");
         data.setFamilyPhone("555-555-4321");
@@ -46,10 +46,13 @@ public class TestDataHelper {
     }
 
     private static PractitionerData createPractitionerData() {
+        ValueSetData qualification = new ValueSetData();
+        qualification.setDisplay("General Practitioner");
+        qualification.setCode("General Practitioner");
         PractitionerData data = new PractitionerData();
         data.setFirstName("Dr. Alice");
         data.setLastName("Smith");
-        data.setQualification("General Practitioner");
+        data.setQualification(qualification);
         data.setPhone("555-555-8765");
         data.setAlternatePhone("555-555-8766");
         data.setPrimaryCareProvider(true);
