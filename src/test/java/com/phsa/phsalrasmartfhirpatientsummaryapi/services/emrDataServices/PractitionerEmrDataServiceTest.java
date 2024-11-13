@@ -73,7 +73,7 @@ class PractitionerEmrDataServiceTest {
         assertEquals("12345", practitionerData.getPractitionerId());
         assertEquals("John", practitionerData.getFirstName());
         assertEquals("Smith", practitionerData.getLastName());
-        assertEquals("General Practitioner", practitionerData.getQualification());
+        assertEquals("General Practitioner", practitionerData.getQualification().getDisplay());
     }
 
     @Test

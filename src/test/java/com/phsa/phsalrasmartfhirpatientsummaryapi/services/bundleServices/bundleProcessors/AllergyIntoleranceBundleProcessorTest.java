@@ -55,6 +55,10 @@ class AllergyIntoleranceBundleProcessorTest {
 
         AllergyIntolerance mockAllergyIntolerance = new AllergyIntolerance();
         mockAllergyIntolerance.setId("allergy-123");
+        mockAllergyIntolerance.addReaction()
+                .addManifestation()
+                .addCoding()
+                .setCode("Anaphylaxis");
         when(emrResourcesRequestService.getAllergyIntoleranceResource(eq("allergy-123"), eq(authorizationHeader)))
                 .thenReturn(mockAllergyIntolerance);
 

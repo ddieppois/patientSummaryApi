@@ -20,6 +20,7 @@ public class TestDataHelper {
         summary.setProcedureData(Collections.singletonList(createProcedureData()));
         summary.setMedicationData(createMedicationData());
         summary.setAllergiesIntoleranceData(Collections.singletonList(createAllergiesIntoleranceData()));
+        summary.setImmunizationData(Collections.singletonList(createImmunizationData()));
 
         return summary;
     }
@@ -105,4 +106,13 @@ public class TestDataHelper {
         data.setId("303");
         return data;
     }
+
+    private static ImmunizationData createImmunizationData() {
+        ImmunizationData data = new ImmunizationData();
+        data.setImmunizationId("404");
+        data.setAgent("Influenza Vaccine");
+        data.setDateAdministered(LocalDate.of(2023, 10, 15));
+        return data;
+    }
+
 }

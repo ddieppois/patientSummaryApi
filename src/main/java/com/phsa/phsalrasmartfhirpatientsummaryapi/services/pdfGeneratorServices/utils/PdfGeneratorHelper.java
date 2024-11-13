@@ -14,7 +14,7 @@ public class PdfGeneratorHelper {
     private static final Color BLUE_COLOR = new DeviceRgb(33, 150, 243);
     private static final Color DARK_BLUE_COLOR = new DeviceRgb(0, 64, 128);
     public static final Color LIGHT_BLUE_COLOR = new DeviceRgb(173, 216, 230);
-    public static final Color GRAY_COLOR = new DeviceRgb(128, 128, 128); // Gray color for inactive problems
+    public static final Color GRAY_COLOR = new DeviceRgb(128, 128, 128);
     public static final Color WHITE_COLOR = new DeviceRgb(255, 255, 255);
     public static final Color LIGHT_GRAY_COLOR = new DeviceRgb(240, 240, 240);
     public static final Color LIGHT_YELLOW_COLOR = new DeviceRgb(255, 255, 204);

@@ -39,9 +39,57 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         addVerticalSpace(document);
 
         generateMedicationsAllergiesSection(summary, document);
+        addVerticalSpace(document);
+        generateImmunizationSection(summary, document);
 
         document.close();
         return byteArrayOutputStream.toByteArray();
+    }
+
+    // Generate a standalone Immunization section
+    private void generateImmunizationSection(PatientSummaryResponse summary, Document document) {
+        // Header for the Immunization section
+        Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+        headerTable.addCell(createCell("Immunization", true).setBorder(Border.NO_BORDER));  // Left header for Immunization
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // Spacer
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));  // Right header (empty)
+
+        document.add(headerTable);
+
+        // Add vertical space between headers and the Immunization section content
+        addVerticalSpace(document);
+
+        // Create a two-column table layout with spacing for Immunization
+        Table immunizationTableLayout = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+
+        // LEFT COLUMN: Immunization data
+        if (summary.getImmunizationData() != null && !summary.getImmunizationData().isEmpty()) {
+            Table immunizationTable = new Table(UnitValue.createPercentArray(new float[]{50, 50})).useAllAvailableWidth();  // Two columns for agent and date
+
+            // Table headers for Immunization section
+            immunizationTable.addCell(createCell("Agent", true));
+            immunizationTable.addCell(createCell("Date Administered", true));
+
+            // Populate immunization data
+            for (ImmunizationData immunization : summary.getImmunizationData()) {
+                immunizationTable.addCell(createCell(immunization.getAgent(), false));
+                immunizationTable.addCell(createCell(immunization.getDateAdministered() != null ? immunization.getDateAdministered().toString() : "", false));
+            }
+
+            immunizationTableLayout.addCell(new Cell().add(immunizationTable).setBorder(Border.NO_BORDER));  // Add Immunization table to left column
+        } else {
+            // If no data, leave an empty cell on the left side
+            immunizationTableLayout.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));
+        }
+
+        // MIDDLE COLUMN: Spacer (empty cell)
+        immunizationTableLayout.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));
+
+        // RIGHT COLUMN: Empty (for balance in layout)
+        immunizationTableLayout.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));
+
+        // Add the Immunization table layout to the document
+        document.add(immunizationTableLayout);
     }
 
     // Generate Patient and Practitioner sections side by side using two individual tables in one row
@@ -254,7 +302,12 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         content.append("\nEmail: ").append(safeValue(demographicData.getEmail()));
         content.append("\nPreferred Language: ").append(safeValue(demographicData.getPreferredLanguage()));
         content.append("\nInterpreter Needed: ").append(demographicData.isInterpreterNeeded() ? "Yes" : "No");
-//        content.append("\nAddress: ").append(safeValue(demographicData.getAddress()));
+        content.append("\nAddress: ").append(safeValue(String.join(", ",
+                demographicData.getAddressLine(),
+                demographicData.getCity(),
+                demographicData.getState(),
+                demographicData.getPostalCode(),
+                demographicData.getCountry())));
         content.append("\nFamily Contact: ").append(safeValue(demographicData.getFamilyContact()));
         content.append("\nRelationship: ").append(safeValue(demographicData.getRelationship()));
         content.append("\nFamily Phone: ").append(safeValue(demographicData.getFamilyPhone()));

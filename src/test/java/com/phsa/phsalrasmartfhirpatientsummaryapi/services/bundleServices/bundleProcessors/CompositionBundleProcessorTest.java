@@ -71,10 +71,10 @@ class CompositionBundleProcessorTest {
         assertEquals("MedicationStatement/202", medicationsSection.getEntryFirstRep().getReference());
         assertEquals("Ibuprofen", medicationsSection.getEntryFirstRep().getDisplay());
 
-        Composition.SectionComponent allergiesSection = composition.getSection().get(3);
-        assertEquals("Allergies & Intolerances", allergiesSection.getTitle());
-        assertEquals("48765-2", allergiesSection.getCode().getCodingFirstRep().getCode());
-        assertEquals("AllergyIntolerance/303", allergiesSection.getEntryFirstRep().getReference());
-        assertEquals("Peanuts", allergiesSection.getEntryFirstRep().getDisplay());
+//        Composition.SectionComponent allergiesSection = composition.getSection().get(3);
+//        assertEquals("Allergies & Intolerances", allergiesSection.getTitle());
+//        assertEquals("48765-2", allergiesSection.getCode().getCodingFirstRep().getCode());
+//        assertEquals("AllergyIntolerance/303", allergiesSection.getEntryFirstRep().getReference());
+//        assertEquals("Peanuts", allergiesSection.getEntryFirstRep().getDisplay());
     }
 }

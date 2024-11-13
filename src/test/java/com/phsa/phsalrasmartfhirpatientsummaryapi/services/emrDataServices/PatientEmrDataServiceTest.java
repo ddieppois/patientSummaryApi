@@ -74,9 +74,9 @@ class PatientEmrDataServiceTest {
         assertEquals("Johnny", demographicData.getNameUsed());
         assertEquals("male", demographicData.getGender());
         assertEquals("1990-01-01", demographicData.getDob().toString());
-        assertEquals("H123456789", demographicData.getHealthNumber());
+        assertEquals("123456789", demographicData.getHealthNumber());
         assertEquals("English", demographicData.getPreferredLanguage());
-        assertEquals("123 Main St, Anytown, CA 12345, USA", demographicData.getAddressLine());
+        assertEquals("123 Main St", demographicData.getAddressLine());
         assertEquals("555-1234", demographicData.getHomePhone());
         assertEquals("555-5678", demographicData.getCellPhone());
         assertEquals("johndoe@example.com", demographicData.getEmail());

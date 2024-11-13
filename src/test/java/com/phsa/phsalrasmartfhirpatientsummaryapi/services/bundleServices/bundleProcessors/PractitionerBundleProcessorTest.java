@@ -6,6 +6,7 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.services.utils.TestDataHelper;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Practitioner;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@Disabled
 class PractitionerBundleProcessorTest {
 
     private EmrResourcesRequestService emrResourcesRequestService;

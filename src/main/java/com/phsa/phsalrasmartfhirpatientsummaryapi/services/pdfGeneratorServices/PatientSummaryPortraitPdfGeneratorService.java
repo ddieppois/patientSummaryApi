@@ -33,9 +33,29 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         generateProcedureSection(summary, document);
         generateMedicationSection(summary, document);
         generateAllergiesIntolerancesSection(summary, document);
+        generateImmunizationSection(summary, document);
 
         document.close();
         return byteArrayOutputStream.toByteArray();
+    }
+
+    private void generateImmunizationSection(PatientSummaryResponse summary, Document document) {
+        List<ImmunizationData> immunizations = summary.getImmunizationData();
+        if (immunizations != null && !immunizations.isEmpty()) {
+            document.add(createSectionHeader("Immunizations"));
+
+            Table immunizationTable = createTable(2);
+
+            immunizationTable.addCell(createCell("Vaccine", true));
+            immunizationTable.addCell(createCell("Date Administered", true));
+
+            for (ImmunizationData immunization : immunizations) {
+                immunizationTable.addCell(createCell(immunization.getAgent(), false));
+                immunizationTable.addCell(createCell(immunization.getDateAdministered() != null ? immunization.getDateAdministered().toString() : "N/A", false));
+            }
+
+            document.add(immunizationTable);
+        }
     }
 
     private void generateAllergiesIntolerancesSection(PatientSummaryResponse summary, Document document) {
@@ -272,7 +292,12 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
             demographicTable.addCell(createEmptyCell(1, 3, true).add(new Paragraph("Address"))
             );
-//            demographicTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(demographicData.getAddress())));
+            demographicTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(String.join(", ",
+                    demographicData.getAddressLine(),
+                    demographicData.getCity(),
+                    demographicData.getState(),
+                    demographicData.getPostalCode(),
+                    demographicData.getCountry()))));
 
             demographicTable.addCell(createCell("Family Contact", true));
             demographicTable.addCell(createCell("Relationship", true));

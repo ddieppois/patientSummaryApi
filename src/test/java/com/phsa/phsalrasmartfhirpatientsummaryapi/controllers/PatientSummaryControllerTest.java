@@ -105,6 +105,7 @@ class PatientSummaryControllerTest {
         mockMvc.perform(post("/api/patient/generate-fhir-bundle")
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Authorization", AUTH_HEADER)
+                        .header("PHSA-Authorization", AUTH_HEADER)
                         .content("{\"patientId\":\"" + PATIENT_ID + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
