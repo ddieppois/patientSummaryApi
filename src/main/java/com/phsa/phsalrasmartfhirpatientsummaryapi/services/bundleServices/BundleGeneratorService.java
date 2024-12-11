@@ -32,6 +32,7 @@ public class BundleGeneratorService {
     private final PractitionerBundleProcessor practitionerBundleProcessor;
     private final ProceduresBundleProcessor proceduresBundleProcessor;
     private final ImmunizationBundleProcessor immunizationBundleProcessor;
+    private final BinaryBundleProcessor binaryBundleProcessor;
 
     public String generateFhirBundle(PatientSummaryResponse response, String authorizationHeader, String phsaAuthorizationHeader) {
         Bundle bundle = createFhirBundle(response, authorizationHeader, phsaAuthorizationHeader);
@@ -64,7 +65,8 @@ public class BundleGeneratorService {
 
         List<Bundle.BundleEntryComponent> bundleEntries = new ArrayList<>();
 
-        bundleEntries.addAll(compositionBundleProcessor.processBundleResource(response, authorizationHeader));
+        // Add entries from various processors
+        bundleEntries.addAll(binaryBundleProcessor.processBundleResource(response, null));
         bundleEntries.addAll(patientBundleProcessor.processBundleResource(response, authorizationHeader));
         bundleEntries.addAll(practitionerBundleProcessor.processBundleResource(response, authorizationHeader));
         bundleEntries.addAll(conditionsBundleProcessor.processBundleResource(response, authorizationHeader));
@@ -73,6 +75,10 @@ public class BundleGeneratorService {
         bundleEntries.addAll(allergyIntoleranceBundleProcessor.processBundleResource(response, authorizationHeader));
         bundleEntries.addAll(immunizationBundleProcessor.processBundleResource(response, phsaAuthorizationHeader));
 
+        // Add the Composition as the first entry in the list
+        bundleEntries = compositionBundleProcessor.processBundleResource(bundleEntries, bundle.getId());
+
+        // Set all entries in the bundle
         bundle.setEntry(bundleEntries);
 
         return bundle;

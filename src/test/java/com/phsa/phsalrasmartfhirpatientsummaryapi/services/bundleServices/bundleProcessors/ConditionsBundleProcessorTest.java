@@ -5,7 +5,6 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ProblemData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.utils.TestDataHelper;
 import org.hl7.fhir.r4.model.Bundle;
-import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Condition;
 import org.junit.jupiter.api.BeforeEach;

@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -45,6 +46,9 @@ class BundleGeneratorServiceTest {
     @MockBean
     private ImmunizationBundleProcessor immunizationBundleProcessor;
 
+    @MockBean
+    private BinaryBundleProcessor binaryBundleProcessor;
+
     @Autowired
     private BundleGeneratorService bundleGeneratorService;
 
@@ -55,23 +59,33 @@ class BundleGeneratorServiceTest {
     void setUp() {
         patientSummaryResponse = TestDataHelper.createSamplePatientSummary();
 
-        // Mock each processor to return specific BundleEntryComponents with expected URLs
-        when(compositionBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
-                .thenReturn(Collections.singletonList(new Bundle.BundleEntryComponent().setFullUrl("Composition")));
+        // Mock processors to return entries with expected FullUrls
         when(patientBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
-                .thenReturn(Collections.singletonList(new Bundle.BundleEntryComponent().setFullUrl("Patient")));
+                .thenReturn(Collections.singletonList(createEntryWithFullUrl("Patient/12345")));
         when(practitionerBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
-                .thenReturn(Collections.singletonList(new Bundle.BundleEntryComponent().setFullUrl("Practitioner")));
+                .thenReturn(Collections.singletonList(createEntryWithFullUrl("Practitioner/456")));
         when(conditionsBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
-                .thenReturn(Collections.singletonList(new Bundle.BundleEntryComponent().setFullUrl("Condition")));
+                .thenReturn(Collections.singletonList(createEntryWithFullUrl("Condition/789")));
         when(proceduresBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
-                .thenReturn(Collections.singletonList(new Bundle.BundleEntryComponent().setFullUrl("Procedure")));
+                .thenReturn(Collections.singletonList(createEntryWithFullUrl("Procedure/101")));
         when(medicationStatementBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
-                .thenReturn(Collections.singletonList(new Bundle.BundleEntryComponent().setFullUrl("MedicationStatement")));
+                .thenReturn(Collections.singletonList(createEntryWithFullUrl("MedicationStatement/202")));
         when(allergyIntoleranceBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
-                .thenReturn(Collections.singletonList(new Bundle.BundleEntryComponent().setFullUrl("AllergyIntolerance")));
+                .thenReturn(Collections.singletonList(createEntryWithFullUrl("AllergyIntolerance/303")));
         when(immunizationBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
-                .thenReturn(Collections.singletonList(new Bundle.BundleEntryComponent().setFullUrl("Immunization")));
+                .thenReturn(Collections.singletonList(createEntryWithFullUrl("Immunization/404")));
+        when(binaryBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(null)))
+                .thenReturn(Collections.singletonList(createEntryWithFullUrl("Binary")));
+
+        // Mock composition processor to prepend Composition entry
+        when(compositionBundleProcessor.processBundleResource(any(List.class), eq("PatientSummary-12345-Bundle")))
+                .thenAnswer(invocation -> {
+                    List<Bundle.BundleEntryComponent> entries = invocation.getArgument(0);
+                    List<Bundle.BundleEntryComponent> updatedEntries = new ArrayList<>();
+                    updatedEntries.add(createEntryWithFullUrl("Composition/12345"));
+                    updatedEntries.addAll(entries);
+                    return updatedEntries;
+                });
     }
 
     @Test
@@ -79,19 +93,24 @@ class BundleGeneratorServiceTest {
         // Act
         String fhirBundleJson = bundleGeneratorService.generateFhirBundle(patientSummaryResponse, AUTHORIZATION_HEADER, AUTHORIZATION_HEADER);
 
-        // Assert the JSON contains the expected URLs directly
+        // Assert the JSON contains all expected resource URLs
         List<String> expectedUrls = List.of(
-                "Composition",
-                "Patient",
-                "Practitioner",
-                "Condition",
-                "Procedure",
-                "MedicationStatement",
-                "AllergyIntolerance",
-                "Immunization"
+                "Composition/12345",
+                "Patient/12345",
+                "Practitioner/456",
+                "Condition/789",
+                "Procedure/101",
+                "MedicationStatement/202",
+                "AllergyIntolerance/303",
+                "Immunization/404",
+                "Binary"
         );
 
-        // Verify each expected URL is present in the JSON string
+        // Verify presence of all URLs in the JSON
         expectedUrls.forEach(url -> assertTrue(fhirBundleJson.contains(url), "Expected URL not found in JSON: " + url));
+    }
+
+    private Bundle.BundleEntryComponent createEntryWithFullUrl(String fullUrl) {
+        return new Bundle.BundleEntryComponent().setFullUrl(fullUrl);
     }
 }

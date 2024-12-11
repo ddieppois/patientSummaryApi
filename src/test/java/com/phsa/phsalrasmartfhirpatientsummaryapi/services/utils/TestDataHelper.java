@@ -2,9 +2,12 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.utils;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.*;
+import org.hl7.fhir.r4.model.*;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 public class TestDataHelper {
 
@@ -23,6 +26,21 @@ public class TestDataHelper {
         summary.setImmunizationData(Collections.singletonList(createImmunizationData()));
 
         return summary;
+    }
+
+    public static List<Bundle.BundleEntryComponent> createSampleBundleEntries() {
+        List<Bundle.BundleEntryComponent> entries = new ArrayList<>();
+
+        entries.add(createPatientEntry());
+        entries.add(createPractitionerEntry());
+        entries.add(createConditionEntry());
+        entries.add(createProcedureEntry());
+        entries.add(createMedicationStatementEntry());
+        entries.add(createAllergyIntoleranceEntry());
+        entries.add(createImmunizationEntry());
+        entries.add(createBinaryEntry());
+
+        return entries;
     }
 
     private static PatientDemographicData createPatientDemographicData() {
@@ -115,4 +133,89 @@ public class TestDataHelper {
         return data;
     }
 
+    private static Bundle.BundleEntryComponent createPatientEntry() {
+        Patient patient = new Patient();
+        patient.setId("12345");
+        patient.addName().setFamily("Doe").addGiven("John");
+        patient.setBirthDate(java.sql.Date.valueOf(LocalDate.of(1980, 5, 20)));
+
+        return new Bundle.BundleEntryComponent()
+                .setResource(patient)
+                .setFullUrl("Patient/12345");
+    }
+
+    private static Bundle.BundleEntryComponent createPractitionerEntry() {
+        Practitioner practitioner = new Practitioner();
+        practitioner.setId("456");
+        practitioner.addName().setFamily("Smith").addGiven("Dr. Alice");
+
+        return new Bundle.BundleEntryComponent()
+                .setResource(practitioner)
+                .setFullUrl("Practitioner/456");
+    }
+
+    private static Bundle.BundleEntryComponent createConditionEntry() {
+        Condition condition = new Condition();
+        condition.setId("789");
+        condition.setCode(new CodeableConcept().addCoding(new Coding("http://snomed.info/sct", "38341003", "Hypertension")));
+        condition.setSubject(new Reference("Patient/12345"));
+
+        return new Bundle.BundleEntryComponent()
+                .setResource(condition)
+                .setFullUrl("Condition/789");
+    }
+
+    private static Bundle.BundleEntryComponent createProcedureEntry() {
+        Procedure procedure = new Procedure();
+        procedure.setId("101");
+        procedure.setCode(new CodeableConcept().addCoding(new Coding("http://snomed.info/sct", "80146002", "Appendectomy")));
+        procedure.setSubject(new Reference("Patient/12345"));
+
+        return new Bundle.BundleEntryComponent()
+                .setResource(procedure)
+                .setFullUrl("Procedure/101");
+    }
+
+    private static Bundle.BundleEntryComponent createMedicationStatementEntry() {
+        MedicationStatement medicationStatement = new MedicationStatement();
+        medicationStatement.setId("202");
+        medicationStatement.setMedication(new CodeableConcept().addCoding(new Coding("http://www.nlm.nih.gov/research/umls/rxnorm", "5640", "Ibuprofen")));
+        medicationStatement.setSubject(new Reference("Patient/12345"));
+
+        return new Bundle.BundleEntryComponent()
+                .setResource(medicationStatement)
+                .setFullUrl("MedicationStatement/202");
+    }
+
+    private static Bundle.BundleEntryComponent createAllergyIntoleranceEntry() {
+        AllergyIntolerance allergyIntolerance = new AllergyIntolerance();
+        allergyIntolerance.setId("303");
+        allergyIntolerance.setCode(new CodeableConcept().addCoding(new Coding("http://snomed.info/sct", "91935009", "Peanut allergy")));
+        allergyIntolerance.setPatient(new Reference("Patient/12345"));
+
+        return new Bundle.BundleEntryComponent()
+                .setResource(allergyIntolerance)
+                .setFullUrl("AllergyIntolerance/303");
+    }
+
+    private static Bundle.BundleEntryComponent createImmunizationEntry() {
+        Immunization immunization = new Immunization();
+        immunization.setId("404");
+        immunization.setVaccineCode(new CodeableConcept().addCoding(new Coding("http://hl7.org/fhir/sid/cvx", "140", "Influenza Vaccine")));
+        immunization.setPatient(new Reference("Patient/12345"));
+
+        return new Bundle.BundleEntryComponent()
+                .setResource(immunization)
+                .setFullUrl("Immunization/404");
+    }
+
+    private static Bundle.BundleEntryComponent createBinaryEntry() {
+        Binary binary = new Binary();
+        binary.setId("505");
+        binary.setContentType("application/pdf");
+
+        return new Bundle.BundleEntryComponent()
+                .setResource(binary)
+                .setFullUrl("Binary/505");
+    }
 }

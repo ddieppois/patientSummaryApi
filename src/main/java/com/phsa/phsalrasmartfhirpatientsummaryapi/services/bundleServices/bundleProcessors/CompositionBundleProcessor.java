@@ -1,8 +1,6 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
 
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.*;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
+import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Composition;
@@ -12,34 +10,34 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
 
 @Service
-public class CompositionBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
+@Slf4j
+public class CompositionBundleProcessor {
 
-    public CompositionBundleProcessor(EmrResourcesRequestService emrResourcesRequestService) {
-        super(emrResourcesRequestService);
-    }
-
-    @Override
-    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
-        List<Bundle.BundleEntryComponent> bundleEntries = new ArrayList<>();
-
-        Composition composition = createCompositionResource(patientSummaryResponse);
+    public List<Bundle.BundleEntryComponent> processBundleResource(
+            List<Bundle.BundleEntryComponent> bundleEntries, String bundleId) {
+        Composition composition = createCompositionResource(bundleEntries, bundleId);
 
         Bundle.BundleEntryComponent compositionEntry = new Bundle.BundleEntryComponent();
         compositionEntry.setResource(composition);
         compositionEntry.setFullUrl(FULL_URL_BASE + "Composition/" + composition.getId());
 
-        bundleEntries.add(compositionEntry);
+        // Add composition as the first entry
+        List<Bundle.BundleEntryComponent> updatedEntries = new ArrayList<>();
+        updatedEntries.add(compositionEntry);
+        updatedEntries.addAll(bundleEntries);
 
-        return bundleEntries;
+        return updatedEntries;
     }
 
-    private Composition createCompositionResource(PatientSummaryResponse patientSummaryResponse) {
+    private Composition createCompositionResource(
+            List<Bundle.BundleEntryComponent> bundleEntries, String bundleId) {
         Composition composition = new Composition();
-        composition.setId(patientSummaryResponse.getPatientId());
+        composition.setId(bundleId);
 
         composition.getMeta().addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/composition-ca-ps");
 
@@ -51,11 +49,23 @@ public class CompositionBundleProcessor extends AbstractBundleProcessor implemen
                         .setDisplay("Patient summary Document"))
                 .setText("Patient summary Document"));
 
-        composition.setSubject(new Reference("Patient/" + patientSummaryResponse.getPatientId())
-                .setDisplay(patientSummaryResponse.getPatientDemographicData().getFirstName() + " " + patientSummaryResponse.getPatientDemographicData().getLastName()));
+        // Set subject from Patient resource in the bundle entries
+        bundleEntries.stream()
+                .filter(entry -> entry.getResource().fhirType().equals("Patient"))
+                .findFirst()
+                .ifPresent(patientEntry -> {
+                    composition.setSubject(new Reference(patientEntry.getFullUrl())
+                            .setDisplay(patientEntry.getResource().getIdElement().getValue()));
+                });
 
-        composition.addAuthor(new Reference("Practitioner/" + patientSummaryResponse.getPractitionerId())
-                .setDisplay(patientSummaryResponse.getPractitionerData().getFirstName() + " " + patientSummaryResponse.getPractitionerData().getLastName()));
+        // Set author from Practitioner resource in the bundle entries
+        bundleEntries.stream()
+                .filter(entry -> entry.getResource().fhirType().equals("Practitioner"))
+                .findFirst()
+                .ifPresent(practitionerEntry -> {
+                    composition.addAuthor(new Reference(practitionerEntry.getFullUrl())
+                            .setDisplay(practitionerEntry.getResource().getIdElement().getValue()));
+                });
 
         composition.setDateElement(new org.hl7.fhir.r4.model.DateTimeType(LocalDate.now().toString()));
 
@@ -63,41 +73,35 @@ public class CompositionBundleProcessor extends AbstractBundleProcessor implemen
 
         composition.setConfidentiality(Composition.DocumentConfidentiality.N);
 
-        addSections(composition, patientSummaryResponse);
+        addSections(composition, bundleEntries);
 
         return composition;
     }
 
-    private void addSections(Composition composition, PatientSummaryResponse patientSummaryResponse) {
-        Composition.SectionComponent conditionsSection = createSection("Conditions", "11348-0", "History of Problems");
-        for (ProblemData problem : patientSummaryResponse.getProblemData()) {
-            conditionsSection.addEntry(new Reference("Condition/" + problem.getConditionId()).setDisplay(problem.getProblem()));
-        }
-        composition.addSection(conditionsSection);
+    private void addSections(Composition composition, List<Bundle.BundleEntryComponent> bundleEntries) {
+        addSectionForResourceType(composition, bundleEntries, "Condition", "Conditions", "11348-0", "History of Problems");
+        addSectionForResourceType(composition, bundleEntries, "Procedure", "Procedures", "47519-4", "Surgical Procedures");
+        addSectionForResourceType(composition, bundleEntries, "MedicationStatement", "Medications", "10160-0", "History of medication use");
+        addSectionForResourceType(composition, bundleEntries, "Immunization", "Immunizations", "11369-6", "History of immunizations");
+        addSectionForResourceType(composition, bundleEntries, "AllergyIntolerance", "Allergies & Intolerances", "48765-2", "Allergies and Adverse Reactions");
 
-        Composition.SectionComponent proceduresSection = createSection("Procedures", "47519-4", "Surgical Procedures");
-        for (ProcedureData procedure : patientSummaryResponse.getProcedureData()) {
-            proceduresSection.addEntry(new Reference("Procedure/" + procedure.getProcedureId()).setDisplay(procedure.getProcedure()));
-        }
-        composition.addSection(proceduresSection);
+        // Add section for Binary (PDF)
+        addSectionForResourceType(composition, bundleEntries, "Binary", "Patient Summary PDF", "60591-5", "Patient summary document");
+    }
 
-        Composition.SectionComponent medicationsSection = createSection("Medications", "10160-0", "History of medication use");
-        for (MedicationStatementData medication : patientSummaryResponse.getMedicationData().getMedicationStatementList()) {
-            medicationsSection.addEntry(new Reference("MedicationStatement/" + medication.getMedicationId()).setDisplay(medication.getMedication()));
-        }
-        composition.addSection(medicationsSection);
+    private void addSectionForResourceType(
+            Composition composition, List<Bundle.BundleEntryComponent> bundleEntries,
+            String resourceType, String title, String code, String display) {
+        List<Reference> references = bundleEntries.stream()
+                .filter(entry -> entry.getResource().fhirType().equals(resourceType))
+                .map(entry -> new Reference(entry.getFullUrl()))
+                .collect(Collectors.toList());
 
-        Composition.SectionComponent immunizationsSection = createSection("Immunizations", "11369-6", "History of immunizations");
-        for (ImmunizationData immunization : patientSummaryResponse.getImmunizationData()) {
-            immunizationsSection.addEntry(new Reference("Immunization/" + immunization.getAgent()));
+        if (!references.isEmpty()) {
+            Composition.SectionComponent section = createSection(title, code, display);
+            section.setEntry(references);
+            composition.addSection(section);
         }
-        composition.addSection(immunizationsSection);
-
-        Composition.SectionComponent allergiesSection = createSection("Allergies & Intolerances", "48765-2", "Allergies and Adverse Reactions");
-        for (AllergiesIntoleranceData allergy : patientSummaryResponse.getAllergiesIntoleranceData()) {
-            allergiesSection.addEntry(new Reference("AllergyIntolerance/" + allergy.getId()).setDisplay(allergy.getAllergen()));
-        }
-        composition.addSection(allergiesSection);
     }
 
     private Composition.SectionComponent createSection(String title, String code, String display) {

@@ -5,11 +5,15 @@ import ca.uhn.fhir.rest.client.api.IGenericClient;
 import ca.uhn.fhir.rest.client.api.ServerValidationModeEnum;
 import ca.uhn.fhir.rest.client.interceptor.BearerTokenAuthInterceptor;
 import ca.uhn.fhir.rest.client.interceptor.LoggingInterceptor;
+import ca.uhn.fhir.rest.server.exceptions.BaseServerResponseException;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.exceptions.InvalidEmrResourceRequestException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Nullable;
 
 @Service
 @RequiredArgsConstructor
@@ -19,59 +23,105 @@ public class EmrResourcesRequestService {
     private final EmrFhirProperties emrFhirProperties;
     private final FhirContext fhirContext;
 
-    private IGenericClient getFhirClient(String authorizationHeader) {
+    private IGenericClient getFhirClient(@Nullable String authorizationHeader) {
         IGenericClient client = fhirContext.newRestfulGenericClient(emrFhirProperties.getServerBaseUrl());
         fhirContext.getRestfulClientFactory().setServerValidationMode(ServerValidationModeEnum.NEVER);
-        String token = authorizationHeader.replace("Bearer ", "");
-        client.registerInterceptor(new BearerTokenAuthInterceptor(token));
+        client.registerInterceptor(new LoggingInterceptor(true));
+        if (authorizationHeader != null) {
+            String token = authorizationHeader.replace("Bearer ", "");
+            client.registerInterceptor(new BearerTokenAuthInterceptor(token));
+        }
         return client;
     }
 
+    private <T> T executeWithExceptionHandling(ResourceRequest<T> request, String resourceId, String resourceType) {
+        try {
+            return request.execute();
+        } catch (BaseServerResponseException ex) {
+            log.error("Failed to fetch {} resource with ID {}: {}", resourceType, resourceId, ex.getMessage());
+            throw new InvalidEmrResourceRequestException(
+                    String.format("Failed to fetch %s resource with ID %s due to server error: %s", resourceType, resourceId, ex.getMessage()), ex);
+        } catch (Exception ex) {
+            log.error("An unexpected error occurred while fetching {} resource with ID {}: {}", resourceType, resourceId, ex.getMessage());
+            throw new InvalidEmrResourceRequestException(
+                    String.format("An unexpected error occurred while fetching %s resource with ID %s", resourceType, resourceId), ex);
+        }
+    }
+
     public Patient getPatientResource(String patientId, String authorizationHeader) {
-        return getFhirClient(authorizationHeader)
-                .read()
-                .resource(Patient.class)
-                .withId(patientId)
-                .execute();
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .read()
+                        .resource(Patient.class)
+                        .withId(patientId)
+                        .execute(),
+                patientId,
+                "Patient"
+        );
     }
 
     public Practitioner getPractitionerResource(String practitionerId, String authorizationHeader) {
-        return getFhirClient(authorizationHeader)
-                .read()
-                .resource(Practitioner.class)
-                .withId(practitionerId)
-                .execute();
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .read()
+                        .resource(Practitioner.class)
+                        .withId(practitionerId)
+                        .execute(),
+                practitionerId,
+                "Practitioner"
+        );
     }
 
     public Condition getConditionResource(String conditionId, String authorizationHeader) {
-        return getFhirClient(authorizationHeader)
-                .read()
-                .resource(Condition.class)
-                .withId(conditionId)
-                .execute();
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .read()
+                        .resource(Condition.class)
+                        .withId(conditionId)
+                        .execute(),
+                conditionId,
+                "Condition"
+        );
     }
 
     public Procedure getProcedureResource(String procedureId, String authorizationHeader) {
-        return getFhirClient(authorizationHeader)
-                .read()
-                .resource(Procedure.class)
-                .withId(procedureId)
-                .execute();
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .read()
+                        .resource(Procedure.class)
+                        .withId(procedureId)
+                        .execute(),
+                procedureId,
+                "Procedure"
+        );
     }
 
     public MedicationStatement getMedicationStatementResource(String medicationStatementId, String authorizationHeader) {
-        return getFhirClient(authorizationHeader)
-                .read()
-                .resource(MedicationStatement.class)
-                .withId(medicationStatementId)
-                .execute();
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .read()
+                        .resource(MedicationStatement.class)
+                        .withId(medicationStatementId)
+                        .execute(),
+                medicationStatementId,
+                "MedicationStatement"
+        );
     }
 
     public AllergyIntolerance getAllergyIntoleranceResource(String allergyIntoleranceId, String authorizationHeader) {
-        return getFhirClient(authorizationHeader)
-                .read()
-                .resource(AllergyIntolerance.class)
-                .withId(allergyIntoleranceId)
-                .execute();
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .read()
+                        .resource(AllergyIntolerance.class)
+                        .withId(allergyIntoleranceId)
+                        .execute(),
+                allergyIntoleranceId,
+                "AllergyIntolerance"
+        );
+    }
+
+    @FunctionalInterface
+    private interface ResourceRequest<T> {
+        T execute();
     }
 }

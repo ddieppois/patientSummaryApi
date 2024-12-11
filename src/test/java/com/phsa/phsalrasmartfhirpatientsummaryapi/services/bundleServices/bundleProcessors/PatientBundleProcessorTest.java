@@ -6,7 +6,6 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrRe
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.utils.TestDataHelper;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.ContactPoint;
-import org.hl7.fhir.r4.model.Extension;
 import org.hl7.fhir.r4.model.Patient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -17,9 +17,6 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 
 @Service
 @Slf4j
@@ -74,7 +71,6 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
             mapLanguageAndInterpreter(rootNode, patientDemographicData);
             mapTelecom(rootNode, patientDemographicData);
             mapFamilyContact(rootNode, patientDemographicData);
-            mapNotes(rootNode, patientDemographicData);
 
             return patientDemographicData;
 
@@ -252,49 +248,6 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
                 }
             }
         }
-    }
-
-    private void mapNotes(JsonNode rootNode, PatientDemographicData patientDemographicData) {
-        StringBuilder notesBuilder = new StringBuilder();
-
-        JsonNode phoneCommentNode = getExtensionNode(rootNode, "https://apps.health/Patient/phoneComment");
-        if (phoneCommentNode != null) {
-            notesBuilder.append("Phone Comment: ").append(phoneCommentNode.asText()).append("\n");
-        }
-
-        JsonNode rosterStatusNode = getExtensionNode(rootNode, "https://apps.health/Patient/rosterStatus");
-        if (rosterStatusNode != null) {
-            notesBuilder.append("Roster Status: ").append(rosterStatusNode.asText()).append("\n");
-        }
-
-        JsonNode newsletterNode = getExtensionNode(rootNode, "https://apps.health/Patient/newsletter");
-        if (newsletterNode != null) {
-            notesBuilder.append("Newsletter Preference: ").append(newsletterNode.asText()).append("\n");
-        }
-
-        JsonNode dateJoinedNode = getExtensionNode(rootNode, "https://apps.health/Patient/dateJoined");
-        if (dateJoinedNode != null) {
-            try {
-                String dateJoined = dateJoinedNode.asText();
-                LocalDateTime dateTime = LocalDateTime.parse(dateJoined, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
-                String formattedDate = dateTime.format(DATE_FORMATTER);
-                notesBuilder.append("Date Joined: ").append(formattedDate).append("\n");
-            } catch (DateTimeParseException e) {
-                log.warn("Failed to parse dateJoined: {}", dateJoinedNode.asText(), e);
-            }
-        }
-
-        JsonNode hcTypeNode = getExtensionNode(rootNode, "https://apps.health/Patient/hcType");
-        if (hcTypeNode != null) {
-            notesBuilder.append("Healthcard Type: ").append(hcTypeNode.asText()).append("\n");
-        }
-
-        JsonNode countryOfOriginNode = getExtensionNode(rootNode, "https://apps.health/Patient/countryOfOrigin");
-        if (countryOfOriginNode != null) {
-            notesBuilder.append("Country of Origin: ").append(countryOfOriginNode.asText()).append("\n");
-        }
-
-        patientDemographicData.setNotes(notesBuilder.toString().trim());
     }
 
     private JsonNode getExtensionNode(JsonNode rootNode, String url) {

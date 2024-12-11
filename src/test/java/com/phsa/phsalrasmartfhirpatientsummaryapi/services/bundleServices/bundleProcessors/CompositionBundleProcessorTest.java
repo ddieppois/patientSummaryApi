@@ -1,7 +1,5 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
 
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.utils.TestDataHelper;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Composition;
@@ -11,32 +9,35 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.mock;
+import static org.junit.jupiter.api.Assertions.*;
 
 class CompositionBundleProcessorTest {
 
     private CompositionBundleProcessor compositionBundleProcessor;
-    private PatientSummaryResponse patientSummaryResponse;
 
     @BeforeEach
     void setUp() {
-        EmrResourcesRequestService emrResourcesRequestService = mock(EmrResourcesRequestService.class);
-        compositionBundleProcessor = new CompositionBundleProcessor(emrResourcesRequestService);
-        patientSummaryResponse = TestDataHelper.createSamplePatientSummary();
+        compositionBundleProcessor = new CompositionBundleProcessor();
     }
 
     @Test
     void testProcessBundleResource() {
+        // Arrange
+        List<Bundle.BundleEntryComponent> sampleEntries = TestDataHelper.createSampleBundleEntries();
+
         // Act
-        List<Bundle.BundleEntryComponent> bundleEntries = compositionBundleProcessor.processBundleResource(patientSummaryResponse, "Bearer testToken");
+        List<Bundle.BundleEntryComponent> updatedEntries = compositionBundleProcessor.processBundleResource(sampleEntries, "PatientSummary-12345");
 
         // Assert
-        assertNotNull(bundleEntries);
-        assertEquals(1, bundleEntries.size());
+        assertNotNull(updatedEntries);
+        assertEquals(sampleEntries.size() + 1, updatedEntries.size()); // Composition added to the list
 
-        Composition composition = (Composition) bundleEntries.get(0).getResource();
+        // Validate the Composition resource
+        Bundle.BundleEntryComponent compositionEntry = updatedEntries.get(0);
+        assertNotNull(compositionEntry.getResource());
+        assertTrue(compositionEntry.getResource() instanceof Composition);
+
+        Composition composition = (Composition) compositionEntry.getResource();
         assertNotNull(composition);
 
         // Verify meta, status, type, subject, author, date, title, confidentiality
@@ -45,36 +46,29 @@ class CompositionBundleProcessorTest {
         assertEquals("Patient summary Document", composition.getType().getText());
         assertEquals("60591-5", composition.getType().getCodingFirstRep().getCode());
         assertEquals("Patient/12345", composition.getSubject().getReference());
-        assertEquals("John Doe", composition.getSubject().getDisplay());
+        assertEquals("12345", composition.getSubject().getDisplay());
         assertEquals("Practitioner/456", composition.getAuthorFirstRep().getReference());
-        assertEquals("Dr. Alice Smith", composition.getAuthorFirstRep().getDisplay());
+        assertEquals("456", composition.getAuthorFirstRep().getDisplay());
         assertEquals(LocalDate.now().toString(), composition.getDateElement().getValueAsString());
         assertEquals("Patient Summary as of " + LocalDate.now(), composition.getTitle());
         assertEquals(Composition.DocumentConfidentiality.N, composition.getConfidentiality());
 
-        // Verify sections for Conditions, Procedures, Medications, and Allergies
-        Composition.SectionComponent conditionsSection = composition.getSection().get(0);
-        assertEquals("Conditions", conditionsSection.getTitle());
-        assertEquals("11348-0", conditionsSection.getCode().getCodingFirstRep().getCode());
-        assertEquals("Condition/789", conditionsSection.getEntryFirstRep().getReference());
-        assertEquals("Hypertension", conditionsSection.getEntryFirstRep().getDisplay());
+        // Validate sections
+        validateSection(composition.getSection().get(0), "Conditions", "11348-0", "Condition/789");
+        validateSection(composition.getSection().get(1), "Procedures", "47519-4", "Procedure/101");
+        validateSection(composition.getSection().get(2), "Medications", "10160-0", "MedicationStatement/202");
+        validateSection(composition.getSection().get(3), "Immunizations", "11369-6", "Immunization/404");
+        validateSection(composition.getSection().get(4), "Allergies & Intolerances", "48765-2", "AllergyIntolerance/303");
 
-        Composition.SectionComponent proceduresSection = composition.getSection().get(1);
-        assertEquals("Procedures", proceduresSection.getTitle());
-        assertEquals("47519-4", proceduresSection.getCode().getCodingFirstRep().getCode());
-        assertEquals("Procedure/101", proceduresSection.getEntryFirstRep().getReference());
-        assertEquals("Appendectomy", proceduresSection.getEntryFirstRep().getDisplay());
+        // Validate Binary (PDF) section
+        validateSection(composition.getSection().get(5), "Patient Summary PDF", "60591-5", "Binary/505");
+    }
 
-        Composition.SectionComponent medicationsSection = composition.getSection().get(2);
-        assertEquals("Medications", medicationsSection.getTitle());
-        assertEquals("10160-0", medicationsSection.getCode().getCodingFirstRep().getCode());
-        assertEquals("MedicationStatement/202", medicationsSection.getEntryFirstRep().getReference());
-        assertEquals("Ibuprofen", medicationsSection.getEntryFirstRep().getDisplay());
-
-//        Composition.SectionComponent allergiesSection = composition.getSection().get(3);
-//        assertEquals("Allergies & Intolerances", allergiesSection.getTitle());
-//        assertEquals("48765-2", allergiesSection.getCode().getCodingFirstRep().getCode());
-//        assertEquals("AllergyIntolerance/303", allergiesSection.getEntryFirstRep().getReference());
-//        assertEquals("Peanuts", allergiesSection.getEntryFirstRep().getDisplay());
+    private void validateSection(Composition.SectionComponent section, String title, String code, String expectedReference) {
+        assertNotNull(section);
+        assertEquals(title, section.getTitle());
+        assertEquals(code, section.getCode().getCodingFirstRep().getCode());
+        assertFalse(section.getEntry().isEmpty());
+        assertEquals(expectedReference, section.getEntryFirstRep().getReference());
     }
 }

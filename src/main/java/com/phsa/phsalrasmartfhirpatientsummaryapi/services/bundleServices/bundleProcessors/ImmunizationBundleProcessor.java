@@ -117,7 +117,7 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
         immunization.setOccurrence(parseOccurrenceDate(immunizationNode.get("occurrenceDateTime").asText()));
 
         // Parse patient reference
-        immunization.setPatient(new Reference("Patient/" + immunizationNode.path("patient").path("reference").asText()));
+        immunization.setPatient(new Reference(immunizationNode.path("patient").path("reference").asText()));
 
         return immunization;
     }

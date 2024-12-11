@@ -84,12 +84,6 @@ class PatientEmrDataServiceTest {
         assertEquals("Mother", demographicData.getRelationship());
         assertEquals("555-8765", demographicData.getFamilyPhone());
         assertEquals("67890", patientSummaryResponse.getPractitionerId());
-        assertTrue(demographicData.getNotes().contains("Phone Comment: Preferred contact in the morning"));
-        assertTrue(demographicData.getNotes().contains("Roster Status: Active"));
-        assertTrue(demographicData.getNotes().contains("Newsletter Preference: Subscribed"));
-        assertTrue(demographicData.getNotes().contains("Date Joined: 2020-01-01"));
-        assertTrue(demographicData.getNotes().contains("Healthcard Type: Premium"));
-        assertTrue(demographicData.getNotes().contains("Country of Origin: Canada"));
     }
 
     @Test

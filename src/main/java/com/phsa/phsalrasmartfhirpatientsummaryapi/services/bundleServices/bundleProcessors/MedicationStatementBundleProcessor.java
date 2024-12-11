@@ -7,10 +7,8 @@ import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.UNKOWN_SYSTEM;
 
 @Service
@@ -43,6 +41,9 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
             MedicationStatement medicationStatement = (medicationData.getMedicationId() != null && !medicationData.getMedicationId().isEmpty())
                     ? emrResourcesRequestService.getMedicationStatementResource(medicationData.getMedicationId(), authorizationHeader)
                     : createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), medicationNote);
+
+            // Remove the contained node
+            removeContainedNode(medicationStatement);
 
             Bundle.BundleEntryComponent medicationEntry = new Bundle.BundleEntryComponent();
             medicationEntry.setResource(medicationStatement);
@@ -102,4 +103,14 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
         medicationStatement.addDosage(dosage);
     }
 
+    /**
+     * Removes the contained node from the given MedicationStatement resource.
+     *
+     * @param medicationStatement the MedicationStatement resource to modify
+     */
+    private void removeContainedNode(MedicationStatement medicationStatement) {
+        if (medicationStatement.hasContained()) {
+            medicationStatement.getContained().clear();
+        }
+    }
 }
