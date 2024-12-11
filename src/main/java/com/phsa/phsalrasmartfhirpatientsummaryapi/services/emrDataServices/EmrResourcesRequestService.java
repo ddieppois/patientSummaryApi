@@ -14,6 +14,8 @@ import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Nullable;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -84,6 +86,22 @@ public class EmrResourcesRequestService {
         );
     }
 
+    public List<Condition> getConditionsForPatient(String patientId, String authorizationHeader) {
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .search()
+                        .forResource(Condition.class)
+                        .where(Condition.SUBJECT.hasId("Patient/" + patientId))
+                        .returnBundle(Bundle.class)
+                        .execute()
+                        .getEntry().stream()
+                        .map(entry -> (Condition) entry.getResource())
+                        .collect(Collectors.toList()),
+                patientId,
+                "Condition"
+        );
+    }
+
     public Procedure getProcedureResource(String procedureId, String authorizationHeader) {
         return executeWithExceptionHandling(
                 () -> getFhirClient(authorizationHeader)
@@ -92,6 +110,22 @@ public class EmrResourcesRequestService {
                         .withId(procedureId)
                         .execute(),
                 procedureId,
+                "Procedure"
+        );
+    }
+
+    public List<Procedure> getProceduresForPatient(String patientId, String authorizationHeader) {
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .search()
+                        .forResource(Procedure.class)
+                        .where(Procedure.SUBJECT.hasId("Patient/" + patientId))
+                        .returnBundle(Bundle.class)
+                        .execute()
+                        .getEntry().stream()
+                        .map(entry -> (Procedure) entry.getResource())
+                        .collect(Collectors.toList()),
+                patientId,
                 "Procedure"
         );
     }
@@ -108,6 +142,22 @@ public class EmrResourcesRequestService {
         );
     }
 
+    public List<MedicationStatement> getMedicationStatementsForPatient(String patientId, String authorizationHeader) {
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .search()
+                        .forResource(MedicationStatement.class)
+                        .where(MedicationStatement.SUBJECT.hasId("Patient/" + patientId))
+                        .returnBundle(Bundle.class)
+                        .execute()
+                        .getEntry().stream()
+                        .map(entry -> (MedicationStatement) entry.getResource())
+                        .collect(Collectors.toList()),
+                patientId,
+                "MedicationStatement"
+        );
+    }
+
     public AllergyIntolerance getAllergyIntoleranceResource(String allergyIntoleranceId, String authorizationHeader) {
         return executeWithExceptionHandling(
                 () -> getFhirClient(authorizationHeader)
@@ -117,6 +167,38 @@ public class EmrResourcesRequestService {
                         .execute(),
                 allergyIntoleranceId,
                 "AllergyIntolerance"
+        );
+    }
+
+    public List<AllergyIntolerance> getAllergyIntolerancesForPatient(String patientId, String authorizationHeader) {
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .search()
+                        .forResource(AllergyIntolerance.class)
+                        .where(AllergyIntolerance.PATIENT.hasId("Patient/" + patientId))
+                        .returnBundle(Bundle.class)
+                        .execute()
+                        .getEntry().stream()
+                        .map(entry -> (AllergyIntolerance) entry.getResource())
+                        .collect(Collectors.toList()),
+                patientId,
+                "AllergyIntolerance"
+        );
+    }
+
+    public List<Immunization> getImmunizationsForPatient(String patientId, String authorizationHeader) {
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .search()
+                        .forResource(Immunization.class)
+                        .where(Immunization.PATIENT.hasId("Patient/" + patientId))
+                        .returnBundle(Bundle.class)
+                        .execute()
+                        .getEntry().stream()
+                        .map(entry -> (Immunization) entry.getResource())
+                        .collect(Collectors.toList()),
+                patientId,
+                "Immunization"
         );
     }
 

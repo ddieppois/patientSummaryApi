@@ -2,17 +2,23 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.fhir.bundleServices.
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors.AbstractBundleProcessor;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
+import lombok.Getter;
+import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 @Service
 public class FhirPatientBundleProcessor extends AbstractBundleProcessor implements FhirBundleProcessors {
 
     private final EmrResourcesRequestService emrResourcesRequestService;
+
+    @Getter
+    @Setter
+    private String practitionerId;
 
     public FhirPatientBundleProcessor(EmrResourcesRequestService emrResourcesRequestService) {
         super(emrResourcesRequestService);
@@ -24,13 +30,23 @@ public class FhirPatientBundleProcessor extends AbstractBundleProcessor implemen
         Patient patient = emrResourcesRequestService.getPatientResource(resourceId, null);
 
         if (patient == null) {
-            // Return an empty list if the patient resource is not found
             return List.of();
         }
 
-        // Create and return a bundle entry for the Patient resource
+        extractPractitionerId(patient);
+
         Bundle.BundleEntryComponent patientEntry = createPatientBundleEntry(patient);
         return List.of(patientEntry);
+    }
+
+    private void extractPractitionerId(Patient patient) {
+        Optional<String> practitionerReference = patient.getGeneralPractitioner().stream()
+                .map(Reference::getReference)
+                .filter(ref -> ref.startsWith("Practitioner/"))
+                .map(ref -> ref.split("/")[1]) // Extract the ID part from the reference
+                .findFirst();
+
+        practitionerReference.ifPresent(this::setPractitionerId);
     }
 
     private Bundle.BundleEntryComponent createPatientBundleEntry(Patient patient) {
@@ -57,7 +73,7 @@ public class FhirPatientBundleProcessor extends AbstractBundleProcessor implemen
         List<Extension> relevantExtensions = patient.getExtension().stream()
                 .filter(ext -> ext.getUrl().equals("http://hl7.org/fhir/StructureDefinition/individual-recordedSexOrGender")
                         || ext.getUrl().equals("http://hl7.org/fhir/StructureDefinition/patient-interpreterRequired"))
-                .collect(Collectors.toList());
+                .toList();
 
         // Add collected extensions
         relevantExtensions.forEach(patient::addExtension);
@@ -70,7 +86,7 @@ public class FhirPatientBundleProcessor extends AbstractBundleProcessor implemen
                     .map(identifier -> new Identifier()
                             .setSystem(identifier.getSystem())
                             .setValue(identifier.getValue()))
-                    .collect(Collectors.toList());
+                    .toList();
             patient.getIdentifier().clear();
             patient.getIdentifier().addAll(identifiers);
         }
@@ -97,7 +113,7 @@ public class FhirPatientBundleProcessor extends AbstractBundleProcessor implemen
                             .setValue(telecom.getValue())
                             .setUse(telecom.getUse())
                             .setRank(telecom.getRank()))
-                    .collect(Collectors.toList());
+                    .toList();
             patient.getTelecom().clear();
             patient.getTelecom().addAll(telecoms);
         }
@@ -113,7 +129,7 @@ public class FhirPatientBundleProcessor extends AbstractBundleProcessor implemen
                             .setState(address.getState())
                             .setPostalCode(address.getPostalCode())
                             .setCountry(address.getCountry()))
-                    .collect(Collectors.toList());
+                    .toList();
             patient.getAddress().clear();
             patient.getAddress().addAll(addresses);
         }
@@ -126,7 +142,7 @@ public class FhirPatientBundleProcessor extends AbstractBundleProcessor implemen
                     .map(communication -> new Patient.PatientCommunicationComponent()
                             .setLanguage(communication.getLanguage())
                             .setPreferred(communication.getPreferred()))
-                    .collect(Collectors.toList());
+                    .toList();
             patient.getCommunication().clear();
             patient.getCommunication().addAll(communications);
         }
@@ -149,7 +165,7 @@ public class FhirPatientBundleProcessor extends AbstractBundleProcessor implemen
                         }
                         return newContact;
                     })
-                    .collect(Collectors.toList());
+                    .toList();
             patient.getContact().clear();
             patient.getContact().addAll(contacts);
         }

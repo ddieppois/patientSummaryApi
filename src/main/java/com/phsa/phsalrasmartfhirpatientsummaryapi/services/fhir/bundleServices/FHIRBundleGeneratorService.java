@@ -4,8 +4,7 @@ import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.validation.FhirValidator;
 import ca.uhn.fhir.validation.ValidationOptions;
 import ca.uhn.fhir.validation.ValidationResult;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.fhir.bundleServices.fhirBundleProcessor.FhirPatientBundleProcessor;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.fhir.bundleServices.fhirBundleProcessor.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Bundle;
@@ -17,14 +16,21 @@ import java.util.Date;
 import java.util.List;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.BUNDLE_IDENTIFIER_VALUE;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class FHIRBundleGeneratorService {
+
     private final FhirContext fhirContext;
     private final FhirPatientBundleProcessor fhirPatientBundleProcessor;
+    private final FhirPractitionerBundleProcessor fhirPractitionerBundleProcessor;
+    private final FhirConditionBundleProcessor fhirConditionBundleProcessor;
+    private final FhirProcedureBundleProcessor fhirProcedureBundleProcessor;
+    private final FhirMedicationBundleProcessor fhirMedicationBundleProcessor;
+    private final FhirAllergyIntoleranceBundleProcessor fhirAllergyIntoleranceBundleProcessor;
+    private final FhirImmunizationBundleProcessor fhirImmunizationBundleProcessor;
+    private final FhirCompositionBundleProcessor fhirCompositionBundleProcessor;
 
     public String generateFhirBundle(String patientId) {
         Bundle bundle = createFhirBundle(patientId);
@@ -56,7 +62,36 @@ public class FHIRBundleGeneratorService {
 
         List<Bundle.BundleEntryComponent> bundleEntries = new ArrayList<>();
 
-        bundleEntries.addAll(fhirPatientBundleProcessor.processBundleResource("3"));
+        // Add Patient resource and retrieve practitionerId
+        bundleEntries.addAll(fhirPatientBundleProcessor.processBundleResource(patientId));
+        String practitionerId = fhirPatientBundleProcessor.getPractitionerId();
+
+        // Add Practitioner resource if practitionerId is available
+        if (practitionerId != null) {
+            bundleEntries.addAll(fhirPractitionerBundleProcessor.processBundleResource(practitionerId));
+        }
+
+        // Add Practitioner resource
+        bundleEntries.addAll(fhirPractitionerBundleProcessor.processBundleResource(practitionerId));
+
+        // Add Condition resources
+        bundleEntries.addAll(fhirConditionBundleProcessor.processBundleResource(patientId));
+
+        // Add Procedure resources
+        bundleEntries.addAll(fhirProcedureBundleProcessor.processBundleResource(patientId));
+
+        // Add MedicationStatement resources
+        bundleEntries.addAll(fhirMedicationBundleProcessor.processBundleResource(patientId));
+
+        // Add AllergyIntolerance resources
+        bundleEntries.addAll(fhirAllergyIntoleranceBundleProcessor.processBundleResource(patientId));
+
+        // Add Immunization resources
+        bundleEntries.addAll(fhirImmunizationBundleProcessor.processBundleResource(patientId));
+
+        // Add Composition resource at the beginning
+        List<Bundle.BundleEntryComponent> compositionEntry = fhirCompositionBundleProcessor.processComposition(bundleEntries, patientId);
+        bundleEntries.addAll(0, compositionEntry);
 
         bundle.setEntry(bundleEntries);
 
