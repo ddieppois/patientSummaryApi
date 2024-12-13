@@ -32,7 +32,9 @@ public class ProblemEmrDataService extends AbstractEmrDataService implements Emr
 
     @Override
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
-        String fullUrl = emrFhirProperties.getServerBaseUrl() + emrFhirProperties.getConditionEndpoint() + "?patient.id=" + patientSummaryResponse.getPatientId();
+        String fullUrl = emrFhirProperties.getServerBaseUrl()
+                + emrFhirProperties.getConditionEndpoint()
+                + "?" + emrFhirProperties.getPatientParameter() + "=" + patientSummaryResponse.getPatientId();
         log.info("Requesting problems data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
@@ -95,7 +97,7 @@ public class ProblemEmrDataService extends AbstractEmrDataService implements Emr
             return problemDataList;
 
         } catch (Exception e) {
-            throw new RuntimeException("Failed to map response to ProblemData", e);
+            throw new RuntimeException(e);
         }
     }
 }

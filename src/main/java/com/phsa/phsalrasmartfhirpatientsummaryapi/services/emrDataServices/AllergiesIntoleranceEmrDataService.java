@@ -32,7 +32,9 @@ public class AllergiesIntoleranceEmrDataService extends AbstractEmrDataService i
 
     @Override
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
-        String fullUrl = emrFhirProperties.getServerBaseUrl() + emrFhirProperties.getAllergyIntoleranceEndpoint() + "?patient.id=" + patientSummaryResponse.getPatientId();
+        String fullUrl = emrFhirProperties.getServerBaseUrl()
+                + emrFhirProperties.getAllergyIntoleranceEndpoint()
+                + "?" + emrFhirProperties.getPatientParameter() + "=" + patientSummaryResponse.getPatientId();
         log.info("Requesting allergies and intolerances data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
@@ -83,9 +85,9 @@ public class AllergiesIntoleranceEmrDataService extends AbstractEmrDataService i
                     }
 
                     // Set the date identified
-                    String onsetDateTime = resource.path("onsetDateTime").asText();
-                    if (!onsetDateTime.isEmpty()) {
-                        allergiesIntoleranceData.setDateIdentified(LocalDate.parse(onsetDateTime, DATE_FORMATTER));
+                    String recordedDate = resource.path("recordedDate").asText();
+                    if (!recordedDate.isEmpty()) {
+                        allergiesIntoleranceData.setDateIdentified(LocalDate.parse(recordedDate, DATE_FORMATTER));
                     }
 
                     allergiesIntoleranceDataList.add(allergiesIntoleranceData);
@@ -95,7 +97,7 @@ public class AllergiesIntoleranceEmrDataService extends AbstractEmrDataService i
             return allergiesIntoleranceDataList;
 
         } catch (Exception e) {
-            throw new RuntimeException("Failed to map response to AllergiesIntoleranceData", e);
+            throw new RuntimeException(e);
         }
     }
 }

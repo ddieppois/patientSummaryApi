@@ -103,12 +103,14 @@ public class TestDataHelper {
     private static MedicationData createMedicationData() {
         MedicationStatementData medication = new MedicationStatementData();
         medication.setMedication("Ibuprofen");
-        medication.setDose("200 mg");
+        medication.setDose(200.0);
+        medication.setUnit("MG");
         medication.setFrequency("Every 6 hours");
         medication.setPrn(false);
         medication.setStartDate(LocalDate.of(2023, 1, 1));
         medication.setEndDate(LocalDate.of(2023, 2, 1));
         medication.setMedicationId("202");
+        medication.setIndication("Pain relief");
 
         MedicationData data = new MedicationData();
         data.setMedicationStatementList(Collections.singletonList(medication));

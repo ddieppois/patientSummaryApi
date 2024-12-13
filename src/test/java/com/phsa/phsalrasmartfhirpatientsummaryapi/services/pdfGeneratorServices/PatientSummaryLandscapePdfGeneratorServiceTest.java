@@ -87,7 +87,8 @@ class PatientSummaryLandscapePdfGeneratorServiceTest {
         // Verify section headers and data titles under Medications
         assertTrue(normalizedText.contains("Medications"));
         assertTrue(normalizedText.contains("Medication: Ibuprofen"));
-        assertTrue(normalizedText.contains("Dose: 200 mg"));
+        assertTrue(normalizedText.contains("Dose: 200"));
+        assertTrue(normalizedText.contains("Unit: MG"));
         assertTrue(normalizedText.contains("Frequency: Every 6 hours"));
         assertTrue(normalizedText.contains("PRN: No"));
         assertTrue(normalizedText.contains("Start Date: 2023-01-01"));

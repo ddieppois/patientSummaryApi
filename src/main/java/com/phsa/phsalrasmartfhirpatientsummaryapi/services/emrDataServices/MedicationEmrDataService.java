@@ -33,7 +33,9 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
 
     @Override
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
-        String fullUrl = emrFhirProperties.getServerBaseUrl() + emrFhirProperties.getMedicationStatementEndpoint() + "?patient.id=" + patientSummaryResponse.getPatientId();
+        String fullUrl = emrFhirProperties.getServerBaseUrl()
+                + emrFhirProperties.getMedicationStatementEndpoint()
+                + "?" + emrFhirProperties.getPatientParameter() + "=" + patientSummaryResponse.getPatientId();
         log.info("Requesting medication data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
@@ -73,10 +75,24 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
                     // Map medication
                     medicationStatementData.setMedication(resource.path("medicationCodeableConcept").path("text").asText());
 
-                    // Map dose if available
-                    if (resource.path("dosage").isArray() && !resource.path("dosage").isEmpty()) {
-                        medicationStatementData.setDose(resource.path("dosage").get(0).path("text").asText());
+                    // Map dose and unit
+                    JsonNode doseAndRateArray = resource.path("dosage").get(0).path("doseAndRate");
+                    if (doseAndRateArray.isArray() && !doseAndRateArray.isEmpty()) {
+                        JsonNode rateQuantity = doseAndRateArray.get(0).path("rateQuantity");
+                        medicationStatementData.setDose(rateQuantity.path("value").asDouble());
+                        medicationStatementData.setUnit(rateQuantity.path("unit").asText());
                     }
+
+                    // Map frequency
+                    JsonNode timing = resource.path("dosage").get(0).path("timing");
+                    JsonNode repeat = timing.path("repeat");
+                    String boundsDuration = repeat.path("boundsDuration").path("value").asText() + " " + repeat.path("boundsDuration").path("unit").asText();
+                    String frequency = timing.path("code").path("coding").get(0).path("display").asText();
+                    medicationStatementData.setFrequency(frequency + " for " + boundsDuration);
+
+                    // Map route to indication
+                    JsonNode route = resource.path("dosage").get(0).path("route").path("coding").get(0);
+                    medicationStatementData.setIndication(route.path("display").asText());
 
                     // Map start and end dates
                     String startDate = resource.path("effectivePeriod").path("start").asText();
@@ -103,7 +119,7 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
             medicationData.setNote(notesBuilder.toString().trim());
 
         } catch (Exception e) {
-            throw new RuntimeException("Failed to map response to MedicationData", e);
+            throw new RuntimeException(e);
         }
 
         return medicationData;

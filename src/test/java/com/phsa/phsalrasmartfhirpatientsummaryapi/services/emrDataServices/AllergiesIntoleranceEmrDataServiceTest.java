@@ -16,7 +16,6 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -46,12 +45,13 @@ class AllergiesIntoleranceEmrDataServiceTest {
         MockitoAnnotations.openMocks(this);
         when(emrFhirProperties.getServerBaseUrl()).thenReturn("http://localhost");
         when(emrFhirProperties.getAllergyIntoleranceEndpoint()).thenReturn("/allergy-intolerance");
+        when(emrFhirProperties.getPatientParameter()).thenReturn("patient.id");
 
-        patientSummaryResponse = new PatientSummaryResponse("12345");
+        patientSummaryResponse = new PatientSummaryResponse("44");
     }
 
     @Test
-    void testProcessData_SuccessfulResponse() throws IOException {
+    void testProcessData_SuccessfulResponse() throws Exception {
         String jsonResponse = new String(Files.readAllBytes(
                 Paths.get("src/test/java/com/phsa/phsalrasmartfhirpatientsummaryapi/services/emrDataServices/responses/AllergiesIntoleranceEmrDataResponse.json")),
                 StandardCharsets.UTF_8);
@@ -59,7 +59,7 @@ class AllergiesIntoleranceEmrDataServiceTest {
         ResponseEntity<String> responseEntity = mock(ResponseEntity.class);
         when(responseEntity.getBody()).thenReturn(jsonResponse);
 
-        String fullUrl = "http://localhost/allergy-intolerance?patient.id=12345";
+        String fullUrl = "http://localhost/allergy-intolerance?patient.id=44";
         when(restTemplate.exchange(eq(fullUrl), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class)))
                 .thenReturn(responseEntity);
 
@@ -67,30 +67,23 @@ class AllergiesIntoleranceEmrDataServiceTest {
 
         List<AllergiesIntoleranceData> allergiesDataList = patientSummaryResponse.getAllergiesIntoleranceData();
         assertNotNull(allergiesDataList);
-        assertEquals(3, allergiesDataList.size());
+        assertEquals(2, allergiesDataList.size());
 
         AllergiesIntoleranceData firstAllergy = allergiesDataList.get(0);
-        assertEquals("1", firstAllergy.getId());
-        assertEquals("Pollen", firstAllergy.getAllergen());
-        assertEquals("Sneezing", firstAllergy.getReaction());
-        assertEquals("2023-01-01", firstAllergy.getDateIdentified().toString());
+        assertEquals("96", firstAllergy.getId());
+        assertEquals("AK-PENTOLATE", firstAllergy.getAllergen());
+        assertEquals("2022-04-22", firstAllergy.getDateIdentified().toString());
 
         AllergiesIntoleranceData secondAllergy = allergiesDataList.get(1);
-        assertEquals("2", secondAllergy.getId());
-        assertEquals("Peanuts", secondAllergy.getAllergen());
-        assertEquals("Hives", secondAllergy.getReaction());
-        assertEquals("2022-06-01", secondAllergy.getDateIdentified().toString());
-
-        AllergiesIntoleranceData thirdAllergy = allergiesDataList.get(2);
-        assertEquals("3", thirdAllergy.getId());
-        assertEquals("Dust", thirdAllergy.getAllergen());
-        assertEquals("Coughing", thirdAllergy.getReaction());
-        assertEquals("2021-11-15", thirdAllergy.getDateIdentified().toString());
+        assertEquals("106", secondAllergy.getId());
+        assertEquals("NKDA", secondAllergy.getAllergen());
+        assertEquals("Allergy reaction test", secondAllergy.getReaction());
+        assertEquals("2024-12-12", secondAllergy.getDateIdentified().toString());
     }
 
     @Test
     void testProcessData_HttpClientError() {
-        String fullUrl = "http://localhost/allergy-intolerance?patient.id=12345";
+        String fullUrl = "http://localhost/allergy-intolerance?patient.id=44";
         when(restTemplate.exchange(eq(fullUrl), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class)))
                 .thenThrow(new HttpClientErrorException(HttpStatus.BAD_REQUEST, "Bad Request"));
 
@@ -101,7 +94,7 @@ class AllergiesIntoleranceEmrDataServiceTest {
 
     @Test
     void testProcessData_HttpServerError() {
-        String fullUrl = "http://localhost/allergy-intolerance?patient.id=12345";
+        String fullUrl = "http://localhost/allergy-intolerance?patient.id=44";
         when(restTemplate.exchange(eq(fullUrl), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class)))
                 .thenThrow(new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error"));
 
@@ -115,7 +108,7 @@ class AllergiesIntoleranceEmrDataServiceTest {
         ResponseEntity<String> responseEntity = mock(ResponseEntity.class);
         when(responseEntity.getBody()).thenReturn("{}");
 
-        String fullUrl = "http://localhost/allergy-intolerance?patient.id=12345";
+        String fullUrl = "http://localhost/allergy-intolerance?patient.id=44";
         when(restTemplate.exchange(eq(fullUrl), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class)))
                 .thenReturn(responseEntity);
 

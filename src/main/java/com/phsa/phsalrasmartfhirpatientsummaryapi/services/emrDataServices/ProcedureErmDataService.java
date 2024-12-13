@@ -32,7 +32,9 @@ public class ProcedureErmDataService extends AbstractEmrDataService implements E
 
     @Override
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
-        String fullUrl = emrFhirProperties.getServerBaseUrl() + emrFhirProperties.getProcedureEndpoint() + "?patient.id=" + patientSummaryResponse.getPatientId();
+        String fullUrl = emrFhirProperties.getServerBaseUrl()
+                + emrFhirProperties.getProcedureEndpoint()
+                + "?" + emrFhirProperties.getPatientParameter() + "=" + patientSummaryResponse.getPatientId();
         log.info("Requesting procedures data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
@@ -94,7 +96,7 @@ public class ProcedureErmDataService extends AbstractEmrDataService implements E
             return procedureDataList;
 
         } catch (Exception e) {
-            throw new RuntimeException("Failed to map response to ProcedureData", e);
+            throw new RuntimeException(e);
         }
     }
 }

@@ -367,6 +367,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
             for (MedicationStatementData medication : medicationData.getMedicationStatementList()) {
                 medicationsSection.append("Medication: ").append(safeValue(medication.getMedication()))
                         .append("\nDose: ").append(safeValue(medication.getDose()))
+                        .append("\nUnit: ").append(safeValue(medication.getUnit()))
                         .append("\nFrequency: ").append(safeValue(medication.getFrequency()))
                         .append("\nPRN: ").append(medication.isPrn() ? "Yes" : "No")
                         .append("\nStart Date: ").append(safeValue(medication.getStartDate()))

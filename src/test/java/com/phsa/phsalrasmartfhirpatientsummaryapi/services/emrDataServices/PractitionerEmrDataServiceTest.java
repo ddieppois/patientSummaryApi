@@ -71,9 +71,14 @@ class PractitionerEmrDataServiceTest {
         PractitionerData practitionerData = patientSummaryResponse.getPractitionerData();
         assertNotNull(practitionerData);
         assertEquals("12345", practitionerData.getPractitionerId());
-        assertEquals("John", practitionerData.getFirstName());
-        assertEquals("Smith", practitionerData.getLastName());
-        assertEquals("General Practitioner", practitionerData.getQualification().getDisplay());
+        assertEquals("Jane", practitionerData.getFirstName());
+        assertEquals("Doe", practitionerData.getLastName());
+        assertEquals("Doe, Jane", practitionerData.getMrpName());
+        assertEquals("Certification in the College of Family Physicians", practitionerData.getQualification().getDisplay());
+        assertEquals("CCFP", practitionerData.getQualification().getCode());
+        assertEquals("(60) 4858 3691", practitionerData.getPhone());
+        assertEquals("NA", practitionerData.getAlternatePhone());
+        assertEquals("(60) 4858 3691", practitionerData.getFax());
     }
 
     @Test
@@ -89,7 +94,11 @@ class PractitionerEmrDataServiceTest {
         assertEquals("12345", practitionerData.getPractitionerId());
         assertNull(practitionerData.getLastName());
         assertNull(practitionerData.getFirstName());
+        assertNull(practitionerData.getMrpName());
         assertNull(practitionerData.getQualification());
+        assertNull(practitionerData.getPhone());
+        assertNull(practitionerData.getAlternatePhone());
+        assertNull(practitionerData.getFax());
     }
 
     @Test
@@ -105,7 +114,11 @@ class PractitionerEmrDataServiceTest {
         assertEquals("12345", practitionerData.getPractitionerId());
         assertNull(practitionerData.getLastName());
         assertNull(practitionerData.getFirstName());
+        assertNull(practitionerData.getMrpName());
         assertNull(practitionerData.getQualification());
+        assertNull(practitionerData.getPhone());
+        assertNull(practitionerData.getAlternatePhone());
+        assertNull(practitionerData.getFax());
     }
 
     @Test
@@ -124,7 +137,10 @@ class PractitionerEmrDataServiceTest {
         assertEquals("12345", practitionerData.getPractitionerId());
         assertNull(practitionerData.getFirstName());
         assertNull(practitionerData.getLastName());
+        assertNull(practitionerData.getMrpName());
         assertNull(practitionerData.getQualification());
+        assertNull(practitionerData.getPhone());
+        assertNull(practitionerData.getAlternatePhone());
+        assertNull(practitionerData.getFax());
     }
-
 }

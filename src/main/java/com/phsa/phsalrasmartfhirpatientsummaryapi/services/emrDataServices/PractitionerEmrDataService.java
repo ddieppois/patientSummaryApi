@@ -28,7 +28,8 @@ public class PractitionerEmrDataService extends AbstractEmrDataService implement
     @Override
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         if (!StringUtils.isEmpty(patientSummaryResponse.getPractitionerId())) {
-            String fullUrl = emrFhirProperties.getServerBaseUrl() + emrFhirProperties.getPractitionerEndpoint() + "/" + patientSummaryResponse.getPractitionerId();
+            String fullUrl = emrFhirProperties.getServerBaseUrl()
+                    + emrFhirProperties.getPractitionerEndpoint() + "/" + patientSummaryResponse.getPractitionerId();
             log.info("Requesting practitioner data from URL: {}", fullUrl);
 
             HttpHeaders headers = new HttpHeaders();
@@ -61,10 +62,11 @@ public class PractitionerEmrDataService extends AbstractEmrDataService implement
 
             mapName(rootNode, practitionerData);
             mapQualification(rootNode, practitionerData);
+            mapContactDetails(rootNode, practitionerData);
 
             return practitionerData;
         } catch (Exception e) {
-            throw new RuntimeException("Failed to map response to PractitionerData", e);
+            throw new RuntimeException(e);
         }
     }
 
@@ -76,20 +78,35 @@ public class PractitionerEmrDataService extends AbstractEmrDataService implement
             if ("official".equals(use)) {
                 practitionerData.setLastName(nameNode.path("family").asText());
                 practitionerData.setFirstName(nameNode.path("given").get(0).asText());
+                practitionerData.setMrpName(nameNode.path("family").asText() + ", " + nameNode.path("given").get(0).asText());
             }
         }
     }
 
     private void mapQualification(JsonNode rootNode, PractitionerData practitionerData) {
-        JsonNode extensionArray = rootNode.path("extension");
-        for (JsonNode extensionNode : extensionArray) {
-            String url = extensionNode.path("url").asText();
+        JsonNode qualificationArray = rootNode.path("qualification");
+        if (qualificationArray.isArray() && !qualificationArray.isEmpty()) {
+            JsonNode qualificationNode = qualificationArray.get(0).path("code").path("coding").get(0);
+            ValueSetData qualification = new ValueSetData();
+            qualification.setCode(qualificationNode.path("code").asText());
+            qualification.setDisplay(qualificationNode.path("display").asText());
+            practitionerData.setQualification(qualification);
+        }
+    }
 
-            if ("https://apps.health/Pratitioner/provider-type".equals(url)) {
-                ValueSetData qualification = new ValueSetData();
-                qualification.setCode(extensionNode.path("valueCodeableConcept").path("text").asText());
-                qualification.setDisplay(extensionNode.path("valueCodeableConcept").path("text").asText());
-                practitionerData.setQualification(qualification);
+    private void mapContactDetails(JsonNode rootNode, PractitionerData practitionerData) {
+        JsonNode telecomArray = rootNode.path("telecom");
+        for (JsonNode telecomNode : telecomArray) {
+            String system = telecomNode.path("system").asText();
+            String value = telecomNode.path("value").asText();
+            String use = telecomNode.path("use").asText();
+
+            if ("phone".equals(system) && "work".equals(use)) {
+                practitionerData.setPhone(value);
+            } else if ("phone".equals(system) && "home".equals(use)) {
+                practitionerData.setAlternatePhone(value);
+            } else if ("fax".equals(system)) {
+                practitionerData.setFax(value);
             }
         }
     }

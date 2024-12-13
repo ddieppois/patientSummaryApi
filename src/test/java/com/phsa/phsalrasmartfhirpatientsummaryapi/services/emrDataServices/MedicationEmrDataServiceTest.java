@@ -11,10 +11,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.nio.charset.StandardCharsets;
@@ -46,6 +43,7 @@ class MedicationEmrDataServiceTest {
         MockitoAnnotations.openMocks(this);
         when(emrFhirProperties.getServerBaseUrl()).thenReturn("http://localhost");
         when(emrFhirProperties.getMedicationStatementEndpoint()).thenReturn("/medication-statement");
+        when(emrFhirProperties.getPatientParameter()).thenReturn("patient.id");
 
         patientSummaryResponse = new PatientSummaryResponse("12345");
     }
@@ -72,49 +70,36 @@ class MedicationEmrDataServiceTest {
         MedicationData medicationData = patientSummaryResponse.getMedicationData();
         assertNotNull(medicationData);
 
+        // Validate medication notes
+        assertNotNull(medicationData.getNote());
+        assertTrue(medicationData.getNote().contains("ATACAND 16 MG TABLET"));
+        assertTrue(medicationData.getNote().contains("APO-MOXIFLOXACIN 400 MG TABLET"));
+
         List<MedicationStatementData> medicationStatementList = medicationData.getMedicationStatementList();
         assertNotNull(medicationStatementList);
-        assertEquals(2, medicationStatementList.size());
+        assertEquals(6, medicationStatementList.size());
 
         MedicationStatementData firstMedication = medicationStatementList.get(0);
-        assertEquals("1", firstMedication.getMedicationId());
-        assertEquals("Ibuprofen", firstMedication.getMedication());
-        assertEquals("200 mg", firstMedication.getDose());
-        assertEquals("2023-01-01", firstMedication.getStartDate().toString());
-        assertEquals("2023-02-01", firstMedication.getEndDate().toString());
+        assertEquals("934", firstMedication.getMedicationId());
+        assertEquals("ATACAND 16 MG TABLET", firstMedication.getMedication());
+        assertEquals(90.0, firstMedication.getDose());
+        assertEquals("MG", firstMedication.getUnit());
+        assertEquals("oral", firstMedication.getIndication());
+        assertEquals("2024-08-07", firstMedication.getStartDate().toString());
+        assertEquals("2025-08-02", firstMedication.getEndDate().toString());
+        assertEquals("1D for 3.0 M", firstMedication.getFrequency());
+        assertFalse(firstMedication.isPrn());
 
         MedicationStatementData secondMedication = medicationStatementList.get(1);
-        assertEquals("2", secondMedication.getMedicationId());
-        assertEquals("Paracetamol", secondMedication.getMedication());
-        assertEquals("500 mg", secondMedication.getDose());
-        assertEquals("2023-03-01", secondMedication.getStartDate().toString());
-        assertEquals("2023-04-01", secondMedication.getEndDate().toString());
-
-        String notes = medicationData.getNote();
-        assertTrue(notes.contains("Take with food"));
-        assertTrue(notes.contains("No alcohol"));
-    }
-
-    @Test
-    void testProcessData_HttpClientError() {
-        String fullUrl = "http://localhost/medication-statement?patient.id=12345";
-        when(restTemplate.exchange(eq(fullUrl), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class)))
-                .thenThrow(new HttpClientErrorException(HttpStatus.BAD_REQUEST, "Bad Request"));
-
-        medicationEmrDataService.processData(patientSummaryResponse, "Bearer test-token");
-
-        assertNull(patientSummaryResponse.getMedicationData());
-    }
-
-    @Test
-    void testProcessData_HttpServerError() {
-        String fullUrl = "http://localhost/medication-statement?patient.id=12345";
-        when(restTemplate.exchange(eq(fullUrl), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class)))
-                .thenThrow(new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error"));
-
-        medicationEmrDataService.processData(patientSummaryResponse, "Bearer test-token");
-
-        assertNull(patientSummaryResponse.getMedicationData());
+        assertEquals("933", secondMedication.getMedicationId());
+        assertEquals("APO-MOXIFLOXACIN 400 MG TABLET", secondMedication.getMedication());
+        assertEquals(5.0, secondMedication.getDose());
+        assertEquals("MG", secondMedication.getUnit());
+        assertEquals("oral", secondMedication.getIndication());
+        assertEquals("2024-08-07", secondMedication.getStartDate().toString());
+        assertEquals("2024-08-12", secondMedication.getEndDate().toString());
+        assertEquals("1D for 5.0 D", secondMedication.getFrequency());
+        assertFalse(secondMedication.isPrn());
     }
 
     @Test

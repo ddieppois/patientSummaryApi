@@ -68,8 +68,15 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
 
         medicationStatement.setSubject(new Reference("Patient/" + patientId).setDisplay(patientFullName));
 
-        if (medicationData.getStartDate() != null) {
-            medicationStatement.setEffective(new DateTimeType(medicationData.getStartDate().toString()));
+        if (medicationData.getStartDate() != null || medicationData.getEndDate() != null) {
+            Period effectivePeriod = new Period();
+            if (medicationData.getStartDate() != null) {
+                effectivePeriod.setStartElement(new DateTimeType(medicationData.getStartDate().toString()));
+            }
+            if (medicationData.getEndDate() != null) {
+                effectivePeriod.setEndElement(new DateTimeType(medicationData.getEndDate().toString()));
+            }
+            medicationStatement.setEffective(effectivePeriod);
         }
 
         updateMedicationDetails(medicationStatement, medicationData);
@@ -90,14 +97,17 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
         dosage.setText(medicationData.getDose() + " " + medicationData.getUnit() + " " + medicationData.getFrequency());
         dosage.setAsNeeded(new BooleanType(medicationData.isPrn()));
 
-        String numericDose = medicationData.getDose().replaceAll("[^\\d.]", "");
-
-        if (!numericDose.isEmpty()) {
+        if (medicationData.getDose() != null) {
             dosage.getDoseAndRateFirstRep().getDoseQuantity()
-                    .setValue(Double.parseDouble(numericDose))
+                    .setValue(medicationData.getDose())
                     .setUnit(medicationData.getUnit())
                     .setSystem("http://unitsofmeasure.org")
                     .setCode(medicationData.getUnit());
+        }
+
+        if (medicationData.getIndication() != null && !medicationData.getIndication().isEmpty()) {
+            dosage.getRoute().addCoding()
+                    .setDisplay(medicationData.getIndication());
         }
 
         medicationStatement.addDosage(dosage);

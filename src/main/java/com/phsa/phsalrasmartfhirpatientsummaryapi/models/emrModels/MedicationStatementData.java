@@ -8,7 +8,7 @@ import java.time.LocalDate;
 public class MedicationStatementData {
     private String medicationId;
     private String medication;
-    private String dose;
+    private Double dose;
     private String unit;
     private String frequency;
     private boolean prn;

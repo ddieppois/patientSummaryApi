@@ -2,7 +2,10 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.MedicationData;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -10,6 +13,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
@@ -20,27 +25,19 @@ import java.util.List;
 
 @Service
 @Slf4j
-public class ImmunizationPhsaDataService {
-
-    @Value("${phsa.fhir.server.base.url}")
-    private String serverBaseUrl;
-
-    @Value("${phsa.fhir.endpoint.immunization}")
-    private String immunizationEndpoint;
-
-    private final RestTemplate restTemplate;
-    private final ObjectMapper objectMapper;
+public class ImmunizationEmrDataService extends AbstractEmrDataService implements EmrDataService {
 
     protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
 
-    public ImmunizationPhsaDataService(RestTemplate restTemplate, ObjectMapper objectMapper) {
-        this.restTemplate = restTemplate;
-        this.objectMapper = objectMapper;
+    public ImmunizationEmrDataService(EmrFhirProperties emrFhirProperties, RestTemplate restTemplate) {
+        super(emrFhirProperties, restTemplate);
     }
 
-    public List<ImmunizationData> retrieveImmunizationData(String patientPhn, String authorizationHeader) {
-        String fullUrl = serverBaseUrl + immunizationEndpoint + "?patient="
-                + extractNumericId(patientPhn);
+    @Override
+    public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+        String fullUrl = emrFhirProperties.getServerBaseUrl()
+                + emrFhirProperties.getImmunizationEndpoint()
+                + "?" + emrFhirProperties.getPatientParameter() + "=" + patientSummaryResponse.getPatientId();
         log.info("Requesting immunization data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
@@ -50,14 +47,15 @@ public class ImmunizationPhsaDataService {
         try {
             ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
 
-            return mapResponseToImmunizationData(response.getBody());
+            patientSummaryResponse.setImmunizationData(mapResponseToImmunizationData(response.getBody()));
 
+        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
         } catch (RestClientException e) {
             log.error("Error occurred while making REST call: {}", e.getMessage());
         } catch (Exception e) {
             log.error("An unexpected error occurred: {}", e.getMessage());
         }
-        return null;
     }
 
     private List<ImmunizationData> mapResponseToImmunizationData(String response) {
@@ -84,17 +82,10 @@ public class ImmunizationPhsaDataService {
                 }
             }
         } catch (Exception e) {
-            log.error("An error occurred while mapping response to ImmunizationData: {}", e.getMessage());
-            throw new RuntimeException("Failed to map response to ImmunizationData", e);
+            throw new RuntimeException(e);
         }
 
         return immunizationDataList;
     }
 
-    public static String extractNumericId(String input) {
-        if (input == null) {
-            return "";
-        }
-        return input.replaceAll("[^\\d]", "");
-    }
 }

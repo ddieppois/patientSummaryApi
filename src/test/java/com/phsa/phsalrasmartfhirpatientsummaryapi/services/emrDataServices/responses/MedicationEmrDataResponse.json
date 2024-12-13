@@ -1,27 +1,1000 @@
 {
+  "resourceType": "Bundle",
+  "id": "eb8add62-6a09-40db-912c-886ea4724051",
+  "meta": {
+    "lastUpdated": "2024-12-12T18:32:57.936-05:00"
+  },
+  "type": "searchset",
+  "total": 6,
+  "link": [
+    {
+      "relation": "self",
+      "url": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/MedicationStatement?patient.id=794576"
+    }
+  ],
   "entry": [
     {
+      "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/MedicationStatement/934",
       "resource": {
-        "id": "1",
-        "medicationCodeableConcept": {"text": "Ibuprofen"},
-        "dosage": [{"text": "200 mg"}],
-        "effectivePeriod": {
-          "start": "2023-01-01T00:00:00Z",
-          "end": "2023-02-01T00:00:00Z"
+        "resourceType": "MedicationStatement",
+        "id": "934",
+        "language": "en-CA",
+        "contained": [
+          {
+            "resourceType": "Practitioner",
+            "id": "1",
+            "language": "en-CA",
+            "extension": [
+              {
+                "url": "https://apps.health/Pratitioner/provider-type",
+                "valueCodeableConcept": {
+                  "coding": [
+                    {
+                      "system": "http://unknown.code.system",
+                      "code": "doctor",
+                      "display": "doctor"
+                    }
+                  ],
+                  "text": "doctor"
+                }
+              },
+              {
+                "url": "https://apps.health/Pratitioner/last-updated-by",
+                "valueString": "999998"
+              },
+              {
+                "url": "https://apps.health/Pratitioner/last-updated-date-time",
+                "valueDateTime": "2024-08-06T13:16:53-04:00"
+              },
+              {
+                "url": "https://apps.health/Pratitioner/third-party-only",
+                "valueBoolean": false
+              },
+              {
+                "url": "https://apps.health/Pratitioner/has-schedule",
+                "valueBoolean": true
+              },
+              {
+                "url": "https://apps.health/Pratitioner/receives-ticklers",
+                "valueBoolean": true
+              }
+            ],
+            "active": true,
+            "name": [
+              {
+                "use": "official",
+                "family": "PHSA",
+                "given": [
+                  "Provider"
+                ]
+              }
+            ],
+            "gender": "unknown"
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://apps.health/Medication/StructureDefinition/longTerm",
+            "valueBoolean": false
+          }
+        ],
+        "identifier": [
+          {
+            "system": "urn:uuid:c757873d-ec9a-4326-a141-556f43239520",
+            "value": "f0de6b60-97d0-4dc6-8acb-53f204334219"
+          }
+        ],
+        "status": "active",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products.html",
+              "code": "CANDESARTAN CILEXETIL 16MG",
+              "display": "Generic Name"
+            },
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "577776",
+              "display": "Brand Name"
+            },
+            {
+              "system": "https://apps.health/ValueSet/DrugGCNSeqNo",
+              "code": "37017",
+              "display": "ATACAND 16 MG TABLET"
+            },
+            {
+              "system": "http://www.whocc.no/atc",
+              "code": "C09CA06",
+              "display": "ATC Code"
+            },
+            {
+              "system": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/fact-sheets/drug-identification-number.html",
+              "code": "02239092",
+              "display": "Regional Identifier"
+            }
+          ],
+          "text": "ATACAND 16 MG TABLET"
         },
-        "note": [{"text": "Take with food"}]
+        "subject": {
+          "reference": "Patient/794576"
+        },
+        "effectivePeriod": {
+          "start": "2024-08-07T18:59:49-04:00",
+          "end": "2025-08-02T00:00:00-04:00"
+        },
+        "dateAsserted": "2024-08-07T18:59:49-04:00",
+        "informationSource": {
+          "reference": "#1",
+          "display": "PHSA, Provider"
+        },
+        "note": [
+          {
+            "authorString": "Special",
+            "text": "ATACAND 16 MG TABLET\ntablet(s) once a day\nQty:90 TABLET Repeats:3"
+          }
+        ],
+        "dosage": [
+          {
+            "text": "16 MG",
+            "timing": {
+              "repeat": {
+                "boundsDuration": {
+                  "value": 3.0,
+                  "unit": "M"
+                }
+              },
+              "code": {
+                "coding": [
+                  {
+                    "display": "1D"
+                  }
+                ]
+              }
+            },
+            "route": {
+              "coding": [
+                {
+                  "display": "oral"
+                }
+              ]
+            },
+            "doseAndRate": [
+              {
+                "doseRange": {
+                  "low": {
+                    "value": 1
+                  },
+                  "high": {
+                    "value": 1
+                  }
+                },
+                "rateQuantity": {
+                  "value": 90.0,
+                  "unit": "MG"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
+      "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/MedicationStatement/933",
       "resource": {
-        "id": "2",
-        "medicationCodeableConcept": {"text": "Paracetamol"},
-        "dosage": [{"text": "500 mg"}],
-        "effectivePeriod": {
-          "start": "2023-03-01T00:00:00Z",
-          "end": "2023-04-01T00:00:00Z"
+        "resourceType": "MedicationStatement",
+        "id": "933",
+        "language": "en-CA",
+        "contained": [
+          {
+            "resourceType": "Practitioner",
+            "id": "1",
+            "language": "en-CA",
+            "extension": [
+              {
+                "url": "https://apps.health/Pratitioner/provider-type",
+                "valueCodeableConcept": {
+                  "coding": [
+                    {
+                      "system": "http://unknown.code.system",
+                      "code": "doctor",
+                      "display": "doctor"
+                    }
+                  ],
+                  "text": "doctor"
+                }
+              },
+              {
+                "url": "https://apps.health/Pratitioner/last-updated-by",
+                "valueString": "999998"
+              },
+              {
+                "url": "https://apps.health/Pratitioner/last-updated-date-time",
+                "valueDateTime": "2024-08-06T13:16:53-04:00"
+              },
+              {
+                "url": "https://apps.health/Pratitioner/third-party-only",
+                "valueBoolean": false
+              },
+              {
+                "url": "https://apps.health/Pratitioner/has-schedule",
+                "valueBoolean": true
+              },
+              {
+                "url": "https://apps.health/Pratitioner/receives-ticklers",
+                "valueBoolean": true
+              }
+            ],
+            "active": true,
+            "name": [
+              {
+                "use": "official",
+                "family": "PHSA",
+                "given": [
+                  "Provider"
+                ]
+              }
+            ],
+            "gender": "unknown"
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://apps.health/Medication/StructureDefinition/longTerm",
+            "valueBoolean": false
+          }
+        ],
+        "identifier": [
+          {
+            "system": "urn:uuid:c757873d-ec9a-4326-a141-556f43239520",
+            "value": "cab8387c-2d4b-4e08-abbe-815b1279de2f"
+          }
+        ],
+        "status": "active",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products.html",
+              "code": "MOXIFLOXACIN HCL 400MG",
+              "display": "Generic Name"
+            },
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "311787",
+              "display": "Brand Name"
+            },
+            {
+              "system": "https://apps.health/ValueSet/DrugGCNSeqNo",
+              "code": "43879",
+              "display": "APO-MOXIFLOXACIN 400 MG TABLET"
+            },
+            {
+              "system": "http://www.whocc.no/atc",
+              "code": "J01MA14",
+              "display": "ATC Code"
+            },
+            {
+              "system": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/fact-sheets/drug-identification-number.html",
+              "code": "02404923",
+              "display": "Regional Identifier"
+            }
+          ],
+          "text": "APO-MOXIFLOXACIN 400 MG TABLET"
         },
-        "note": [{"text": "No alcohol"}]
+        "subject": {
+          "reference": "Patient/794576"
+        },
+        "effectivePeriod": {
+          "start": "2024-08-07T18:53:38-04:00",
+          "end": "2024-08-12T00:00:00-04:00"
+        },
+        "dateAsserted": "2024-08-07T18:53:38-04:00",
+        "informationSource": {
+          "reference": "#1",
+          "display": "PHSA, Provider"
+        },
+        "note": [
+          {
+            "authorString": "Special",
+            "text": "APO-MOXIFLOXACIN 400 MG TABLET\ntablet(s) once daily for 5 days\nQty:5 TABLET Repeats:0"
+          }
+        ],
+        "dosage": [
+          {
+            "text": "400 MG",
+            "timing": {
+              "repeat": {
+                "boundsDuration": {
+                  "value": 5.0,
+                  "unit": "D"
+                }
+              },
+              "code": {
+                "coding": [
+                  {
+                    "display": "1D"
+                  }
+                ]
+              }
+            },
+            "route": {
+              "coding": [
+                {
+                  "display": "oral"
+                }
+              ]
+            },
+            "doseAndRate": [
+              {
+                "doseRange": {
+                  "low": {
+                    "value": 1
+                  },
+                  "high": {
+                    "value": 1
+                  }
+                },
+                "rateQuantity": {
+                  "value": 5.0,
+                  "unit": "MG"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/MedicationStatement/932",
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "932",
+        "language": "en-CA",
+        "contained": [
+          {
+            "resourceType": "Practitioner",
+            "id": "1",
+            "language": "en-CA",
+            "extension": [
+              {
+                "url": "https://apps.health/Pratitioner/provider-type",
+                "valueCodeableConcept": {
+                  "coding": [
+                    {
+                      "system": "http://unknown.code.system",
+                      "code": "doctor",
+                      "display": "doctor"
+                    }
+                  ],
+                  "text": "doctor"
+                }
+              },
+              {
+                "url": "https://apps.health/Pratitioner/last-updated-by",
+                "valueString": "999998"
+              },
+              {
+                "url": "https://apps.health/Pratitioner/last-updated-date-time",
+                "valueDateTime": "2024-08-06T13:16:53-04:00"
+              },
+              {
+                "url": "https://apps.health/Pratitioner/third-party-only",
+                "valueBoolean": false
+              },
+              {
+                "url": "https://apps.health/Pratitioner/has-schedule",
+                "valueBoolean": true
+              },
+              {
+                "url": "https://apps.health/Pratitioner/receives-ticklers",
+                "valueBoolean": true
+              }
+            ],
+            "active": true,
+            "name": [
+              {
+                "use": "official",
+                "family": "PHSA",
+                "given": [
+                  "Provider"
+                ]
+              }
+            ],
+            "gender": "unknown"
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://apps.health/Medication/StructureDefinition/longTerm",
+            "valueBoolean": false
+          }
+        ],
+        "identifier": [
+          {
+            "system": "urn:uuid:c757873d-ec9a-4326-a141-556f43239520",
+            "value": "c188fa3d-d060-4784-b25b-a5056898788f"
+          }
+        ],
+        "status": "active",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products.html",
+              "code": "ACETYLGLUCOSAMINE 500MG",
+              "display": "Generic Name"
+            },
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "display": "Brand Name"
+            },
+            {
+              "system": "https://apps.health/ValueSet/DrugGCNSeqNo",
+              "code": "74896",
+              "display": "ACETYLGLUCOSAMINE 500 MG CAPSULE"
+            },
+            {
+              "system": "http://www.whocc.no/atc",
+              "code": "M01AX05",
+              "display": "ATC Code"
+            }
+          ],
+          "text": "ACETYLGLUCOSAMINE 500 MG CAPSULE"
+        },
+        "subject": {
+          "reference": "Patient/794576"
+        },
+        "effectivePeriod": {
+          "start": "2024-08-07T18:52:30-04:00",
+          "end": "2024-12-05T00:00:00-05:00"
+        },
+        "dateAsserted": "2024-08-07T18:52:30-04:00",
+        "informationSource": {
+          "reference": "#1",
+          "display": "PHSA, Provider"
+        },
+        "note": [
+          {
+            "authorString": "Special",
+            "text": "ACETYLGLUCOSAMINE 500 MG CAPSULE\ncapsule(s) once a day\nQty:30 CAPSULE Repeats:3"
+          }
+        ],
+        "dosage": [
+          {
+            "text": "500 MG",
+            "timing": {
+              "repeat": {
+                "boundsDuration": {
+                  "value": 30.0,
+                  "unit": "D"
+                }
+              },
+              "code": {
+                "coding": [
+                  {
+                    "display": "1D"
+                  }
+                ]
+              }
+            },
+            "route": {
+              "coding": [
+                {
+                  "display": "oral"
+                }
+              ]
+            },
+            "doseAndRate": [
+              {
+                "doseRange": {
+                  "low": {
+                    "value": 1
+                  },
+                  "high": {
+                    "value": 1
+                  }
+                },
+                "rateQuantity": {
+                  "value": 30.0,
+                  "unit": "MG"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/MedicationStatement/931",
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "931",
+        "language": "en-CA",
+        "contained": [
+          {
+            "resourceType": "Practitioner",
+            "id": "1",
+            "language": "en-CA",
+            "extension": [
+              {
+                "url": "https://apps.health/Pratitioner/provider-type",
+                "valueCodeableConcept": {
+                  "coding": [
+                    {
+                      "system": "http://unknown.code.system",
+                      "code": "doctor",
+                      "display": "doctor"
+                    }
+                  ],
+                  "text": "doctor"
+                }
+              },
+              {
+                "url": "https://apps.health/Pratitioner/last-updated-by",
+                "valueString": "999998"
+              },
+              {
+                "url": "https://apps.health/Pratitioner/last-updated-date-time",
+                "valueDateTime": "2024-08-06T13:16:53-04:00"
+              },
+              {
+                "url": "https://apps.health/Pratitioner/third-party-only",
+                "valueBoolean": false
+              },
+              {
+                "url": "https://apps.health/Pratitioner/has-schedule",
+                "valueBoolean": true
+              },
+              {
+                "url": "https://apps.health/Pratitioner/receives-ticklers",
+                "valueBoolean": true
+              }
+            ],
+            "active": true,
+            "name": [
+              {
+                "use": "official",
+                "family": "PHSA",
+                "given": [
+                  "Provider"
+                ]
+              }
+            ],
+            "gender": "unknown"
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://apps.health/Medication/StructureDefinition/longTerm",
+            "valueBoolean": false
+          }
+        ],
+        "identifier": [
+          {
+            "system": "urn:uuid:c757873d-ec9a-4326-a141-556f43239520",
+            "value": "88ca37ba-358f-44f1-9814-f11242ba1c76"
+          }
+        ],
+        "status": "active",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products.html",
+              "code": "ACETAMINOPHEN 650MG",
+              "display": "Generic Name"
+            },
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "1148399",
+              "display": "Brand Name"
+            },
+            {
+              "system": "https://apps.health/ValueSet/DrugGCNSeqNo",
+              "code": "22123",
+              "display": "TYLENOL ARTHRITIS ER 650MG TAB"
+            },
+            {
+              "system": "http://www.whocc.no/atc",
+              "code": "N02BE01",
+              "display": "ATC Code"
+            },
+            {
+              "system": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/fact-sheets/drug-identification-number.html",
+              "code": "02238885",
+              "display": "Regional Identifier"
+            }
+          ],
+          "text": "TYLENOL ARTHRITIS ER 650MG TAB"
+        },
+        "subject": {
+          "reference": "Patient/794576"
+        },
+        "effectivePeriod": {
+          "start": "2024-08-07T18:47:00-04:00",
+          "end": "2025-08-02T00:00:00-04:00"
+        },
+        "dateAsserted": "2024-08-07T18:47:00-04:00",
+        "informationSource": {
+          "reference": "#1",
+          "display": "PHSA, Provider"
+        },
+        "note": [
+          {
+            "authorString": "Special",
+            "text": "TYLENOL ARTHRITIS ER 650MG TAB\n1 for 90 days\nQty:180 TABLET, EXTENDED RELEASE Repeats:3"
+          }
+        ],
+        "dosage": [
+          {
+            "text": "650 MG",
+            "timing": {
+              "repeat": {
+                "boundsDuration": {
+                  "value": 3.0,
+                  "unit": "M"
+                }
+              },
+              "code": {
+                "coding": [
+                  {
+                    "display": "2D"
+                  }
+                ]
+              }
+            },
+            "route": {
+              "coding": [
+                {
+                  "display": "oral"
+                }
+              ]
+            },
+            "doseAndRate": [
+              {
+                "doseRange": {
+                  "low": {
+                    "value": 1
+                  },
+                  "high": {
+                    "value": 1
+                  }
+                },
+                "rateQuantity": {
+                  "value": 180.0,
+                  "unit": "MG"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/MedicationStatement/930",
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "930",
+        "language": "en-CA",
+        "contained": [
+          {
+            "resourceType": "Practitioner",
+            "id": "1",
+            "language": "en-CA",
+            "extension": [
+              {
+                "url": "https://apps.health/Pratitioner/provider-type",
+                "valueCodeableConcept": {
+                  "coding": [
+                    {
+                      "system": "http://unknown.code.system",
+                      "code": "doctor",
+                      "display": "doctor"
+                    }
+                  ],
+                  "text": "doctor"
+                }
+              },
+              {
+                "url": "https://apps.health/Pratitioner/last-updated-by",
+                "valueString": "999998"
+              },
+              {
+                "url": "https://apps.health/Pratitioner/last-updated-date-time",
+                "valueDateTime": "2024-08-06T13:16:53-04:00"
+              },
+              {
+                "url": "https://apps.health/Pratitioner/third-party-only",
+                "valueBoolean": false
+              },
+              {
+                "url": "https://apps.health/Pratitioner/has-schedule",
+                "valueBoolean": true
+              },
+              {
+                "url": "https://apps.health/Pratitioner/receives-ticklers",
+                "valueBoolean": true
+              }
+            ],
+            "active": true,
+            "name": [
+              {
+                "use": "official",
+                "family": "PHSA",
+                "given": [
+                  "Provider"
+                ]
+              }
+            ],
+            "gender": "unknown"
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://apps.health/Medication/StructureDefinition/longTerm",
+            "valueBoolean": false
+          }
+        ],
+        "identifier": [
+          {
+            "system": "urn:uuid:c757873d-ec9a-4326-a141-556f43239520",
+            "value": "016f1082-fea9-458a-a9cf-afa3d02f6374"
+          }
+        ],
+        "status": "active",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products.html",
+              "code": "BUPROPION HCL 300MG",
+              "display": "Generic Name"
+            },
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "993557",
+              "display": "Brand Name"
+            },
+            {
+              "system": "https://apps.health/ValueSet/DrugGCNSeqNo",
+              "code": "53007",
+              "display": "WELLBUTRIN XL 300 MG TABLET"
+            },
+            {
+              "system": "http://www.whocc.no/atc",
+              "code": "N06AX12",
+              "display": "ATC Code"
+            },
+            {
+              "system": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/fact-sheets/drug-identification-number.html",
+              "code": "02275104",
+              "display": "Regional Identifier"
+            }
+          ],
+          "text": "WELLBUTRIN XL 300 MG TABLET"
+        },
+        "subject": {
+          "reference": "Patient/794576"
+        },
+        "effectivePeriod": {
+          "start": "2024-08-07T18:45:06-04:00",
+          "end": "2025-08-02T00:00:00-04:00"
+        },
+        "dateAsserted": "2024-08-07T18:45:06-04:00",
+        "informationSource": {
+          "reference": "#1",
+          "display": "PHSA, Provider"
+        },
+        "note": [
+          {
+            "authorString": "Special",
+            "text": "WELLBUTRIN XL 300 MG TABLET\nTABLET, EXTENDED RELEASE 24 HR ocne a day\nQty:90 TABLET, EXTENDED RELEASE 24 HR Repeats:3"
+          }
+        ],
+        "dosage": [
+          {
+            "text": "300 MG",
+            "timing": {
+              "repeat": {
+                "boundsDuration": {
+                  "value": 3.0,
+                  "unit": "M"
+                }
+              },
+              "code": {
+                "coding": [
+                  {
+                    "display": "1D"
+                  }
+                ]
+              }
+            },
+            "route": {
+              "coding": [
+                {
+                  "display": "oral"
+                }
+              ]
+            },
+            "doseAndRate": [
+              {
+                "doseRange": {
+                  "low": {
+                    "value": 1
+                  },
+                  "high": {
+                    "value": 1
+                  }
+                },
+                "rateQuantity": {
+                  "value": 90.0,
+                  "unit": "MG"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/MedicationStatement/929",
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "929",
+        "language": "en-CA",
+        "contained": [
+          {
+            "resourceType": "Practitioner",
+            "id": "1",
+            "language": "en-CA",
+            "extension": [
+              {
+                "url": "https://apps.health/Pratitioner/provider-type",
+                "valueCodeableConcept": {
+                  "coding": [
+                    {
+                      "system": "http://unknown.code.system",
+                      "code": "doctor",
+                      "display": "doctor"
+                    }
+                  ],
+                  "text": "doctor"
+                }
+              },
+              {
+                "url": "https://apps.health/Pratitioner/last-updated-by",
+                "valueString": "999998"
+              },
+              {
+                "url": "https://apps.health/Pratitioner/last-updated-date-time",
+                "valueDateTime": "2024-08-06T13:16:53-04:00"
+              },
+              {
+                "url": "https://apps.health/Pratitioner/third-party-only",
+                "valueBoolean": false
+              },
+              {
+                "url": "https://apps.health/Pratitioner/has-schedule",
+                "valueBoolean": true
+              },
+              {
+                "url": "https://apps.health/Pratitioner/receives-ticklers",
+                "valueBoolean": true
+              }
+            ],
+            "active": true,
+            "name": [
+              {
+                "use": "official",
+                "family": "PHSA",
+                "given": [
+                  "Provider"
+                ]
+              }
+            ],
+            "gender": "unknown"
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://apps.health/Medication/StructureDefinition/longTerm",
+            "valueBoolean": false
+          }
+        ],
+        "identifier": [
+          {
+            "system": "urn:uuid:c757873d-ec9a-4326-a141-556f43239520",
+            "value": "f582b1cd-a02f-4146-8360-dd8a980275ad"
+          }
+        ],
+        "status": "active",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products.html",
+              "code": "EMPAGLIFLOZIN 10MG",
+              "display": "Generic Name"
+            },
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "1545658",
+              "display": "Brand Name"
+            },
+            {
+              "system": "https://apps.health/ValueSet/DrugGCNSeqNo",
+              "code": "72488",
+              "display": "JARDIANCE 10 MG TABLET"
+            },
+            {
+              "system": "http://www.whocc.no/atc",
+              "code": "A10BK03",
+              "display": "ATC Code"
+            },
+            {
+              "system": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/fact-sheets/drug-identification-number.html",
+              "code": "02443937",
+              "display": "Regional Identifier"
+            }
+          ],
+          "text": "JARDIANCE 10 MG TABLET"
+        },
+        "subject": {
+          "reference": "Patient/794576"
+        },
+        "effectivePeriod": {
+          "start": "2024-08-07T18:40:25-04:00",
+          "end": "2025-04-04T00:00:00-04:00"
+        },
+        "dateAsserted": "2024-08-07T18:40:25-04:00",
+        "informationSource": {
+          "reference": "#1",
+          "display": "PHSA, Provider"
+        },
+        "note": [
+          {
+            "authorString": "Special",
+            "text": "JARDIANCE 10 MG TABLET\ntablets(s) once a day\nQty:90 TABLET Repeats:3"
+          }
+        ],
+        "dosage": [
+          {
+            "text": "10 MG",
+            "timing": {
+              "repeat": {
+                "boundsDuration": {
+                  "value": 2.0,
+                  "unit": "M"
+                }
+              },
+              "code": {
+                "coding": [
+                  {
+                    "display": "1D"
+                  }
+                ]
+              }
+            },
+            "route": {
+              "coding": [
+                {
+                  "display": "Oral"
+                }
+              ]
+            },
+            "doseAndRate": [
+              {
+                "doseRange": {
+                  "low": {
+                    "value": 1
+                  },
+                  "high": {
+                    "value": 1
+                  }
+                },
+                "rateQuantity": {
+                  "value": 90.0,
+                  "unit": "MG"
+                }
+              }
+            ]
+          }
+        ]
       }
     }
   ]

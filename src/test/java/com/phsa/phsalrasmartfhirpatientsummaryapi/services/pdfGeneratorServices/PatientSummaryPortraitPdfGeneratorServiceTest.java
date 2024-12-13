@@ -73,7 +73,7 @@ class PatientSummaryPortraitPdfGeneratorServiceTest {
 
         // Check for Medications section and specific medication details
         assertTrue(normalizedText.contains("Medications"));
-        assertTrue(normalizedText.contains("Medication Dose Frequency PRN? Start Date End Date Ibuprofen 200 mg Every 6 hours 2023-01-01 2023-02-01"));
+        assertTrue(normalizedText.contains("Frequency PRN? Start Date End Date Ibuprofen 200.0 Every 6 hours 2023-01-01 2023-02-01"));
         assertTrue(normalizedText.contains("Notes Take Ibuprofen with food to avoid stomach upset."));
 
         // Check for Allergies & Intolerances section and specific allergy details

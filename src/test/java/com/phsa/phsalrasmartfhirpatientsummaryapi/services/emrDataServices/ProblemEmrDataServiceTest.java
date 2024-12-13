@@ -45,6 +45,7 @@ class ProblemEmrDataServiceTest {
         MockitoAnnotations.openMocks(this);
         when(emrFhirProperties.getServerBaseUrl()).thenReturn("http://localhost");
         when(emrFhirProperties.getConditionEndpoint()).thenReturn("/condition");
+        when(emrFhirProperties.getPatientParameter()).thenReturn("patient.id");
 
         patientSummaryResponse = new PatientSummaryResponse("12345");
     }

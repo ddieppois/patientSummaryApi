@@ -45,6 +45,7 @@ class ProcedureErmDataServiceTest {
         MockitoAnnotations.openMocks(this);
         when(emrFhirProperties.getServerBaseUrl()).thenReturn("http://localhost");
         when(emrFhirProperties.getProcedureEndpoint()).thenReturn("/procedure");
+        when(emrFhirProperties.getPatientParameter()).thenReturn("patient.id");
 
         patientSummaryResponse = new PatientSummaryResponse("12345");
     }

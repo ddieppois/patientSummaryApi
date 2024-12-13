@@ -22,5 +22,9 @@ public class EmrFhirProperties {
     private String medicationStatementEndpoint;
     @Value("${emr.fhir.endpoint.condition}")
     private String conditionEndpoint;
+    @Value("${emr.fhir.endpoint.immunization}")
+    private String immunizationEndpoint;
+    @Value("${emr.fhir.patient.parameter}")
+    private String patientParameter;
 
 }

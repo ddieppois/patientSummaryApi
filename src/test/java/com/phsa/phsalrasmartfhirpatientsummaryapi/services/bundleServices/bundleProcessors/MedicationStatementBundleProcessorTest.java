@@ -63,8 +63,13 @@ class MedicationStatementBundleProcessorTest {
         assertEquals("Patient/" + summary.getPatientId(), medicationStatement.getSubject().getReference());
         assertEquals(summary.getPatientFullName(), medicationStatement.getSubject().getDisplay());
 
-        // Effective Date
-        assertEquals(sampleMedication.getStartDate().toString(), medicationStatement.getEffectiveDateTimeType().getValueAsString());
+        // Effective Period
+        if (sampleMedication.getStartDate() != null || sampleMedication.getEndDate() != null) {
+            Period effectivePeriod = medicationStatement.getEffectivePeriod();
+            assertNotNull(effectivePeriod);
+            assertEquals(sampleMedication.getStartDate().toString(), effectivePeriod.getStartElement().getValueAsString());
+            assertEquals(sampleMedication.getEndDate().toString(), effectivePeriod.getEndElement().getValueAsString());
+        }
 
         // Dosage
         assertFalse(medicationStatement.getDosage().isEmpty());
@@ -74,16 +79,17 @@ class MedicationStatementBundleProcessorTest {
 
         // Dose Quantity
         Quantity doseQuantity = dosage.getDoseAndRateFirstRep().getDoseQuantity();
+        assertNotNull(doseQuantity);
+        assertEquals(sampleMedication.getDose(), doseQuantity.getValue().doubleValue());
         assertEquals(sampleMedication.getUnit(), doseQuantity.getUnit());
         assertEquals("http://unitsofmeasure.org", doseQuantity.getSystem());
         assertEquals(sampleMedication.getUnit(), doseQuantity.getCode());
 
-        String numericDose = sampleMedication.getDose().replaceAll("[^\\d.]", "");
 
-        if (!numericDose.isEmpty()) {
-            assertEquals(Double.parseDouble(numericDose), doseQuantity.getValue().doubleValue());
-        } else {
-            fail("Dose value is empty or non-numeric, cannot perform comparison.");
+        // Indication
+        if (sampleMedication.getIndication() != null && !sampleMedication.getIndication().isEmpty()) {
+            Coding routeCoding = dosage.getRoute().getCodingFirstRep();
+            assertEquals(sampleMedication.getIndication(), routeCoding.getDisplay());
         }
 
         // Notes
@@ -116,7 +122,6 @@ class MedicationStatementBundleProcessorTest {
 
         // Check that the returned MedicationStatement is the mock
         assertEquals("existing-id", medicationStatement.getId());
-
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PatientDemographicData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.phsa.ImmunizationPhsaDataService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpEntity;
@@ -27,7 +28,8 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
     }
 
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
-        String fullUrl = emrFhirProperties.getServerBaseUrl() + emrFhirProperties.getPatientEndpoint() + "/" + patientSummaryResponse.getPatientId();
+        String fullUrl = emrFhirProperties.getServerBaseUrl()
+                + emrFhirProperties.getPatientEndpoint() + "/" + patientSummaryResponse.getPatientId();
         log.info("Requesting patient data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
@@ -75,7 +77,7 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
             return patientDemographicData;
 
         } catch (Exception e) {
-            throw new RuntimeException("Failed to map response to PatientData", e);
+            throw new RuntimeException(e);
         }
     }
 

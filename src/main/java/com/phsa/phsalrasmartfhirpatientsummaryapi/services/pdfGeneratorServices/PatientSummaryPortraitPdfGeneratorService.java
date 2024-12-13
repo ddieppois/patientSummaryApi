@@ -96,7 +96,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
             for (MedicationStatementData medication : medicationData.getMedicationStatementList()) {
                 medicationTable.addCell(createCell(medication.getMedication(), false));
-                medicationTable.addCell(createCell(medication.getDose(), false));
+                medicationTable.addCell(createCell(String.valueOf(medication.getDose()), false));
                 medicationTable.addCell(createCell(medication.getFrequency(), false));
                 medicationTable.addCell(createCell(medication.isPrn() ? "Yes" : "", false));
                 medicationTable.addCell(createCell(medication.getStartDate() != null ? medication.getStartDate().toString() : "", false));
