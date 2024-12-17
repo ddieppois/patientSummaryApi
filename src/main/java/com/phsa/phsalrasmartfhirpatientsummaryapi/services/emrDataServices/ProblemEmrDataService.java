@@ -90,6 +90,16 @@ public class ProblemEmrDataService extends AbstractEmrDataService implements Emr
                         problemData.setActive("active".equalsIgnoreCase(clinicalStatus));
                     }
 
+                    // Map notes (using note array)
+                    JsonNode noteNode = resource.path("note");
+                    if (noteNode.isArray() && !noteNode.isEmpty()) {
+                        StringBuilder notesBuilder = new StringBuilder();
+                        for (JsonNode note : noteNode) {
+                            notesBuilder.append(note.path("text").asText()).append(" ");
+                        }
+                        problemData.setNote(notesBuilder.toString().trim());
+                    }
+
                     problemDataList.add(problemData);
                 }
             }
@@ -97,7 +107,7 @@ public class ProblemEmrDataService extends AbstractEmrDataService implements Emr
             return problemDataList;
 
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Error while mapping Condition data: " + e.getMessage(), e);
         }
     }
 }

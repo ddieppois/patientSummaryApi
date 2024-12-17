@@ -224,7 +224,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             practitionerTable.addCell(createCell("Phone", true));
             practitionerTable.addCell(createCell("Alternate Phone", true));
 
-            practitionerTable.addCell(createCell(practitionerData.getQualification().getDisplay(), false));
+            practitionerTable.addCell(createCell(practitionerData.getQualification() != null ? practitionerData.getQualification().getDisplay() : "", false));
             practitionerTable.addCell(createCell(practitionerData.getPhone(), false));
             practitionerTable.addCell(createCell(practitionerData.getAlternatePhone(), false));
 
@@ -239,12 +239,20 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             practitionerTable.addCell(createEmptyCell(1, 2, true).add(new Paragraph("Address")));
             practitionerTable.addCell(createCell("Fax", true));
 
-            practitionerTable.addCell(createEmptyCell(1, 2, false).add(safeParagraph(practitionerData.getAddress())));
+            // Combine Address Fields into a Single Line
+            String combinedAddress = safeValue(practitionerData.getAddressLine())
+                    + (practitionerData.getCity() != null ? ", " + safeValue(practitionerData.getCity()) : "")
+                    + (practitionerData.getState() != null ? ", " + safeValue(practitionerData.getState()) : "")
+                    + (practitionerData.getPostalCode() != null ? " " + safeValue(practitionerData.getPostalCode()) : "")
+                    + (practitionerData.getCountry() != null ? ", " + safeValue(practitionerData.getCountry()) : "");
+
+            practitionerTable.addCell(createEmptyCell(1, 2, false).add(safeParagraph(combinedAddress)));
             practitionerTable.addCell(safeParagraph(practitionerData.getFax()));
 
             document.add(practitionerTable);
         }
     }
+
 
     private void generatePatientSection(PatientSummaryResponse summary, Document document) {
         PatientDemographicData demographicData = summary.getPatientDemographicData();
@@ -312,5 +320,9 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
             document.add(demographicTable);
         }
+    }
+
+    private String safeValue(Object value) {
+        return value != null ? value.toString() : "";
     }
 }

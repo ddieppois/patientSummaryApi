@@ -11,11 +11,15 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryPortraitPdfGeneratorService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.List;
 
 @RestController
@@ -43,6 +47,33 @@ public class PatientSummaryController {
                                                                  @RequestHeader("Authorization") String authorizationHeader) {
         log.info("Received request for patient summary data for patientId: {}", patientId);
         return ResponseEntity.ok(oscarPSResponseProcessor.processPatientSummaryResponse(patientId, authorizationHeader));
+    }
+
+    /**
+     * Return a static test PatientSummaryResponse JSON.
+     *
+     * @return ResponseEntity<String>
+     */
+    @GetMapping("/test-summary")
+    public ResponseEntity<String> getTestPatientSummary() {
+        try {
+            log.info("Returning static test PatientSummaryResponse");
+
+            // Load the static JSON file
+            Resource resource = new ClassPathResource("static/PatientSummaryResponseExample.json");
+            String jsonContent = Files.readString(resource.getFile().toPath());
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(jsonContent);
+
+        } catch (IOException e) {
+            log.error("Error loading test PatientSummaryResponse JSON file", e);
+            return ResponseEntity.status(500).body("{\"error\": \"Unable to load test data\"}");
+        }
     }
 
     /**

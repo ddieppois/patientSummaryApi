@@ -68,40 +68,47 @@ public class AllergiesIntoleranceLocalEmrDataService extends AbstractEmrDataServ
             if (entries.isArray()) {
                 for (JsonNode entry : entries) {
                     JsonNode resource = entry.path("resource");
+
+                    // Initialize the AllergiesIntoleranceData model
                     AllergiesIntoleranceData allergiesIntoleranceData = new AllergiesIntoleranceData();
 
-                    // Set the ID
+                    // Set ID
                     allergiesIntoleranceData.setId(resource.path("id").asText());
 
-                    // Set the allergen
-                    JsonNode code = resource.path("code");
-                    if (code.has("coding") && code.path("coding").isArray()) {
-                        allergiesIntoleranceData.setAllergen(code.path("coding").get(0).path("display").asText());
+                    // Set allergen from code.coding.display
+                    JsonNode codeNode = resource.path("code").path("coding");
+                    if (codeNode.isArray() && codeNode.size() > 0) {
+                        allergiesIntoleranceData.setAllergen(codeNode.get(0).path("display").asText());
                     }
 
-                    // Set the reaction
+                    // Set reaction from reaction.manifestation.coding.display
                     JsonNode reactionArray = resource.path("reaction");
                     if (reactionArray.isArray() && !reactionArray.isEmpty()) {
                         JsonNode manifestationArray = reactionArray.get(0).path("manifestation");
                         if (manifestationArray.isArray() && !manifestationArray.isEmpty()) {
-                            allergiesIntoleranceData.setReaction(manifestationArray.get(0).path("coding").get(0).path("display").asText());
+                            JsonNode codingArray = manifestationArray.get(0).path("coding");
+                            if (codingArray.isArray() && !codingArray.isEmpty()) {
+                                allergiesIntoleranceData.setReaction(codingArray.get(0).path("display").asText());
+                            }
                         }
                     }
 
-                    // Set the date identified
+                    // Set onset date if available
                     String onsetDateTime = resource.path("onsetDateTime").asText();
                     if (!onsetDateTime.isEmpty()) {
                         allergiesIntoleranceData.setDateIdentified(LocalDate.parse(onsetDateTime, DATE_FORMATTER));
                     }
 
+                    // Add the processed data to the list
                     allergiesIntoleranceDataList.add(allergiesIntoleranceData);
                 }
             }
-
-            return allergiesIntoleranceDataList;
-
         } catch (Exception e) {
+            log.error("Failed to map response to AllergiesIntoleranceData: {}", e.getMessage(), e);
             throw new RuntimeException("Failed to map response to AllergiesIntoleranceData", e);
         }
+
+        return allergiesIntoleranceDataList;
     }
+
 }

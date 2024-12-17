@@ -63,6 +63,7 @@ public class PractitionerEmrDataService extends AbstractEmrDataService implement
             mapName(rootNode, practitionerData);
             mapQualification(rootNode, practitionerData);
             mapContactDetails(rootNode, practitionerData);
+            mapAddress(rootNode, practitionerData);
 
             return practitionerData;
         } catch (Exception e) {
@@ -108,6 +109,28 @@ public class PractitionerEmrDataService extends AbstractEmrDataService implement
             } else if ("fax".equals(system)) {
                 practitionerData.setFax(value);
             }
+        }
+    }
+
+    private void mapAddress(JsonNode rootNode, PractitionerData practitionerData) {
+        JsonNode addressArray = rootNode.path("address");
+
+        if (addressArray.isArray() && !addressArray.isEmpty()) {
+            JsonNode addressNode = addressArray.get(0);
+
+            String line = addressNode.path("line").isArray() && !addressNode.path("line").isEmpty()
+                    ? addressNode.path("line").get(0).asText("")
+                    : "";
+            String city = addressNode.path("city").asText("");
+            String state = addressNode.path("state").asText("");
+            String postalCode = addressNode.path("postalCode").asText("");
+            String country = addressNode.path("country").asText("");
+
+            practitionerData.setAddressLine(line);
+            practitionerData.setCity(city);
+            practitionerData.setState(state);
+            practitionerData.setPostalCode(postalCode);
+            practitionerData.setCountry(country);
         }
     }
 }

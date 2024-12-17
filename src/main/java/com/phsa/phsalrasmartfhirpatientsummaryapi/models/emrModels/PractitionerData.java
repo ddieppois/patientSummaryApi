@@ -13,6 +13,10 @@ public class PractitionerData {
     private String alternatePhone;
     private boolean primaryCareProvider;
     private String mrpName;
-    private String address;
+    private String addressLine;
+    private String city;
+    private String state;
+    private String postalCode;
+    private String country;
     private String fax;
 }

@@ -41,7 +41,11 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
 
         try {
             ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
+            JsonNode rootNode = objectMapper.readTree(response.getBody());
+
             mapResponseToPatientData(response.getBody(), patientDemographicData);
+            mapManagingOrganization(rootNode, patientSummaryResponse);
+
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
         } catch (RestClientException e) {
@@ -252,24 +256,16 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
         }
     }
 
-    private JsonNode getExtensionNode(JsonNode rootNode, String url) {
-        JsonNode extensions = rootNode.path("extension");
-        if (extensions.isArray()) {
-            for (JsonNode extension : extensions) {
-                if (url.equals(extension.path("url").asText())) {
-                    if (!extension.path("valueString").isMissingNode()) {
-                        return extension.path("valueString");
-                    } else if (!extension.path("valueBoolean").isMissingNode()) {
-                        return extension.path("valueBoolean");
-                    } else if (!extension.path("valueDateTime").isMissingNode()) {
-                        return extension.path("valueDateTime");
-                    } else if (!extension.path("valueInteger").isMissingNode()) {
-                        return extension.path("valueInteger");
-                    }
-                }
+    private void mapManagingOrganization(JsonNode rootNode, PatientSummaryResponse patientSummaryResponse) {
+        JsonNode managingOrganizationNode = rootNode.path("managingOrganization");
+
+        if (!managingOrganizationNode.isMissingNode()) {
+            String reference = managingOrganizationNode.path("reference").asText();
+            if (reference.startsWith("Organization/")) {
+                String organizationId = reference.replace("Organization/", "");
+                patientSummaryResponse.setManagingOrganizationId(organizationId);
             }
         }
-        return null;
     }
 
 }

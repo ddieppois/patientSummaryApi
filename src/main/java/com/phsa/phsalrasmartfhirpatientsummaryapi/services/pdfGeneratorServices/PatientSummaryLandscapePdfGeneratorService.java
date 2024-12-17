@@ -318,17 +318,31 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
 
     private String getPractitionerSectionContent(PractitionerData practitionerData) {
         StringBuilder content = new StringBuilder();
-        content.append("Practitioner Name: ").append(safeValue(practitionerData.getFirstName())).append(" ").append(safeValue(practitionerData.getLastName()));
+        content.append("Practitioner Name: ").append(safeValue(practitionerData.getFirstName()))
+                .append(" ").append(safeValue(practitionerData.getLastName()));
         content.append("\nMSP: ").append(safeValue(practitionerData.getMsp()));
         content.append("\nQualification: ").append(safeValue(practitionerData.getQualification()));
         content.append("\nPhone: ").append(safeValue(practitionerData.getPhone()));
         content.append("\nAlternate Phone: ").append(safeValue(practitionerData.getAlternatePhone()));
+
         if (!practitionerData.isPrimaryCareProvider()) {
             content.append("\nMost responsible provider: ").append(safeValue(practitionerData.getMrpName()));
         } else {
             content.append("\nIs most responsible provider: Yes");
         }
-        content.append("\nAddress: ").append(safeValue(practitionerData.getAddress()));
+
+        // Address fields concatenation
+        content.append("\nAddress: ")
+                .append(safeValue(practitionerData.getAddressLine()));
+        if (practitionerData.getCity() != null || practitionerData.getState() != null || practitionerData.getPostalCode() != null) {
+            content.append(", ").append(safeValue(practitionerData.getCity()))
+                    .append(", ").append(safeValue(practitionerData.getState()))
+                    .append(" ").append(safeValue(practitionerData.getPostalCode()));
+        }
+        if (practitionerData.getCountry() != null) {
+            content.append(", ").append(safeValue(practitionerData.getCountry()));
+        }
+
         content.append("\nFax: ").append(safeValue(practitionerData.getFax()));
 
         return content.toString();

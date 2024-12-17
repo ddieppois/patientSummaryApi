@@ -84,7 +84,6 @@ class MedicationEmrDataServiceTest {
         assertEquals("ATACAND 16 MG TABLET", firstMedication.getMedication());
         assertEquals(90.0, firstMedication.getDose());
         assertEquals("MG", firstMedication.getUnit());
-        assertEquals("oral", firstMedication.getIndication());
         assertEquals("2024-08-07", firstMedication.getStartDate().toString());
         assertEquals("2025-08-02", firstMedication.getEndDate().toString());
         assertEquals("1D for 3.0 M", firstMedication.getFrequency());
@@ -95,7 +94,6 @@ class MedicationEmrDataServiceTest {
         assertEquals("APO-MOXIFLOXACIN 400 MG TABLET", secondMedication.getMedication());
         assertEquals(5.0, secondMedication.getDose());
         assertEquals("MG", secondMedication.getUnit());
-        assertEquals("oral", secondMedication.getIndication());
         assertEquals("2024-08-07", secondMedication.getStartDate().toString());
         assertEquals("2024-08-12", secondMedication.getEndDate().toString());
         assertEquals("1D for 5.0 D", secondMedication.getFrequency());

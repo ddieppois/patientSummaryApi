@@ -13,12 +13,17 @@ public class PatientSummaryResponse {
     private String patientFullName;
     private PatientDemographicData patientDemographicData;
     private String practitionerId;
+    private String managingOrganizationId;
     private PractitionerData practitionerData;
     private List<AllergiesIntoleranceData> allergiesIntoleranceData;
     private List<ProcedureData> procedureData;
     private List<ImmunizationData> immunizationData;
     private MedicationData medicationData;
     private List<ProblemData> problemData;
+    private OrganizationData organizationData;
+    private List<SocialHistoryData> socialHistoryData;
+    private List<FamilyHistoryData> familyHistoryData;
+    private List<CurrentClinicalStatusData> currentClinicalStatusData;
 
     public PatientSummaryResponse(String patientId) {
         this.patientId = patientId;

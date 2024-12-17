@@ -1,314 +1,183 @@
 {
-  "patientId": "794576",
+  "patientId": "5",
+  "patientFullName": "Greta Wiebe",
   "patientDemographicData": {
-    "lastName": "WIEBE",
-    "firstName": "GRETA",
-    "nameUsed": "GRETA",
-    "dob": "1937-03-09",
+    "patientId": "5",
+    "lastName": "Wiebe",
+    "firstName": "Greta",
+    "nameUsed": "Greta",
+    "dob": "1935-03-09",
     "gender": "female",
     "genderIdentity": null,
-    "healthNumber": "9874344507::",
-    "cellPhone": "250-597-1234",
-    "homePhone": "250-597-1234",
-    "email": "wiebe.greta@testEmail.com",
+    "healthNumber": "50001340",
+    "cellPhone": null,
+    "homePhone": "(250) 597-1234",
+    "email": "gretawiebe@test.com",
     "preferredLanguage": "English",
     "interpreterNeeded": false,
-    "address": "2044 Martin Crescent  Duncan, Vancouver, BC V9L 3G5, Canada",
-    "familyContact": "MS PATIENT TEST",
-    "relationship": "Father",
-    "familyPhone": "604-555-5555",
-    "notes": "Phone Comment: Alternate contact: Jennifer Toews (daughter)\nRoster Status: RO\nNewsletter Preference: Electronic\nDate Joined: 2024-08-07\nHealthcard Type: BC\nCountry of Origin: AU"
+    "addressLine": "2044 Martin Crescent",
+    "city": "Duncan",
+    "state": "BC",
+    "postalCode": "V9L 3G5",
+    "country": "Canada",
+    "familyContact": "Jennifer Toews",
+    "relationship": "Daughter",
+    "familyPhone": "(604) 555-1234",
+    "notes": null,
+    "familyDoctorReference": null,
+    "defaultDoctorReference": "3"
   },
-  "practitionerId": "1",
+  "practitionerId": "3",
+  "managingOrganizationId": "1",
   "practitionerData": {
-    "lastName": "App",
-    "firstName": "Teledact",
+    "practitionerId": "3",
+    "lastName": "Doe",
+    "firstName": "Jane",
     "msp": null,
-    "qualification": "doctor",
-    "phone": null,
-    "alternatePhone": null,
+    "qualification": {
+      "system": null,
+      "code": "CCFP",
+      "display": "Certification in the College of Family Physicians"
+    },
+    "phone": "(60) 4858 3691",
+    "alternatePhone": "NA",
     "primaryCareProvider": false,
-    "mrpName": null,
-    "address": null,
-    "fax": null
+    "mrpName": "Doe, Jane",
+    "addressLine": "101 Main Street",
+    "city": "Duncan",
+    "state": "BC",
+    "postalCode": "V9L 3G5",
+    "country": "Canada",
+    "fax": "(60) 4858 3691"
   },
   "allergiesIntoleranceData": [
     {
-      "allergen": "GRASS POLLEN",
-      "reaction": "Sneezing, Rhinitis",
-      "dateIdentified": "2015-10-20"
+      "id": "23",
+      "allergen": "Penicillin",
+      "reaction": "Rash",
+      "dateIdentified": "2022-04-22"
     },
     {
-      "allergen": "PENICILLINS",
-      "reaction": "rash",
-      "dateIdentified": "2018-10-19"
+      "id": "24",
+      "allergen": "Peanuts",
+      "reaction": "Hives",
+      "dateIdentified": "2021-04-22"
     }
   ],
   "procedureData": [
     {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Lives alone, would benefit from home support for bath assist, has declined in the past\n4 drinks/week\nSmoked 1 pack/day, quit in 1992"
+      "procedureId": "11",
+      "procedure": "Left Knee Arthroplasty",
+      "datePerformed": "2018-11-17",
+      "note": "No Complications"
     },
     {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Lives alone, would benefit from home support for bath assist, has declined in the past\n\n4 drinks/week\n\nSmoked 1 pack/day, quit in 1992"
+      "procedureId": "12",
+      "procedure": "Appendectomy",
+      "datePerformed": "2016-11-17",
+      "note": "Surgery completed successfully"
+    }
+  ],
+  "immunizationData": [
+    {
+      "immunizationId": "15",
+      "agent": "Influenza vaccine",
+      "dateAdministered": "2023-11-17"
     },
     {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Lives alone, would benefit from home support for bath assist, has declined in the past"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "4 drinks/week"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Smoked 1 pack/day, quit in 1992"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Osteoarthritis"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Depression"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Hypertension"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Diabetes Mellitis"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Bacterial Pneumonia"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Depression"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Osteoarthritis"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Uterine Fibroids"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Vitamin B12 Deficiency"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Melanoma: Left cheek"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Viral Pneumonia"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Vitamin B12 Supplement, Dosage 1000 mcg Route: Oral, 1D"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Father, Hypertension, died 1980"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Mother, Breast Cancer"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Osteoarthritis"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-07",
-      "noteVisible": false,
-      "note": "Osteoarthritis"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-29",
-      "noteVisible": false,
-      "note": "Test Medical History!"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-29",
-      "noteVisible": false,
-      "note": "Test reminder"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-29",
-      "noteVisible": false,
-      "note": "Social history test"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-29",
-      "noteVisible": false,
-      "note": "Test risk"
-    },
-    {
-      "procedure": "Medical History",
-      "datePerformed": "2024-08-29",
-      "noteVisible": false,
-      "note": "Social history test\n30-Aug-2024 Removed following issue(s):\nSocial History as part of cpp\n"
+      "immunizationId": "16",
+      "agent": "Hepatitis B vaccine",
+      "dateAdministered": "2023-10-10"
     }
   ],
   "medicationData": {
     "medicationStatementList": [
       {
-        "medication": "ATACAND 16 MG TABLET",
-        "dose": "16 MG",
-        "unit": null,
-        "frequency": null,
+        "medicationId": "19",
+        "medication": "Prednisone",
+        "dose": 5.0,
+        "unit": "mg",
+        "frequency": "2D for 1.0 M",
         "prn": false,
         "indication": null,
-        "startDate": "2024-08-07",
-        "endDate": "2025-08-02"
+        "startDate": "2019-11-19",
+        "endDate": "2020-01-15"
       },
       {
-        "medication": "APO-MOXIFLOXACIN 400 MG TABLET",
-        "dose": "400 MG",
-        "unit": null,
-        "frequency": null,
+        "medicationId": "20",
+        "medication": "Amoxicillin",
+        "dose": 500.0,
+        "unit": "mg",
+        "frequency": "1D for 1.0 M",
         "prn": false,
         "indication": null,
-        "startDate": "2024-08-07",
-        "endDate": "2024-08-12"
-      },
-      {
-        "medication": "ACETYLGLUCOSAMINE 500 MG CAPSULE",
-        "dose": "500 MG",
-        "unit": null,
-        "frequency": null,
-        "prn": true,
-        "indication": null,
-        "startDate": "2024-08-07",
-        "endDate": "2024-12-05"
-      },
-      {
-        "medication": "TYLENOL ARTHRITIS ER 650MG TAB",
-        "dose": "650 MG",
-        "unit": null,
-        "frequency": null,
-        "prn": true,
-        "indication": null,
-        "startDate": "2024-08-07",
-        "endDate": "2025-08-02"
-      },
-      {
-        "medication": "WELLBUTRIN XL 300 MG TABLET",
-        "dose": "300 MG",
-        "unit": null,
-        "frequency": null,
-        "prn": false,
-        "indication": null,
-        "startDate": "2024-08-07",
-        "endDate": "2025-08-02"
-      },
-      {
-        "medication": "JARDIANCE 10 MG TABLET",
-        "dose": "10 MG",
-        "unit": null,
-        "frequency": null,
-        "prn": false,
-        "indication": null,
-        "startDate": "2024-08-07",
-        "endDate": "2025-04-04"
+        "startDate": "2020-01-15",
+        "endDate": "2020-02-15"
       }
     ],
-    "note": "ATACAND 16 MG TABLET\ntablet(s) once a day\nQty:90 TABLET Repeats:3\nAPO-MOXIFLOXACIN 400 MG TABLET\ntablet(s) once daily for 5 days\nQty:5 TABLET Repeats:0\nACETYLGLUCOSAMINE 500 MG CAPSULE\ncapsule(s) once a day\nQty:30 CAPSULE Repeats:3\nTYLENOL ARTHRITIS ER 650MG TAB\n1 for 90 days\nQty:180 TABLET, EXTENDED RELEASE Repeats:3\nWELLBUTRIN XL 300 MG TABLET\nTABLET, EXTENDED RELEASE 24 HR ocne a day\nQty:90 TABLET, EXTENDED RELEASE 24 HR Repeats:3\nJARDIANCE 10 MG TABLET\ntablets(s) once a day\nQty:90 TABLET Repeats:3"
+    "note": "For pneumonia treatment.\nPrescribed for bacterial infection."
   },
   "problemData": [
     {
-      "problem": "icd9 v5861",
-      "onsetDate": "2024-09-12",
-      "noteVisible": false,
-      "note": null,
+      "conditionId": "7",
+      "problem": "http://snomed.info/sct 396275006",
+      "onsetDate": "2015-10-19",
+      "note": "Patient has moderate pain and stiffness in the right knee.",
       "active": true
     },
     {
-      "problem": "icd9 v1251",
-      "onsetDate": "2024-08-29",
-      "noteVisible": false,
-      "note": null,
+      "conditionId": "8",
+      "problem": "http://snomed.info/sct 195967001",
+      "onsetDate": "2018-03-15",
+      "note": "Patient reports occasional shortness of breath, especially in cold weather.",
       "active": true
+    }
+  ],
+  "organizationData": {
+    "organizationId": "1",
+    "name": "Dr. Jane Doe Clinic",
+    "typeOfOrganization": "Clinic",
+    "phone": "(60) 4858 3691",
+    "email": "janedoe@ehealth.ab.org",
+    "addressLine": "Duncan Family Practice, 201-2763 Beverly St",
+    "city": "Duncan",
+    "state": "BC",
+    "postalCode": "V9L 6Y9",
+    "country": "Canada",
+    "notes": null
+  },
+  "socialHistoryData": [
+    {
+      "observationId": "27",
+      "socialHistoryType": "SMOKING_STATUS",
+      "text": "Current smoker, 10 cigarettes per day.",
+      "note": "Patient smokes heavily, advised cessation program."
     },
     {
-      "problem": "icd9 042",
-      "onsetDate": "2024-08-29",
-      "noteVisible": false,
-      "note": null,
-      "active": true
+      "observationId": "28",
+      "socialHistoryType": "ALCOHOL_USE",
+      "text": "Social drinker, occasional wine.",
+      "note": "Limited alcohol intake observed, within safe guidelines."
+    }
+  ],
+  "familyHistoryData": [
+    {
+      "observationId": "29",
+      "note": "Father diagnosed with Type 2 Diabetes at age 50."
     },
     {
-      "problem": "icd9 401",
-      "onsetDate": "2024-08-29",
-      "noteVisible": false,
-      "note": null,
-      "active": true
+      "observationId": "30",
+      "note": "Mother diagnosed with breast cancer at age 45."
+    }
+  ],
+  "currentClinicalStatusData": [
+    {
+      "observationId": "31",
+      "note": "Patient shows improvement in mobility after surgery."
     },
     {
-      "problem": "icd9 250",
-      "onsetDate": "2024-08-29",
-      "noteVisible": false,
-      "note": null,
-      "active": true
-    },
-    {
-      "problem": "icd9 493",
-      "onsetDate": "2024-09-12",
-      "noteVisible": false,
-      "note": null,
-      "active": true
+      "observationId": "32",
+      "note": "Delayed wound healing observed due to infection."
     }
   ]
 }

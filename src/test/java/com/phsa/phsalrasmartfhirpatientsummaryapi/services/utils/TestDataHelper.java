@@ -75,9 +75,15 @@ public class TestDataHelper {
         data.setPhone("555-555-8765");
         data.setAlternatePhone("555-555-8766");
         data.setPrimaryCareProvider(true);
-        data.setAddress("456 Clinic Dr, Medicity");
-        data.setFax("555-555-8767");
         data.setPractitionerId("456");
+
+        data.setAddressLine("456 Clinic Dr");
+        data.setCity("Medicity");
+        data.setState("ON");
+        data.setPostalCode("A1B 2C3");
+        data.setCountry("Canada");
+        data.setFax("555-555-8767");
+
         return data;
     }
 
