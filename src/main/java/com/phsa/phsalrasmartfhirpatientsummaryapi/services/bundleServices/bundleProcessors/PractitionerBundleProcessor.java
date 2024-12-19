@@ -12,6 +12,7 @@ import org.hl7.fhir.r4.model.Practitioner;
 import org.hl7.fhir.r4.model.Practitioner.PractitionerQualificationComponent;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.HumanName;
+import org.hl7.fhir.r4.model.Address;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -67,6 +68,17 @@ public class PractitionerBundleProcessor extends AbstractBundleProcessor impleme
                             .setCode(practitionerDataQualification.getCode())
                             .setDisplay(practitionerDataQualification.getDisplay())));
             practitioner.addQualification(qualification);
+        }
+
+        // Add address
+        if (practitionerData.getAddressLine() != null) {
+            Address address = new Address()
+                    .addLine(practitionerData.getAddressLine())
+                    .setCity(practitionerData.getCity())
+                    .setState(practitionerData.getState())
+                    .setPostalCode(practitionerData.getPostalCode())
+                    .setCountry(practitionerData.getCountry());
+            practitioner.addAddress(address);
         }
 
         // Create practitioner bundle entry

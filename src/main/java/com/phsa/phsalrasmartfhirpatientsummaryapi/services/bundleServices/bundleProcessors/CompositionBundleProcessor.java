@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
 
 @Service
 @Slf4j
@@ -20,13 +20,15 @@ public class CompositionBundleProcessor {
 
     public List<Bundle.BundleEntryComponent> processBundleResource(
             List<Bundle.BundleEntryComponent> bundleEntries, String bundleId) {
+        // Create the Composition resource
         Composition composition = createCompositionResource(bundleEntries, bundleId);
 
-        Bundle.BundleEntryComponent compositionEntry = new Bundle.BundleEntryComponent();
-        compositionEntry.setResource(composition);
-        compositionEntry.setFullUrl(FULL_URL_BASE + "Composition/" + composition.getId());
+        // Add the Composition resource as the first entry
+        Bundle.BundleEntryComponent compositionEntry = new Bundle.BundleEntryComponent()
+                .setResource(composition)
+                .setFullUrl(FULL_URL_BASE + "Composition/" + composition.getId());
 
-        // Add composition as the first entry
+        // Prepend the Composition entry to the existing entries
         List<Bundle.BundleEntryComponent> updatedEntries = new ArrayList<>();
         updatedEntries.add(compositionEntry);
         updatedEntries.addAll(bundleEntries);
@@ -39,61 +41,57 @@ public class CompositionBundleProcessor {
         Composition composition = new Composition();
         composition.setId(bundleId);
 
-        composition.getMeta().addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/composition-ca-ps");
+        // Add profile metadata
+        composition.getMeta().addProfile(COMPOSITION_PROFILE_URL);
 
+        // Set metadata for Composition
         composition.setStatus(Composition.CompositionStatus.FINAL);
-
         composition.setType(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(new Coding()
-                        .setSystem("http://loinc.org")
-                        .setCode("60591-5")
-                        .setDisplay("Patient summary Document"))
-                .setText("Patient summary Document"));
-
-        // Set subject from Patient resource in the bundle entries
-        bundleEntries.stream()
-                .filter(entry -> entry.getResource().fhirType().equals("Patient"))
-                .findFirst()
-                .ifPresent(patientEntry -> {
-                    composition.setSubject(new Reference(patientEntry.getFullUrl())
-                            .setDisplay(patientEntry.getResource().getIdElement().getValue()));
-                });
-
-        // Set author from Practitioner resource in the bundle entries
-        bundleEntries.stream()
-                .filter(entry -> entry.getResource().fhirType().equals("Practitioner"))
-                .findFirst()
-                .ifPresent(practitionerEntry -> {
-                    composition.addAuthor(new Reference(practitionerEntry.getFullUrl())
-                            .setDisplay(practitionerEntry.getResource().getIdElement().getValue()));
-                });
-
-        composition.setDateElement(new org.hl7.fhir.r4.model.DateTimeType(LocalDate.now().toString()));
-
+                        .setSystem(COMPOSITION_TYPE_SYSTEM)
+                        .setCode(COMPOSITION_TYPE_CODE)
+                        .setDisplay(COMPOSITION_TYPE_DISPLAY))
+                .setText(COMPOSITION_TYPE_DISPLAY));
         composition.setTitle("Patient Summary as of " + LocalDate.now());
-
+        composition.setDateElement(new org.hl7.fhir.r4.model.DateTimeType(LocalDate.now().toString()));
         composition.setConfidentiality(Composition.DocumentConfidentiality.N);
 
+        // Add subject (Patient)
+        bundleEntries.stream()
+                .filter(entry -> "Patient".equals(entry.getResource().fhirType()))
+                .findFirst()
+                .ifPresentOrElse(patientEntry -> composition.setSubject(new Reference(patientEntry.getFullUrl())
+                                .setDisplay(patientEntry.getResource().getIdElement().getValue())),
+                        () -> log.warn("Patient resource is missing from the bundle."));
+
+        // Add author (Practitioner)
+        bundleEntries.stream()
+                .filter(entry -> "Practitioner".equals(entry.getResource().fhirType()))
+                .findFirst()
+                .ifPresentOrElse(practitionerEntry -> composition.addAuthor(new Reference(practitionerEntry.getFullUrl())
+                                .setDisplay(practitionerEntry.getResource().getIdElement().getValue())),
+                        () -> log.warn("Practitioner resource is missing from the bundle."));
+
+        // Add sections dynamically based on resource types in the bundle
         addSections(composition, bundleEntries);
 
         return composition;
     }
 
     private void addSections(Composition composition, List<Bundle.BundleEntryComponent> bundleEntries) {
-        addSectionForResourceType(composition, bundleEntries, "Condition", "Conditions", "11348-0", "History of Problems");
-        addSectionForResourceType(composition, bundleEntries, "Procedure", "Procedures", "47519-4", "Surgical Procedures");
-        addSectionForResourceType(composition, bundleEntries, "MedicationStatement", "Medications", "10160-0", "History of medication use");
-        addSectionForResourceType(composition, bundleEntries, "Immunization", "Immunizations", "11369-6", "History of immunizations");
-        addSectionForResourceType(composition, bundleEntries, "AllergyIntolerance", "Allergies & Intolerances", "48765-2", "Allergies and Adverse Reactions");
-
-        // Add section for Binary (PDF)
-        addSectionForResourceType(composition, bundleEntries, "Binary", "Patient Summary PDF", "60591-5", "Patient summary document");
+        addSectionForResourceType(composition, bundleEntries, "Condition", "Conditions", SECTION_CONDITION_CODE, SECTION_CONDITION_DISPLAY);
+        addSectionForResourceType(composition, bundleEntries, "Procedure", "Procedures", SECTION_PROCEDURE_CODE, SECTION_PROCEDURE_DISPLAY);
+        addSectionForResourceType(composition, bundleEntries, "MedicationStatement", "Medications", SECTION_MEDICATION_CODE, SECTION_MEDICATION_DISPLAY);
+        addSectionForResourceType(composition, bundleEntries, "Immunization", "Immunizations", SECTION_IMMUNIZATION_CODE, SECTION_IMMUNIZATION_DISPLAY);
+        addSectionForResourceType(composition, bundleEntries, "AllergyIntolerance", "Allergies & Intolerances", SECTION_ALLERGY_INTOLERANCE_CODE, SECTION_ALLERGY_INTOLERANCE_DISPLAY);
+        addSectionForResourceType(composition, bundleEntries, "Observation", "Observations", OBSERVATION_SOCIAL_HISTORY_CODE, OBSERVATION_SOCIAL_HISTORY_DISPLAY);
+        addSectionForResourceType(composition, bundleEntries, "Binary", "Patient Summary PDF", SECTION_BINARY_CODE, SECTION_BINARY_DISPLAY);
     }
 
     private void addSectionForResourceType(
             Composition composition, List<Bundle.BundleEntryComponent> bundleEntries,
             String resourceType, String title, String code, String display) {
         List<Reference> references = bundleEntries.stream()
-                .filter(entry -> entry.getResource().fhirType().equals(resourceType))
+                .filter(entry -> resourceType.equals(entry.getResource().fhirType()))
                 .map(entry -> new Reference(entry.getFullUrl()))
                 .collect(Collectors.toList());
 
@@ -108,7 +106,7 @@ public class CompositionBundleProcessor {
         Composition.SectionComponent section = new Composition.SectionComponent();
         section.setTitle(title);
         section.setCode(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
-                new Coding("http://loinc.org", code, display)));
+                new Coding(COMPOSITION_TYPE_SYSTEM, code, display)));
         return section;
     }
 }

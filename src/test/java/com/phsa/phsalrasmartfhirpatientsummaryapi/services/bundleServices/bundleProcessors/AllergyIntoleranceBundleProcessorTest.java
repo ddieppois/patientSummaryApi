@@ -15,7 +15,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.SNOMED_INFO_SCT_SYSTEM;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -119,9 +118,7 @@ class AllergyIntoleranceBundleProcessorTest {
         assertEquals(AllergyIntolerance.AllergyIntoleranceType.ALLERGY, newAllergy.getType());
 
         // Allergy Code
-        assertEquals("Pollen", newAllergy.getCode().getCoding().get(0).getDisplay());
-        assertEquals("Pollen", newAllergy.getCode().getCoding().get(0).getCode());
-        assertEquals(SNOMED_INFO_SCT_SYSTEM, newAllergy.getCode().getCoding().get(0).getSystem());
+        assertEquals("Pollen", newAllergy.getCode().getText());
 
         // Patient Reference
         assertEquals("Patient/" + patientSummaryResponse.getPatientId(), newAllergy.getPatient().getReference());
@@ -136,12 +133,11 @@ class AllergyIntoleranceBundleProcessorTest {
 
         // Reaction
         assertEquals(1, newAllergy.getReaction().size());
-        assertEquals("Sneezing", newAllergy.getReaction().get(0).getManifestation().get(0).getCoding().get(0).getCode());
+        assertEquals("Sneezing", newAllergy.getReaction().get(0).getManifestation().get(0).getText());
 
         // Verify no existing resource was fetched
         verify(emrResourcesRequestService, never()).getAllergyIntoleranceResource(any(), eq(authorizationHeader));
     }
-
 
     @Test
     void testProcessBundleResource_EmptyAllergyList() {

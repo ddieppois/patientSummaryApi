@@ -15,8 +15,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest
@@ -39,6 +38,12 @@ class BundleGeneratorServiceTest {
 
     @MockBean
     private PractitionerBundleProcessor practitionerBundleProcessor;
+
+    @MockBean
+    private ObservationBundleProcessor observationBundleProcessor;
+
+    @MockBean
+    private OrganizationBundleProcessor organizationBundleProcessor;
 
     @MockBean
     private ProceduresBundleProcessor proceduresBundleProcessor;
@@ -64,6 +69,10 @@ class BundleGeneratorServiceTest {
                 .thenReturn(Collections.singletonList(createEntryWithFullUrl("Patient/12345")));
         when(practitionerBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
                 .thenReturn(Collections.singletonList(createEntryWithFullUrl("Practitioner/456")));
+        when(organizationBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
+                .thenReturn(Collections.singletonList(createEntryWithFullUrl("Organization/789")));
+        when(observationBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
+                .thenReturn(Collections.singletonList(createEntryWithFullUrl("Observation/012")));
         when(conditionsBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
                 .thenReturn(Collections.singletonList(createEntryWithFullUrl("Condition/789")));
         when(proceduresBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
@@ -78,12 +87,11 @@ class BundleGeneratorServiceTest {
                 .thenReturn(Collections.singletonList(createEntryWithFullUrl("Binary")));
 
         // Mock composition processor to prepend Composition entry
-        when(compositionBundleProcessor.processBundleResource(any(List.class), eq("PatientSummary-12345-Bundle")))
+        when(compositionBundleProcessor.processBundleResource(any(List.class), anyString()))
                 .thenAnswer(invocation -> {
                     List<Bundle.BundleEntryComponent> entries = invocation.getArgument(0);
-                    List<Bundle.BundleEntryComponent> updatedEntries = new ArrayList<>();
-                    updatedEntries.add(createEntryWithFullUrl("Composition/12345"));
-                    updatedEntries.addAll(entries);
+                    List<Bundle.BundleEntryComponent> updatedEntries = new ArrayList<>(entries);
+                    updatedEntries.add(0, createEntryWithFullUrl("https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/Composition/PatientSummary-12345-Bundle"));
                     return updatedEntries;
                 });
     }
@@ -95,9 +103,11 @@ class BundleGeneratorServiceTest {
 
         // Assert the JSON contains all expected resource URLs
         List<String> expectedUrls = List.of(
-                "Composition/12345",
+                "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/Composition/PatientSummary-12345-Bundle",
                 "Patient/12345",
                 "Practitioner/456",
+                "Organization/789",
+                "Observation/012",
                 "Condition/789",
                 "Procedure/101",
                 "MedicationStatement/202",

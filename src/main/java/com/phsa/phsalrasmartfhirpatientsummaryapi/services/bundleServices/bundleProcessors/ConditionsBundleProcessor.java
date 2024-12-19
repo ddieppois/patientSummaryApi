@@ -3,6 +3,7 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ProblemData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
+import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Condition;
@@ -12,6 +13,9 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
+
+@Slf4j
 @Service
 public class ConditionsBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
 
@@ -22,23 +26,31 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
     @Override
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         List<Bundle.BundleEntryComponent> conditionEntries = new ArrayList<>();
-
         List<ProblemData> problemDataList = patientSummaryResponse.getProblemData();
+
         if (problemDataList == null) {
             return conditionEntries;
         }
 
         for (ProblemData problemData : problemDataList) {
-            Condition condition = (problemData.getConditionId() != null && !problemData.getConditionId().isEmpty())
-                    ? emrResourcesRequestService.getConditionResource(problemData.getConditionId(), authorizationHeader)
-                    : createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+            Condition condition;
+            try {
+                // Attempt to retrieve the existing condition from the FHIR server
+                condition = (problemData.getConditionId() != null && !problemData.getConditionId().isEmpty())
+                        ? emrResourcesRequestService.getConditionResource(problemData.getConditionId(), authorizationHeader)
+                        : createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+            } catch (Exception ex) {
+                // Log the error and fall back to creating a new Condition resource
+                log.error("Failed to fetch Condition resource with ID {}: {}", problemData.getConditionId(), ex.getMessage());
+                condition = createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+            }
 
             updateConditionActiveStatus(condition, problemData.isActive());
             updateConditionNoteField(condition, problemData.getNote());
 
             Bundle.BundleEntryComponent conditionEntry = new Bundle.BundleEntryComponent();
             conditionEntry.setResource(condition);
-            conditionEntry.setFullUrl(condition.getId());
+            conditionEntry.setFullUrl(FULL_URL_BASE + "Condition/" + (condition.getId() != null ? condition.getId() : "new"));
 
             conditionEntries.add(conditionEntry);
         }
@@ -49,26 +61,36 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
     private Condition createNewConditionResource(ProblemData problemData, String patientId, String patientFullName) {
         Condition condition = new Condition();
 
+        // Set verification status
         condition.setVerificationStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
-                new Coding("http://terminology.hl7.org/CodeSystem/condition-ver-status", "confirmed", "Confirmed")
+                new Coding(CONDITION_VERIFICATION_STATUS_SYSTEM, CONDITION_VERIFICATION_STATUS_CONFIRMED, "Confirmed")
         ));
-        condition.addCategory(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
-                new Coding("http://terminology.hl7.org/CodeSystem/condition-category", "problem-list-item", "Problem List Item")
-        ));
-        condition.setCode(new org.hl7.fhir.r4.model.CodeableConcept().setText(problemData.getProblem()));
 
+        // Set category
+        condition.addCategory(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
+                new Coding(CONDITION_CATEGORY_SYSTEM, CONDITION_CATEGORY_PROBLEM_LIST, "Problem List Item")
+        ));
+
+        // Set problem text as code
+        if (problemData.getProblem() != null) {
+            condition.setCode(new org.hl7.fhir.r4.model.CodeableConcept().setText(problemData.getProblem()));
+        }
+
+        // Set onset date
         if (problemData.getOnsetDate() != null) {
             condition.setOnset(new org.hl7.fhir.r4.model.DateTimeType(problemData.getOnsetDate().toString()));
         }
 
+        // Set patient reference
         condition.setSubject(new Reference("Patient/" + patientId).setDisplay(patientFullName));
+
         return condition;
     }
 
     private void updateConditionActiveStatus(Condition condition, boolean isActive) {
-        String clinicalStatusCode = isActive ? "active" : "inactive";
+        String clinicalStatusCode = isActive ? CONDITION_CLINICAL_STATUS_ACTIVE : CONDITION_CLINICAL_STATUS_INACTIVE;
         condition.setClinicalStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
-                new Coding("http://terminology.hl7.org/CodeSystem/condition-clinical", clinicalStatusCode, clinicalStatusCode)
+                new Coding(CONDITION_CLINICAL_STATUS_SYSTEM, clinicalStatusCode, clinicalStatusCode)
         ));
     }
 

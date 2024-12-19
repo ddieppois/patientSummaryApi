@@ -3,6 +3,7 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.AllergiesIntoleranceData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
+import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.AllergyIntolerance;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Coding;
@@ -12,9 +13,9 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.SNOMED_INFO_SCT_SYSTEM;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
 
+@Slf4j
 @Service
 public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
 
@@ -32,13 +33,21 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
         }
 
         for (AllergiesIntoleranceData allergyData : allergyDataList) {
-            AllergyIntolerance allergyIntolerance = allergyData.getId() != null && !allergyData.getId().isEmpty()
-                    ? emrResourcesRequestService.getAllergyIntoleranceResource(allergyData.getId(), authorizationHeader)
-                    : createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+            AllergyIntolerance allergyIntolerance;
+            try {
+                // Fetch existing AllergyIntolerance resource from FHIR server
+                allergyIntolerance = allergyData.getId() != null && !allergyData.getId().isEmpty()
+                        ? emrResourcesRequestService.getAllergyIntoleranceResource(allergyData.getId(), authorizationHeader)
+                        : createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+            } catch (Exception ex) {
+                // Log the error and create a new AllergyIntolerance as fallback
+                log.error("Failed to fetch AllergyIntolerance resource with ID {}: {}", allergyData.getId(), ex.getMessage());
+                allergyIntolerance = createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+            }
 
             Bundle.BundleEntryComponent allergyEntry = new Bundle.BundleEntryComponent();
             allergyEntry.setResource(allergyIntolerance);
-            allergyEntry.setFullUrl(FULL_URL_BASE + "AllergyIntolerance/" + allergyIntolerance.getId());
+            allergyEntry.setFullUrl(FULL_URL_BASE + "AllergyIntolerance/" + (allergyIntolerance.getId() != null ? allergyIntolerance.getId() : "new"));
 
             allergyEntries.add(allergyEntry);
         }
@@ -47,23 +56,19 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
     }
 
     private AllergyIntolerance createNewAllergyIntolerance(AllergyIntolerance allergyIntolerance, AllergiesIntoleranceData allergyData, String patientId, String patientFullName) {
-        allergyIntolerance.getMeta().addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/allergyintolerance-ca-ps");
+        allergyIntolerance.getMeta().addProfile(ALLERGY_INTOLERANCE_PROFILE_URL);
 
         allergyIntolerance.setClinicalStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
-                new Coding("http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical", "active", "Active")
+                new Coding(ALLERGY_INTOLERANCE_CLINICAL_STATUS_SYSTEM, "active", "Active")
         ));
 
         allergyIntolerance.setVerificationStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
-                new Coding("http://terminology.hl7.org/CodeSystem/allergyintolerance-verification", "confirmed", "Confirmed")
+                new Coding(ALLERGY_INTOLERANCE_VERIFICATION_STATUS_SYSTEM, "confirmed", "Confirmed")
         ));
 
         allergyIntolerance.setType(AllergyIntolerance.AllergyIntoleranceType.ALLERGY);
 
-        allergyIntolerance.setCode(new org.hl7.fhir.r4.model.CodeableConcept()
-                .addCoding(new Coding()
-                        .setSystem(SNOMED_INFO_SCT_SYSTEM)
-                        .setCode(allergyData.getAllergen())
-                        .setDisplay(allergyData.getAllergen())));
+        allergyIntolerance.setCode(new org.hl7.fhir.r4.model.CodeableConcept().setText(allergyData.getAllergen()));
 
         allergyIntolerance.setPatient(new Reference("Patient/" + patientId).setDisplay(patientFullName));
 
@@ -85,9 +90,7 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
             allergyIntolerance.getReaction().clear();
 
             AllergyIntolerance.AllergyIntoleranceReactionComponent reactionComponent = new AllergyIntolerance.AllergyIntoleranceReactionComponent();
-            reactionComponent.addManifestation(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
-                    new Coding(SNOMED_INFO_SCT_SYSTEM, reaction, reaction)
-            ));
+            reactionComponent.addManifestation(new org.hl7.fhir.r4.model.CodeableConcept().setText(reaction));
 
             allergyIntolerance.addReaction(reactionComponent);
         }

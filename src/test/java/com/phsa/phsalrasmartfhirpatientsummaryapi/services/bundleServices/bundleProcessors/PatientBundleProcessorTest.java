@@ -13,8 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class PatientBundleProcessorTest {
 
@@ -50,21 +49,13 @@ class PatientBundleProcessorTest {
         Patient processedPatient = (Patient) bundleEntries.get(0).getResource();
         assertEquals(demographicData.getPatientId(), processedPatient.getId());
 
-        // Verify Gender Identity Extension
-//        Extension genderExtension = processedPatient.getExtensionByUrl("http://hl7.org/fhir/StructureDefinition/individual-genderIdentity");
-//        assertNotNull(genderExtension);
-//        assertTrue(genderExtension.hasExtension("value"));
-//        Extension valueExtension = genderExtension.getExtensionByUrl("value");
-//        assertNotNull(valueExtension);
-//        assertEquals("Male gender identity", ((org.hl7.fhir.r4.model.CodeableConcept) valueExtension.getValue()).getCodingFirstRep().getDisplay());
-
         // Verify Telecom Information
         assertTelecomExists(processedPatient.getTelecom(), ContactPoint.ContactPointSystem.PHONE, ContactPoint.ContactPointUse.HOME, demographicData.getHomePhone());
         assertTelecomExists(processedPatient.getTelecom(), ContactPoint.ContactPointSystem.PHONE, ContactPoint.ContactPointUse.MOBILE, demographicData.getCellPhone());
         assertTelecomExists(processedPatient.getTelecom(), ContactPoint.ContactPointSystem.EMAIL, ContactPoint.ContactPointUse.HOME, demographicData.getEmail());
 
         // Verify Full URL
-        assertEquals("https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/123", bundleEntries.get(0).getFullUrl());
+        assertEquals("https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/Patient/123", bundleEntries.get(0).getFullUrl());
     }
 
     @Test

@@ -202,6 +202,22 @@ public class EmrResourcesRequestService {
         );
     }
 
+    public List<Observation> getObservationsForPatient(String patientId, String authorizationHeader) {
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .search()
+                        .forResource(Observation.class)
+                        .where(Observation.PATIENT.hasId("Patient/" + patientId))
+                        .returnBundle(Bundle.class)
+                        .execute()
+                        .getEntry().stream()
+                        .map(entry -> (Observation) entry.getResource())
+                        .collect(Collectors.toList()),
+                patientId,
+                "Observation"
+        );
+    }
+
     @FunctionalInterface
     private interface ResourceRequest<T> {
         T execute();

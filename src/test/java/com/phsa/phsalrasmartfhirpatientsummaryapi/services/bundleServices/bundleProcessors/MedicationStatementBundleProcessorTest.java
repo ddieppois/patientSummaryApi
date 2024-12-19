@@ -14,7 +14,6 @@ import org.mockito.MockitoAnnotations;
 
 import java.util.List;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.UNKOWN_SYSTEM;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
@@ -54,10 +53,6 @@ class MedicationStatementBundleProcessorTest {
         // Medication Code
         CodeableConcept medicationCode = medicationStatement.getMedicationCodeableConcept();
         assertEquals(sampleMedication.getMedication(), medicationCode.getText());
-        Coding coding = medicationCode.getCodingFirstRep();
-        assertEquals(sampleMedication.getMedication(), coding.getCode());
-        assertEquals(sampleMedication.getMedication(), coding.getDisplay());
-        assertEquals(UNKOWN_SYSTEM, coding.getSystem());
 
         // Patient Reference
         assertEquals("Patient/" + summary.getPatientId(), medicationStatement.getSubject().getReference());
@@ -84,18 +79,6 @@ class MedicationStatementBundleProcessorTest {
         assertEquals(sampleMedication.getUnit(), doseQuantity.getUnit());
         assertEquals("http://unitsofmeasure.org", doseQuantity.getSystem());
         assertEquals(sampleMedication.getUnit(), doseQuantity.getCode());
-
-
-        // Indication
-        if (sampleMedication.getIndication() != null && !sampleMedication.getIndication().isEmpty()) {
-            Coding routeCoding = dosage.getRoute().getCodingFirstRep();
-            assertEquals(sampleMedication.getIndication(), routeCoding.getDisplay());
-        }
-
-        // Notes
-        assertFalse(medicationStatement.getNote().isEmpty());
-        Annotation note = medicationStatement.getNoteFirstRep();
-        assertEquals(summary.getMedicationData().getNote(), note.getText());
     }
 
     @Test

@@ -39,8 +39,32 @@ public class TestDataHelper {
         entries.add(createAllergyIntoleranceEntry());
         entries.add(createImmunizationEntry());
         entries.add(createBinaryEntry());
+        entries.add(createOrganizationEntry());
+        entries.add(createObservationEntry());
 
         return entries;
+    }
+
+    private static Bundle.BundleEntryComponent createOrganizationEntry() {
+        Organization organization = new Organization();
+        organization.setId("606");
+        organization.setName("Health Organization");
+        organization.setAddress(Collections.singletonList(new Address().addLine("123 Health St").setCity("Wellness City").setState("HC").setPostalCode("12345")));
+
+        return new Bundle.BundleEntryComponent()
+                .setResource(organization)
+                .setFullUrl("Organization/606");
+    }
+
+    private static Bundle.BundleEntryComponent createObservationEntry() {
+        Observation observation = new Observation();
+        observation.setId("707");
+        observation.setCode(new CodeableConcept().addCoding(new Coding("http://loinc.org", "72166-2", "Smoking status")));
+        observation.setSubject(new Reference("Patient/12345"));
+
+        return new Bundle.BundleEntryComponent()
+                .setResource(observation)
+                .setFullUrl("Observation/707");
     }
 
     private static PatientDemographicData createPatientDemographicData() {

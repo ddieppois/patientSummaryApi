@@ -14,11 +14,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
 
@@ -59,9 +62,10 @@ public class PatientSummaryController {
         try {
             log.info("Returning static test PatientSummaryResponse");
 
-            // Load the static JSON file
+            // Load the static JSON file as a stream
             Resource resource = new ClassPathResource("static/PatientSummaryResponseExample.json");
-            String jsonContent = Files.readString(resource.getFile().toPath());
+            InputStream inputStream = resource.getInputStream();
+            String jsonContent = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -72,9 +76,17 @@ public class PatientSummaryController {
 
         } catch (IOException e) {
             log.error("Error loading test PatientSummaryResponse JSON file", e);
-            return ResponseEntity.status(500).body("{\"error\": \"Unable to load test data\"}");
+
+            // Include the detailed error message in the response
+            String errorMessage = String.format(
+                    "{\"error\": \"Unable to load test data\", \"details\": \"%s\"}",
+                    e.getMessage()
+            );
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(errorMessage);
         }
     }
+
 
     /**
      * Get immunization data for the given patient PHN

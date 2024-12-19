@@ -24,8 +24,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@Service
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.IMMUNIZATION_PROFILE_URL;
+
 @Slf4j
+@Service
 public class ImmunizationBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
 
     @Value("${phsa.fhir.server.base.url}")
@@ -33,17 +36,28 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
 
     @Value("${phsa.fhir.endpoint.immunization}")
     private String immunizationEndpoint;
+
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
 
-    public ImmunizationBundleProcessor(EmrResourcesRequestService emrResourcesRequestService) {
+    public ImmunizationBundleProcessor(EmrResourcesRequestService emrResourcesRequestService, RestTemplate restTemplate, ObjectMapper objectMapper) {
         super(emrResourcesRequestService);
-        this.restTemplate = new RestTemplate();
-        this.objectMapper = new ObjectMapper();
+        this.restTemplate = restTemplate;
+        this.objectMapper = objectMapper;
     }
 
     @Override
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+        if (patientSummaryResponse == null) {
+            log.warn("PatientSummaryResponse is null. Returning empty list.");
+            return new ArrayList<>();
+        }
+
+        if (patientSummaryResponse.getImmunizationData() == null || patientSummaryResponse.getImmunizationData().isEmpty()) {
+            log.info("No immunization data provided in PatientSummaryResponse. Returning empty list.");
+            return new ArrayList<>();
+        }
+
         List<ImmunizationData> formImmunizationData = patientSummaryResponse.getImmunizationData();
         Set<String> formImmunizationIds = formImmunizationData.stream()
                 .map(ImmunizationData::getImmunizationId)
@@ -52,17 +66,29 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
 
         List<Bundle.BundleEntryComponent> immunizationEntries = new ArrayList<>();
 
-        // Retrieve immunizations from the remote server
-        List<JsonNode> serverImmunizations = retrieveImmunizationData(patientSummaryResponse.getPatientDemographicData().getHealthNumber(),
-                authorizationHeader);
-        if (serverImmunizations != null) {
-            for (JsonNode immunizationNode : serverImmunizations) {
-                String immunizationId = immunizationNode.get("id").asText();
+        String patientPhn = patientSummaryResponse.getPatientDemographicData() != null
+                ? patientSummaryResponse.getPatientDemographicData().getHealthNumber()
+                : null;
 
-                if (formImmunizationIds.contains(immunizationId)) {
-                    // Add existing immunization from server data
-                    Immunization immunization = parseServerImmunization(immunizationNode);
-                    immunizationEntries.add(new Bundle.BundleEntryComponent().setResource(immunization));
+        if (patientPhn == null) {
+            log.warn("Patient health number is null. Skipping server data retrieval.");
+        } else {
+            // Attempt to retrieve immunizations from the remote server
+            List<JsonNode> serverImmunizations = retrieveImmunizationData(patientPhn, authorizationHeader);
+
+            if (serverImmunizations != null) {
+                for (JsonNode immunizationNode : serverImmunizations) {
+                    try {
+                        String immunizationId = immunizationNode.get("id").asText();
+                        if (formImmunizationIds.contains(immunizationId)) {
+                            Immunization immunization = parseServerImmunization(immunizationNode);
+                            immunizationEntries.add(new Bundle.BundleEntryComponent()
+                                    .setResource(immunization)
+                                    .setFullUrl(FULL_URL_BASE + "Immunization/" + immunization.getId()));
+                        }
+                    } catch (Exception ex) {
+                        log.error("Failed to parse immunization from server: {}", ex.getMessage());
+                    }
                 }
             }
         }
@@ -71,7 +97,9 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
         for (ImmunizationData newImmunizationData : formImmunizationData) {
             if (newImmunizationData.getImmunizationId() == null || newImmunizationData.getImmunizationId().isEmpty()) {
                 Immunization immunization = createNewImmunizationResource(newImmunizationData, patientSummaryResponse.getPatientId());
-                immunizationEntries.add(new Bundle.BundleEntryComponent().setResource(immunization));
+                immunizationEntries.add(new Bundle.BundleEntryComponent()
+                        .setResource(immunization)
+                        .setFullUrl(FULL_URL_BASE + "Immunization/new"));
             }
         }
 
@@ -79,6 +107,11 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
     }
 
     private List<JsonNode> retrieveImmunizationData(String patientPhn, String authorizationHeader) {
+        if (patientPhn == null || patientPhn.isEmpty()) {
+            log.warn("Patient PHN is null or empty. Skipping server data retrieval.");
+            return null;
+        }
+
         String fullUrl = serverBaseUrl + immunizationEndpoint + "?patient=" + patientPhn;
         log.info("Requesting immunization data from URL: {}", fullUrl);
 
@@ -102,7 +135,7 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
         Immunization immunization = new Immunization();
         immunization.setId(immunizationNode.get("id").asText());
 
-        // Example: Parse vaccineCode
+        // Parse vaccineCode
         JsonNode vaccineCode = immunizationNode.path("vaccineCode");
         if (vaccineCode.has("coding")) {
             vaccineCode.get("coding").forEach(codingNode -> {
@@ -124,18 +157,12 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
 
     private Immunization createNewImmunizationResource(ImmunizationData immunizationData, String patientId) {
         Immunization immunization = new Immunization();
+        immunization.getMeta().addProfile(IMMUNIZATION_PROFILE_URL);
         immunization.setStatus(Immunization.ImmunizationStatus.COMPLETED);
 
-        // Set vaccine code
         immunization.getVaccineCode().setText(immunizationData.getAgent());
-
-        // Set patient reference
         immunization.setPatient(new Reference("Patient/" + patientId));
-
-        // Set occurrence date
-        immunization.setOccurrence(new org.hl7.fhir.r4.model.DateTimeType(
-                java.util.Date.from(immunizationData.getDateAdministered().atStartOfDay(ZoneId.systemDefault()).toInstant())
-        ));
+        immunization.setOccurrence(new org.hl7.fhir.r4.model.DateTimeType(java.util.Date.from(immunizationData.getDateAdministered().atStartOfDay(ZoneId.systemDefault()).toInstant())));
 
         return immunization;
     }

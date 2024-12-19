@@ -39,8 +39,8 @@
       "code": "CCFP",
       "display": "Certification in the College of Family Physicians"
     },
-    "phone": "(60) 4858 3691",
-    "alternatePhone": "NA",
+    "phone": "(604) 858 3691",
+    "alternatePhone": "",
     "primaryCareProvider": false,
     "mrpName": "Doe, Jane",
     "addressLine": "101 Main Street",
@@ -48,17 +48,17 @@
     "state": "BC",
     "postalCode": "V9L 3G5",
     "country": "Canada",
-    "fax": "(60) 4858 3691"
+    "fax": "(604) 858 3691"
   },
   "allergiesIntoleranceData": [
     {
-      "id": "23",
+      "id": "",
       "allergen": "Penicillin",
       "reaction": "Rash",
       "dateIdentified": "2022-04-22"
     },
     {
-      "id": "24",
+      "id": "",
       "allergen": "Peanuts",
       "reaction": "Hives",
       "dateIdentified": "2021-04-22"
@@ -66,13 +66,13 @@
   ],
   "procedureData": [
     {
-      "procedureId": "11",
+      "procedureId": "",
       "procedure": "Left Knee Arthroplasty",
       "datePerformed": "2018-11-17",
       "note": "No Complications"
     },
     {
-      "procedureId": "12",
+      "procedureId": "",
       "procedure": "Appendectomy",
       "datePerformed": "2016-11-17",
       "note": "Surgery completed successfully"
@@ -80,12 +80,12 @@
   ],
   "immunizationData": [
     {
-      "immunizationId": "15",
+      "immunizationId": "",
       "agent": "Influenza vaccine",
       "dateAdministered": "2023-11-17"
     },
     {
-      "immunizationId": "16",
+      "immunizationId": "",
       "agent": "Hepatitis B vaccine",
       "dateAdministered": "2023-10-10"
     }
@@ -93,7 +93,7 @@
   "medicationData": {
     "medicationStatementList": [
       {
-        "medicationId": "19",
+        "medicationId": "",
         "medication": "Prednisone",
         "dose": 5.0,
         "unit": "mg",
@@ -104,7 +104,7 @@
         "endDate": "2020-01-15"
       },
       {
-        "medicationId": "20",
+        "medicationId": "",
         "medication": "Amoxicillin",
         "dose": 500.0,
         "unit": "mg",
@@ -119,14 +119,14 @@
   },
   "problemData": [
     {
-      "conditionId": "7",
+      "conditionId": "",
       "problem": "http://snomed.info/sct 396275006",
       "onsetDate": "2015-10-19",
       "note": "Patient has moderate pain and stiffness in the right knee.",
       "active": true
     },
     {
-      "conditionId": "8",
+      "conditionId": "",
       "problem": "http://snomed.info/sct 195967001",
       "onsetDate": "2018-03-15",
       "note": "Patient reports occasional shortness of breath, especially in cold weather.",
@@ -148,13 +148,13 @@
   },
   "socialHistoryData": [
     {
-      "observationId": "27",
+      "observationId": "",
       "socialHistoryType": "SMOKING_STATUS",
       "text": "Current smoker, 10 cigarettes per day.",
       "note": "Patient smokes heavily, advised cessation program."
     },
     {
-      "observationId": "28",
+      "observationId": "",
       "socialHistoryType": "ALCOHOL_USE",
       "text": "Social drinker, occasional wine.",
       "note": "Limited alcohol intake observed, within safe guidelines."
@@ -162,21 +162,21 @@
   ],
   "familyHistoryData": [
     {
-      "observationId": "29",
+      "observationId": "",
       "note": "Father diagnosed with Type 2 Diabetes at age 50."
     },
     {
-      "observationId": "30",
+      "observationId": "",
       "note": "Mother diagnosed with breast cancer at age 45."
     }
   ],
   "currentClinicalStatusData": [
     {
-      "observationId": "31",
+      "observationId": "",
       "note": "Patient shows improvement in mobility after surgery."
     },
     {
-      "observationId": "32",
+      "observationId": "",
       "note": "Delayed wound healing observed due to infection."
     }
   ]

@@ -44,14 +44,18 @@ public class PatientBundleProcessor extends AbstractBundleProcessor implements B
         if (demographicData.isInterpreterNeeded()) {
             patient.addExtension(new Extension()
                     .setUrl(PATIENT_INTERPRETER_NEEDED_EXTENSION_URL)
-                    .setValue(new org.hl7.fhir.r4.model.BooleanType(demographicData.isInterpreterNeeded())));
+                    .setValue(new BooleanType(demographicData.isInterpreterNeeded())));
         }
 
         // Set identifier for health number
         if (demographicData.getHealthNumber() != null) {
             patient.addIdentifier(new Identifier()
                     .setSystem(PATIENT_IDENTIFIER_SYSTEM)
-                    .setValue(demographicData.getHealthNumber()));
+                    .setValue(demographicData.getHealthNumber())
+                    .setType(new CodeableConcept()
+                            .addCoding(new Coding()
+                                    .setSystem(SYSTEM_V2_0203)
+                                    .setCode("JHN"))));
         }
 
         patient.setActive(true);
@@ -63,9 +67,11 @@ public class PatientBundleProcessor extends AbstractBundleProcessor implements B
                 .setUse(HumanName.NameUse.OFFICIAL);
 
         // Set nickname
-        patient.addName()
-                .addGiven(demographicData.getNameUsed())
-                .setUse(HumanName.NameUse.NICKNAME);
+        if (demographicData.getNameUsed() != null) {
+            patient.addName()
+                    .addGiven(demographicData.getNameUsed())
+                    .setUse(HumanName.NameUse.NICKNAME);
+        }
 
         // Set gender
         if (demographicData.getGender() != null) {

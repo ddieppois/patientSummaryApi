@@ -3,8 +3,8 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ProcedureData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
+import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Bundle;
-import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Procedure;
 import org.hl7.fhir.r4.model.Reference;
 import org.springframework.stereotype.Service;
@@ -13,9 +13,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.SNOMED_INFO_SCT_SYSTEM;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
 
 @Service
+@Slf4j
 public class ProceduresBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
 
     public ProceduresBundleProcessor(EmrResourcesRequestService emrResourcesRequestService) {
@@ -35,9 +36,15 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
                 continue;
             }
 
-            Procedure procedure = (procedureData.getProcedureId() != null && !procedureData.getProcedureId().isEmpty())
-                    ? emrResourcesRequestService.getProcedureResource(procedureData.getProcedureId(), authorizationHeader)
-                    : createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+            Procedure procedure;
+            try {
+                procedure = (procedureData.getProcedureId() != null && !procedureData.getProcedureId().isEmpty())
+                        ? emrResourcesRequestService.getProcedureResource(procedureData.getProcedureId(), authorizationHeader)
+                        : createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+            } catch (Exception ex) {
+                log.error("Failed to fetch Procedure resource with ID {}: {}", procedureData.getProcedureId(), ex.getMessage());
+                procedure = createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+            }
 
             if (procedureData.getNote() != null && !procedureData.getNote().isEmpty()) {
                 updateProcedureNoteField(procedure, procedureData.getNote());
@@ -45,7 +52,7 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
 
             procedureEntries.add(new Bundle.BundleEntryComponent()
                     .setResource(procedure)
-                    .setFullUrl(procedure.getId() != null ? procedure.getId() : ""));
+                    .setFullUrl(FULL_URL_BASE + "Procedure/" + (procedure.getId() != null ? procedure.getId() : "new")));
         }
 
         return procedureEntries;
@@ -53,21 +60,27 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
 
     private Procedure createNewProcedureResource(ProcedureData procedureData, String patientId, String patientFullName) {
         Procedure procedure = new Procedure();
-        procedure.getMeta().addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/procedure-ca-ps");
+
+        // Add meta profile
+        procedure.getMeta().addProfile(PROCEDURE_PROFILE_URL);
+
+        // Set status
         procedure.setStatus(Procedure.ProcedureStatus.COMPLETED);
 
-        procedure.setCode(new org.hl7.fhir.r4.model.CodeableConcept()
-                .addCoding(new Coding()
-                        .setSystem(SNOMED_INFO_SCT_SYSTEM)
-                        .setCode(procedureData.getProcedure())
-                        .setDisplay(procedureData.getProcedure()))
-                .setText(procedureData.getProcedure()));
+        // Set plain text for procedure code
+        if (procedureData.getProcedure() != null) {
+            procedure.setCode(new org.hl7.fhir.r4.model.CodeableConcept()
+                    .setText(procedureData.getProcedure()));
+        }
 
+        // Set performed date
         if (procedureData.getDatePerformed() != null) {
             procedure.setPerformed(new org.hl7.fhir.r4.model.DateTimeType(procedureData.getDatePerformed().toString()));
         }
 
+        // Set subject reference
         procedure.setSubject(new Reference("Patient/" + patientId).setDisplay(patientFullName));
+
         return procedure;
     }
 

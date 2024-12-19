@@ -3,14 +3,17 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.MedicationStatementData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
+import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.UNKOWN_SYSTEM;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.MEDICATION_STATEMENT_PROFILE_URL;
 
+@Slf4j
 @Service
 public class MedicationStatementBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
 
@@ -27,7 +30,6 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
         }
 
         List<MedicationStatementData> medicationDataList = patientSummaryResponse.getMedicationData().getMedicationStatementList();
-        String medicationNote = patientSummaryResponse.getMedicationData().getNote();
 
         if (medicationDataList == null) {
             return medicationEntries;
@@ -38,16 +40,24 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
                 continue;
             }
 
-            MedicationStatement medicationStatement = (medicationData.getMedicationId() != null && !medicationData.getMedicationId().isEmpty())
-                    ? emrResourcesRequestService.getMedicationStatementResource(medicationData.getMedicationId(), authorizationHeader)
-                    : createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), medicationNote);
+            MedicationStatement medicationStatement;
+            try {
+                // Try to fetch the MedicationStatement from the FHIR server
+                medicationStatement = (medicationData.getMedicationId() != null && !medicationData.getMedicationId().isEmpty())
+                        ? emrResourcesRequestService.getMedicationStatementResource(medicationData.getMedicationId(), authorizationHeader)
+                        : createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+            } catch (Exception ex) {
+                // Log the error and create a new MedicationStatement as fallback
+                log.error("Failed to fetch MedicationStatement resource with ID {}: {}", medicationData.getMedicationId(), ex.getMessage());
+                medicationStatement = createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+            }
 
-            // Remove the contained node
+            // Remove contained node if present
             removeContainedNode(medicationStatement);
 
             Bundle.BundleEntryComponent medicationEntry = new Bundle.BundleEntryComponent();
             medicationEntry.setResource(medicationStatement);
-            medicationEntry.setFullUrl(medicationStatement.getId());
+            medicationEntry.setFullUrl(FULL_URL_BASE + "MedicationStatement/" + (medicationStatement.getId() != null ? medicationStatement.getId() : "new"));
 
             medicationEntries.add(medicationEntry);
         }
@@ -55,16 +65,12 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
         return medicationEntries;
     }
 
-    private MedicationStatement createNewMedicationStatement(MedicationStatementData medicationData, String patientId, String patientFullName, String medicationNote) {
+    private MedicationStatement createNewMedicationStatement(MedicationStatementData medicationData, String patientId, String patientFullName) {
         MedicationStatement medicationStatement = new MedicationStatement();
-        medicationStatement.getMeta().addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/medicationstatement-ca-ps");
+        medicationStatement.getMeta().addProfile(MEDICATION_STATEMENT_PROFILE_URL);
 
         medicationStatement.setStatus(MedicationStatement.MedicationStatementStatus.ACTIVE);
-        medicationStatement.setMedication(new CodeableConcept().addCoding(new Coding()
-                .setSystem(UNKOWN_SYSTEM)
-                .setCode(medicationData.getMedication())
-                .setDisplay(medicationData.getMedication())
-        ).setText(medicationData.getMedication()));
+        medicationStatement.setMedication(new CodeableConcept().setText(medicationData.getMedication()));
 
         medicationStatement.setSubject(new Reference("Patient/" + patientId).setDisplay(patientFullName));
 
@@ -80,16 +86,8 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
         }
 
         updateMedicationDetails(medicationStatement, medicationData);
-        updateMedicationNoteField(medicationStatement, medicationNote);
 
         return medicationStatement;
-    }
-
-    private void updateMedicationNoteField(MedicationStatement medicationStatement, String note) {
-        if (note != null && !note.isEmpty()) {
-            medicationStatement.getNote().clear();
-            medicationStatement.addNote().setText(note);
-        }
     }
 
     private void updateMedicationDetails(MedicationStatement medicationStatement, MedicationStatementData medicationData) {
@@ -105,19 +103,9 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
                     .setCode(medicationData.getUnit());
         }
 
-        if (medicationData.getIndication() != null && !medicationData.getIndication().isEmpty()) {
-            dosage.getRoute().addCoding()
-                    .setDisplay(medicationData.getIndication());
-        }
-
         medicationStatement.addDosage(dosage);
     }
 
-    /**
-     * Removes the contained node from the given MedicationStatement resource.
-     *
-     * @param medicationStatement the MedicationStatement resource to modify
-     */
     private void removeContainedNode(MedicationStatement medicationStatement) {
         if (medicationStatement.hasContained()) {
             medicationStatement.getContained().clear();
