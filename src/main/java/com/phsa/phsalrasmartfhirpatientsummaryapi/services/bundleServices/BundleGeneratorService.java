@@ -5,8 +5,7 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.r4.model.Bundle;
-import org.hl7.fhir.r4.model.Identifier;
+import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -34,15 +33,54 @@ public class BundleGeneratorService {
     private final BinaryBundleProcessor binaryBundleProcessor;
 
     public String generateFhirBundle(PatientSummaryResponse response, String authorizationHeader, String phsaAuthorizationHeader) {
-        // Step 1: Generate the FHIR Bundle
+        // Generate the FHIR Bundle
         Bundle bundle = createFhirBundle(response, authorizationHeader, phsaAuthorizationHeader);
 
-        // Step 2: Placeholder for bundle validation (currently logging only)
+        // Generate the Binary resource
+        Binary binary = binaryBundleProcessor.processBundleResource(response, null);
+
+        // Placeholder for bundle validation
         validateBundle(bundle);
 
-        // Step 3: Convert the Bundle to JSON
-        return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
+        // Create a CommunicationRequest resource and embed both the Bundle and Binary
+        CommunicationRequest communicationRequest = createCommunicationRequestWithEmbeddedResources(bundle, binary);
+
+        // Convert the CommunicationRequest to JSON
+        return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(communicationRequest);
     }
+
+    private CommunicationRequest createCommunicationRequestWithEmbeddedResources(Bundle bundle, Binary binary) {
+        CommunicationRequest communicationRequest = new CommunicationRequest();
+
+        // Set a unique ID for the CommunicationRequest
+        communicationRequest.setId("CommReq-" + bundle.getId());
+
+        // Set the status and priority
+        communicationRequest.setStatus(CommunicationRequest.CommunicationRequestStatus.ACTIVE);
+        communicationRequest.setPriority(CommunicationRequest.CommunicationPriority.ROUTINE);
+
+        // Add the subject (e.g., patient or group)
+        communicationRequest.setSubject(new Reference("Patient/" + bundle.getIdentifier().getValue()));
+
+        // Add the date of authorship
+        communicationRequest.setAuthoredOn(new Date());
+
+        // Embed the Bundle and Binary as contained resources
+        communicationRequest.addContained(bundle);
+        communicationRequest.addContained(binary);
+
+        // Add payloads to reference the contained resources
+        CommunicationRequest.CommunicationRequestPayloadComponent bundlePayload = new CommunicationRequest.CommunicationRequestPayloadComponent();
+        bundlePayload.setContent(new Reference("#" + bundle.getId()));
+        communicationRequest.addPayload(bundlePayload);
+
+        CommunicationRequest.CommunicationRequestPayloadComponent binaryPayload = new CommunicationRequest.CommunicationRequestPayloadComponent();
+        binaryPayload.setContent(new Reference("#" + binary.getId()));
+        communicationRequest.addPayload(binaryPayload);
+
+        return communicationRequest;
+    }
+
 
     private Bundle createFhirBundle(PatientSummaryResponse response, String authorizationHeader, String phsaAuthorizationHeader) {
         // Create the Bundle resource
@@ -60,7 +98,6 @@ public class BundleGeneratorService {
 
         // Collect entries from all processors
         List<Bundle.BundleEntryComponent> bundleEntries = new ArrayList<>();
-        bundleEntries.addAll(binaryBundleProcessor.processBundleResource(response, null));
         bundleEntries.addAll(patientBundleProcessor.processBundleResource(response, authorizationHeader));
         bundleEntries.addAll(practitionerBundleProcessor.processBundleResource(response, authorizationHeader));
         bundleEntries.addAll(organizationBundleProcessor.processBundleResource(response, authorizationHeader));

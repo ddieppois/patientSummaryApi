@@ -5,15 +5,13 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrRe
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryPortraitPdfGeneratorService;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Binary;
-import org.hl7.fhir.r4.model.Bundle;
 import org.springframework.stereotype.Service;
 
 import java.util.Base64;
-import java.util.List;
 
 @Slf4j
 @Service
-public class BinaryBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
+public class BinaryBundleProcessor extends AbstractBundleProcessor {
 
     private final PatientSummaryPortraitPdfGeneratorService pdfGeneratorService;
 
@@ -24,22 +22,16 @@ public class BinaryBundleProcessor extends AbstractBundleProcessor implements Bu
         this.pdfGeneratorService = pdfGeneratorService;
     }
 
-    @Override
-    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+    public Binary processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         byte[] pdfData = pdfGeneratorService.generatePdf(patientSummaryResponse);
 
         if (pdfData == null || pdfData.length == 0) {
             log.error("Failed to generate PDF for patient summary response with ID: {}", patientSummaryResponse.getPatientId());
-            return List.of();
+            return null;
         }
 
-        Binary binary = createBinaryResource(pdfData, patientSummaryResponse.getPatientId());
+        return createBinaryResource(pdfData, patientSummaryResponse.getPatientId());
 
-        Bundle.BundleEntryComponent binaryEntry = new Bundle.BundleEntryComponent()
-                .setResource(binary)
-                .setFullUrl("urn:uuid:" + binary.getId());
-
-        return List.of(binaryEntry);
     }
 
     private Binary createBinaryResource(byte[] pdfData, String patientId) {

@@ -3,6 +3,7 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors.*;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.utils.TestDataHelper;
+import org.hl7.fhir.r4.model.Binary;
 import org.hl7.fhir.r4.model.Bundle;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -83,8 +84,14 @@ class BundleGeneratorServiceTest {
                 .thenReturn(Collections.singletonList(createEntryWithFullUrl("AllergyIntolerance/303")));
         when(immunizationBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(AUTHORIZATION_HEADER)))
                 .thenReturn(Collections.singletonList(createEntryWithFullUrl("Immunization/404")));
+
+        // Mock BinaryBundleProcessor to return a Binary resource
+        Binary mockBinary = new Binary();
+        mockBinary.setId("Binary-PatientSummaryPDF-12345");
+        mockBinary.setContentType("application/pdf");
+        mockBinary.setData("Mock PDF Data".getBytes());
         when(binaryBundleProcessor.processBundleResource(any(PatientSummaryResponse.class), eq(null)))
-                .thenReturn(Collections.singletonList(createEntryWithFullUrl("Binary")));
+                .thenReturn(mockBinary);
 
         // Mock composition processor to prepend Composition entry
         when(compositionBundleProcessor.processBundleResource(any(List.class), anyString()))
@@ -113,7 +120,7 @@ class BundleGeneratorServiceTest {
                 "MedicationStatement/202",
                 "AllergyIntolerance/303",
                 "Immunization/404",
-                "Binary"
+                "Binary-PatientSummaryPDF-12345" // Validate Binary ID
         );
 
         // Verify presence of all URLs in the JSON
