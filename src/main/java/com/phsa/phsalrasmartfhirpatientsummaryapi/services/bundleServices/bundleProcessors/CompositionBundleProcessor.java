@@ -1,9 +1,11 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.text.StringEscapeUtils;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Composition;
+import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Reference;
 import org.springframework.stereotype.Service;
 
@@ -66,6 +68,14 @@ public class CompositionBundleProcessor {
                                 .setDisplay(practitionerEntry.getResource().getIdElement().getValue())),
                         () -> log.warn("Practitioner resource is missing from the bundle."));
 
+        // Add custodian (Organization)
+        bundleEntries.stream()
+                .filter(entry -> "Organization".equals(entry.getResource().fhirType()))
+                .findFirst()
+                .ifPresentOrElse(organizationEntry -> composition.setCustodian(new Reference(organizationEntry.getFullUrl())
+                                .setDisplay(organizationEntry.getResource().getIdElement().getValue())),
+                        () -> log.warn("Organization resource is missing from the bundle."));
+
         // Add sections dynamically based on resource types in the bundle
         addSections(composition, bundleEntries);
 
@@ -93,6 +103,20 @@ public class CompositionBundleProcessor {
         if (!references.isEmpty()) {
             Composition.SectionComponent section = createSection(title, code, display);
             section.setEntry(references);
+
+            // Escape the title to ensure XHTML compliance
+            String escapedTitle = StringEscapeUtils.escapeHtml4(title);
+
+            // Generate valid XHTML for the narrative
+            Narrative narrative = new Narrative();
+            narrative.setStatus(Narrative.NarrativeStatus.GENERATED);
+            narrative.setDivAsString(
+                    "<div xmlns=\"http://www.w3.org/1999/xhtml\">" +
+                            "Summary for " + escapedTitle + " section." +
+                            "</div>"
+            );
+            section.setText(narrative);
+
             composition.addSection(section);
         }
     }
