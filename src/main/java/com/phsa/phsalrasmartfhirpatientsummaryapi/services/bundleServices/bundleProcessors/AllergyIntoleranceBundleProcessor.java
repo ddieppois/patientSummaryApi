@@ -26,6 +26,7 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
     @Override
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         List<Bundle.BundleEntryComponent> allergyEntries = new ArrayList<>();
+        int counter = 0;
 
         List<AllergiesIntoleranceData> allergyDataList = patientSummaryResponse.getAllergiesIntoleranceData();
         if (allergyDataList == null) {
@@ -38,11 +39,11 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
                 // Fetch existing AllergyIntolerance resource from FHIR server
                 allergyIntolerance = allergyData.getId() != null && !allergyData.getId().isEmpty()
                         ? emrResourcesRequestService.getAllergyIntoleranceResource(allergyData.getId(), authorizationHeader)
-                        : createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+                        : createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
             } catch (Exception ex) {
                 // Log the error and create a new AllergyIntolerance as fallback
                 log.error("Failed to fetch AllergyIntolerance resource with ID {}: {}", allergyData.getId(), ex.getMessage());
-                allergyIntolerance = createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+                allergyIntolerance = createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
             }
 
             Bundle.BundleEntryComponent allergyEntry = new Bundle.BundleEntryComponent();
@@ -55,8 +56,9 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
         return allergyEntries;
     }
 
-    private AllergyIntolerance createNewAllergyIntolerance(AllergyIntolerance allergyIntolerance, AllergiesIntoleranceData allergyData, String patientId, String patientFullName) {
+    private AllergyIntolerance createNewAllergyIntolerance(AllergyIntolerance allergyIntolerance, AllergiesIntoleranceData allergyData, String patientId, String patientFullName, int counter) {
         allergyIntolerance.getMeta().addProfile(ALLERGY_INTOLERANCE_PROFILE_URL);
+        allergyIntolerance.setId("AllergyIntolerance-" + counter + "-" + patientId);
 
         allergyIntolerance.setClinicalStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
                 new Coding(ALLERGY_INTOLERANCE_CLINICAL_STATUS_SYSTEM, "active", "Active")

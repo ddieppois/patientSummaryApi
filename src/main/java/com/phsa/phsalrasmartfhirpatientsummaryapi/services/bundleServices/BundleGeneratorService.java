@@ -43,44 +43,61 @@ public class BundleGeneratorService {
         validateBundle(bundle);
 
         // Create a CommunicationRequest resource and embed both the Bundle and Binary
-        CommunicationRequest communicationRequest = createCommunicationRequestWithEmbeddedResources(bundle, binary);
+        Communication communication = createCommunicationWithEmbeddedResources(bundle, binary);
 
         // Convert the CommunicationRequest to JSON
-        return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(communicationRequest);
+        return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(communication);
     }
 
-    private CommunicationRequest createCommunicationRequestWithEmbeddedResources(Bundle bundle, Binary binary) {
-        CommunicationRequest communicationRequest = new CommunicationRequest();
+    private Communication createCommunicationWithEmbeddedResources(Bundle bundle, Binary binary) {
+        Communication communication = new Communication();
 
         // Set a unique ID for the CommunicationRequest
-        communicationRequest.setId("CommReq-" + bundle.getId());
+        communication.setId("CommReq-" + bundle.getId());
 
         // Set the status and priority
-        communicationRequest.setStatus(CommunicationRequest.CommunicationRequestStatus.ACTIVE);
-        communicationRequest.setPriority(CommunicationRequest.CommunicationPriority.ROUTINE);
+        communication.setStatus(Communication.CommunicationStatus.NOTDONE);
+        communication.setPriority(Communication.CommunicationPriority.ROUTINE);
 
         // Add the subject (e.g., patient or group)
-        communicationRequest.setSubject(new Reference("Patient/" + bundle.getIdentifier().getValue()));
+        communication.setSubject(new Reference("Patient/" + bundle.getIdentifier().getValue()));
 
-        // Add the date of authorship
-        communicationRequest.setAuthoredOn(new Date());
+        // Create and embed sender and recipient Practitioners
+        Practitioner senderPractitioner = createPractitioner("sender", "001111");
+        Practitioner recipientPractitioner = createPractitioner("recipient", "002222");
 
-        // Embed the Bundle and Binary as contained resources
-        communicationRequest.addContained(bundle);
-        communicationRequest.addContained(binary);
+        communication.addContained(bundle);
+        communication.addContained(binary);
+        communication.addContained(senderPractitioner);
+        communication.addContained(recipientPractitioner);
 
         // Add payloads to reference the contained resources
-        CommunicationRequest.CommunicationRequestPayloadComponent bundlePayload = new CommunicationRequest.CommunicationRequestPayloadComponent();
+        Communication.CommunicationPayloadComponent bundlePayload = new Communication.CommunicationPayloadComponent();
         bundlePayload.setContent(new Reference("#" + bundle.getId()));
-        communicationRequest.addPayload(bundlePayload);
+        communication.addPayload(bundlePayload);
 
-        CommunicationRequest.CommunicationRequestPayloadComponent binaryPayload = new CommunicationRequest.CommunicationRequestPayloadComponent();
+        Communication.CommunicationPayloadComponent binaryPayload = new Communication.CommunicationPayloadComponent();
         binaryPayload.setContent(new Reference("#" + binary.getId()));
-        communicationRequest.addPayload(binaryPayload);
+        communication.addPayload(binaryPayload);
 
-        return communicationRequest;
+        // Add sender and recipient references
+        communication.setSender(new Reference("#sender"));
+        communication.addRecipient(new Reference("#recipient"));
+
+        return communication;
     }
 
+    private Practitioner createPractitioner(String id, String licenseNumber) {
+        Practitioner practitioner = new Practitioner();
+        practitioner.setId(id);
+
+        Identifier identifier = new Identifier();
+        identifier.setSystem("https://fhir.infoway-inforoute.ca/NamingSystem/ca-bc-license-physician");
+        identifier.setValue(licenseNumber);
+
+        practitioner.addIdentifier(identifier);
+        return practitioner;
+    }
 
     private Bundle createFhirBundle(PatientSummaryResponse response, String authorizationHeader, String phsaAuthorizationHeader) {
         // Create the Bundle resource

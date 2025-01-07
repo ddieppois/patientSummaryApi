@@ -26,6 +26,7 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
     @Override
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         List<Bundle.BundleEntryComponent> procedureEntries = new ArrayList<>();
+        int counter = 0;
 
         List<ProcedureData> procedureDataList = (patientSummaryResponse.getProcedureData() != null)
                 ? patientSummaryResponse.getProcedureData()
@@ -40,10 +41,10 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
             try {
                 procedure = (procedureData.getProcedureId() != null && !procedureData.getProcedureId().isEmpty())
                         ? emrResourcesRequestService.getProcedureResource(procedureData.getProcedureId(), authorizationHeader)
-                        : createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+                        : createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
             } catch (Exception ex) {
                 log.error("Failed to fetch Procedure resource with ID {}: {}", procedureData.getProcedureId(), ex.getMessage());
-                procedure = createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+                procedure = createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
             }
 
             if (procedureData.getNote() != null && !procedureData.getNote().isEmpty()) {
@@ -58,8 +59,9 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
         return procedureEntries;
     }
 
-    private Procedure createNewProcedureResource(ProcedureData procedureData, String patientId, String patientFullName) {
+    private Procedure createNewProcedureResource(ProcedureData procedureData, String patientId, String patientFullName, int counter) {
         Procedure procedure = new Procedure();
+        procedure.setId("Procedure-" + counter + "-" + patientId);
 
         // Add meta profile
         procedure.getMeta().addProfile(PROCEDURE_PROFILE_URL);

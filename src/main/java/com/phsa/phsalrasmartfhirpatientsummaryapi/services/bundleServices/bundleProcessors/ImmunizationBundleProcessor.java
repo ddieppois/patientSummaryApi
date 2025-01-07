@@ -94,12 +94,13 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
         }
 
         // Add new immunizations from the form that do not have an ID
+        int counter = 0;
         for (ImmunizationData newImmunizationData : formImmunizationData) {
             if (newImmunizationData.getImmunizationId() == null || newImmunizationData.getImmunizationId().isEmpty()) {
-                Immunization immunization = createNewImmunizationResource(newImmunizationData, patientSummaryResponse.getPatientId());
+                Immunization immunization = createNewImmunizationResource(newImmunizationData, patientSummaryResponse.getPatientId(), counter++);
                 immunizationEntries.add(new Bundle.BundleEntryComponent()
                         .setResource(immunization)
-                        .setFullUrl(FULL_URL_BASE + "Immunization/new"));
+                        .setFullUrl(FULL_URL_BASE + "Immunization/" + immunization.getId()));
             }
         }
 
@@ -155,8 +156,9 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
         return immunization;
     }
 
-    private Immunization createNewImmunizationResource(ImmunizationData immunizationData, String patientId) {
+    private Immunization createNewImmunizationResource(ImmunizationData immunizationData, String patientId, int counter) {
         Immunization immunization = new Immunization();
+        immunization.setId("Immunization-" + counter + "-" + patientId);
         immunization.getMeta().addProfile(IMMUNIZATION_PROFILE_URL);
         immunization.setStatus(Immunization.ImmunizationStatus.COMPLETED);
 

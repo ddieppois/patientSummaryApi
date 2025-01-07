@@ -8,7 +8,6 @@ import org.hl7.fhir.r4.model.Reference;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,11 +28,7 @@ public class CompositionBundleProcessor {
                 .setFullUrl(FULL_URL_BASE + "Composition/" + composition.getId());
 
         // Prepend the Composition entry to the existing entries
-        List<Bundle.BundleEntryComponent> updatedEntries = new ArrayList<>();
-        updatedEntries.add(compositionEntry);
-        updatedEntries.addAll(bundleEntries);
-
-        return updatedEntries;
+        return List.of(compositionEntry);
     }
 
     private Composition createCompositionResource(

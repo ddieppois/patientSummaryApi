@@ -27,6 +27,7 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         List<Bundle.BundleEntryComponent> conditionEntries = new ArrayList<>();
         List<ProblemData> problemDataList = patientSummaryResponse.getProblemData();
+        int counter = 0;
 
         if (problemDataList == null) {
             return conditionEntries;
@@ -38,11 +39,11 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
                 // Attempt to retrieve the existing condition from the FHIR server
                 condition = (problemData.getConditionId() != null && !problemData.getConditionId().isEmpty())
                         ? emrResourcesRequestService.getConditionResource(problemData.getConditionId(), authorizationHeader)
-                        : createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+                        : createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
             } catch (Exception ex) {
                 // Log the error and fall back to creating a new Condition resource
                 log.error("Failed to fetch Condition resource with ID {}: {}", problemData.getConditionId(), ex.getMessage());
-                condition = createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+                condition = createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
             }
 
             updateConditionActiveStatus(condition, problemData.isActive());
@@ -58,8 +59,9 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
         return conditionEntries;
     }
 
-    private Condition createNewConditionResource(ProblemData problemData, String patientId, String patientFullName) {
+    private Condition createNewConditionResource(ProblemData problemData, String patientId, String patientFullName, int counter) {
         Condition condition = new Condition();
+        condition.setId("Condition-" + counter + "-" + patientId);
 
         // Set verification status
         condition.setVerificationStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(

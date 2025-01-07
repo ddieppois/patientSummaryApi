@@ -24,6 +24,7 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
     @Override
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         List<Bundle.BundleEntryComponent> medicationEntries = new ArrayList<>();
+        int counter = 0;
 
         if (patientSummaryResponse == null || patientSummaryResponse.getMedicationData() == null) {
             return medicationEntries;
@@ -45,11 +46,11 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
                 // Try to fetch the MedicationStatement from the FHIR server
                 medicationStatement = (medicationData.getMedicationId() != null && !medicationData.getMedicationId().isEmpty())
                         ? emrResourcesRequestService.getMedicationStatementResource(medicationData.getMedicationId(), authorizationHeader)
-                        : createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+                        : createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
             } catch (Exception ex) {
                 // Log the error and create a new MedicationStatement as fallback
                 log.error("Failed to fetch MedicationStatement resource with ID {}: {}", medicationData.getMedicationId(), ex.getMessage());
-                medicationStatement = createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
+                medicationStatement = createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
             }
 
             // Remove contained node if present
@@ -65,8 +66,9 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
         return medicationEntries;
     }
 
-    private MedicationStatement createNewMedicationStatement(MedicationStatementData medicationData, String patientId, String patientFullName) {
+    private MedicationStatement createNewMedicationStatement(MedicationStatementData medicationData, String patientId, String patientFullName, int counter) {
         MedicationStatement medicationStatement = new MedicationStatement();
+        medicationStatement.setId("MedicationStatement-" + counter + "-" + patientId);
         medicationStatement.getMeta().addProfile(MEDICATION_STATEMENT_PROFILE_URL);
 
         medicationStatement.setStatus(MedicationStatement.MedicationStatementStatus.ACTIVE);
