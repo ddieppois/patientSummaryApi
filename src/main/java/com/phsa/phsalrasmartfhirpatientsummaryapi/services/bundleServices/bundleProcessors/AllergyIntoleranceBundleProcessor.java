@@ -4,10 +4,7 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.AllergiesIntoleranceData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.r4.model.AllergyIntolerance;
-import org.hl7.fhir.r4.model.Bundle;
-import org.hl7.fhir.r4.model.Coding;
-import org.hl7.fhir.r4.model.Reference;
+import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -38,12 +35,12 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
             try {
                 // Fetch existing AllergyIntolerance resource from FHIR server
                 allergyIntolerance = allergyData.getId() != null && !allergyData.getId().isEmpty()
-                        ? emrResourcesRequestService.getAllergyIntoleranceResource(allergyData.getId(), authorizationHeader)
-                        : createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
+                        ? createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), allergyData.getId())
+                        : createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), String.valueOf("AI-" + counter++));
             } catch (Exception ex) {
                 // Log the error and create a new AllergyIntolerance as fallback
                 log.error("Failed to fetch AllergyIntolerance resource with ID {}: {}", allergyData.getId(), ex.getMessage());
-                allergyIntolerance = createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
+                allergyIntolerance = createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), String.valueOf(counter++));
             }
 
             Bundle.BundleEntryComponent allergyEntry = new Bundle.BundleEntryComponent();
@@ -56,9 +53,9 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
         return allergyEntries;
     }
 
-    private AllergyIntolerance createNewAllergyIntolerance(AllergyIntolerance allergyIntolerance, AllergiesIntoleranceData allergyData, String patientId, String patientFullName, int counter) {
+    private AllergyIntolerance createNewAllergyIntolerance(AllergyIntolerance allergyIntolerance, AllergiesIntoleranceData allergyData, String patientId, String patientFullName, String counter) {
         allergyIntolerance.getMeta().addProfile(ALLERGY_INTOLERANCE_PROFILE_URL);
-        allergyIntolerance.setId(FULL_URL_BASE + "/AllergyIntolerance/" + "AllergyIntolerance-" + counter);
+        allergyIntolerance.setId(FULL_URL_BASE + "/AllergyIntolerance/" + counter);
 
         allergyIntolerance.setClinicalStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
                 new Coding(ALLERGY_INTOLERANCE_CLINICAL_STATUS_SYSTEM, "active", "Active")
@@ -83,6 +80,9 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
         if (allergyData.getReaction() != null && !allergyData.getReaction().isEmpty()) {
             updateAllergyReaction(allergyIntolerance, allergyData.getReaction());
         }
+
+        allergyIntolerance.getText().setStatus(Narrative.NarrativeStatus.ADDITIONAL)
+                .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Additional Notes</div>");
 
         return allergyIntolerance;
     }

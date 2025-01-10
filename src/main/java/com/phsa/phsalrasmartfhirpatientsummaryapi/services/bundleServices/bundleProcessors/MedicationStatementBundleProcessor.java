@@ -67,13 +67,13 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
 
     private MedicationStatement createNewMedicationStatement(MedicationStatementData medicationData, String patientId, String patientFullName, int counter) {
         MedicationStatement medicationStatement = new MedicationStatement();
-        medicationStatement.setId(FULL_URL_BASE + "/MedicationStatement/" + "MedicationStatement-" + counter);
+        medicationStatement.setId(FULL_URL_BASE + "/MedicationStatement/" + counter);
         medicationStatement.getMeta().addProfile(MEDICATION_STATEMENT_PROFILE_URL);
 
         medicationStatement.setStatus(MedicationStatement.MedicationStatementStatus.ACTIVE);
         medicationStatement.setMedication(new CodeableConcept().setText(medicationData.getMedication()));
 
-        medicationStatement.setSubject(new Reference("Patient/" + patientId).setDisplay(patientFullName));
+        medicationStatement.setSubject(new Reference(FULL_URL_BASE + "/Patient/" + patientId).setDisplay(patientFullName));
 
         if (medicationData.getStartDate() != null || medicationData.getEndDate() != null) {
             Period effectivePeriod = new Period();

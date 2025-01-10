@@ -29,7 +29,8 @@ public class BundleGeneratorService {
     private final ObservationBundleProcessor observationBundleProcessor;
     private final OrganizationBundleProcessor organizationBundleProcessor;
     private final ProceduresBundleProcessor proceduresBundleProcessor;
-    private final ImmunizationBundleProcessor immunizationBundleProcessor;
+//    private final ImmunizationBundleProcessor immunizationBundleProcessor;
+    private final ImmunizationLocalBundleProcessor immunizationBundleProcessor;
     private final BinaryBundleProcessor binaryBundleProcessor;
 
     public String generateFhirBundle(PatientSummaryResponse response, String authorizationHeader, String phsaAuthorizationHeader) {

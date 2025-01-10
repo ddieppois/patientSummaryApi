@@ -18,10 +18,9 @@ public class BundleUtils {
     public static final String ORGANIZATION_TYPE_SYSTEM = "http://terminology.hl7.org/CodeSystem/organization-type";
 
     // Observation resource-related constants
-    public static final String OBSERVATION_PROFILE_URL = "http://hl7.org/fhir/StructureDefinition/observation";
+    public static final String OBSERVATION_PROFILE_URL = "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/observation-socialhistory-ca-ps";
 
     // Condition resource-related constants
-    public static final String CONDITION_PROFILE_URL = "http://hl7.org/fhir/StructureDefinition/condition";
     public static final String CONDITION_VERIFICATION_STATUS_SYSTEM = "http://terminology.hl7.org/CodeSystem/condition-ver-status";
     public static final String CONDITION_VERIFICATION_STATUS_CONFIRMED = "confirmed";
     public static final String CONDITION_CATEGORY_SYSTEM = "http://terminology.hl7.org/CodeSystem/condition-category";
@@ -49,7 +48,6 @@ public class BundleUtils {
     public static final String COMPOSITION_TYPE_SYSTEM = "http://loinc.org";
     public static final String COMPOSITION_TYPE_CODE = "60591-5";
     public static final String COMPOSITION_TYPE_DISPLAY = "Patient summary Document";
-    public static final String COMPOSITION_CONFIDENTIALITY = "N";
 
     // Bundle metadata constants
     public static final String BUNDLE_PROFILE = "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/bundle-ca-ps";
@@ -73,14 +71,14 @@ public class BundleUtils {
     public static final String SECTION_ALLERGY_INTOLERANCE_CODE = "48765-2";
     public static final String SECTION_ALLERGY_INTOLERANCE_DISPLAY = "Allergies and Adverse Reactions";
 
-    public static final String SECTION_BINARY_CODE = "60591-5";
-    public static final String SECTION_BINARY_DISPLAY = "Patient summary document";
-
     // Observation resource-related constants
+    public static final String OBSERVATION_CATEGORY_URL = "http://terminology.hl7.org/CodeSystem/observation-category";
     public static final String OBSERVATION_SOCIAL_HISTORY_CODE = "social-history";
+    public static final String SECTION_SOCIAL_HISTORY_CODE = "29762-2";
     public static final String OBSERVATION_SOCIAL_HISTORY_DISPLAY = "Social History";
 
 
+    public static final String LOINC_SYSTEM = "http://loinc.org";
     // Default ranks for telecom
     public static final int DEFAULT_HOME_PHONE_RANK = 2;
     public static final int DEFAULT_MOBILE_PHONE_RANK = 1;

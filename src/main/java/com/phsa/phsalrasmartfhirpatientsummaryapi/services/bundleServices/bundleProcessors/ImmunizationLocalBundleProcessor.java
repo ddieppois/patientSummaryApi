@@ -36,11 +36,11 @@ public class ImmunizationLocalBundleProcessor extends AbstractBundleProcessor im
                 // Attempt to retrieve the existing immunization from the FHIR server
                 immunization = (immunizationData.getImmunizationId() != null && !immunizationData.getImmunizationId().isEmpty())
                         ? emrResourcesRequestService.getImmunizationResource(immunizationData.getImmunizationId(), authorizationHeader)
-                        : createNewImmunizationResource(immunizationData, patientSummaryResponse.getPatientId(), counter++);
+                        : createNewImmunizationResource(immunizationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
             } catch (Exception ex) {
                 // Log the error and fall back to creating a new Immunization resource
                 log.error("Failed to fetch Immunization resource with ID {}: {}", immunizationData.getImmunizationId(), ex.getMessage());
-                immunization = createNewImmunizationResource(immunizationData, patientSummaryResponse.getPatientId(), counter++);
+                immunization = createNewImmunizationResource(immunizationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
             }
 
             Bundle.BundleEntryComponent immunizationEntry = new Bundle.BundleEntryComponent();
@@ -53,10 +53,9 @@ public class ImmunizationLocalBundleProcessor extends AbstractBundleProcessor im
         return immunizationEntries;
     }
 
-    private Immunization createNewImmunizationResource(ImmunizationData immunizationData, String patientId, int counter) {
+    private Immunization createNewImmunizationResource(ImmunizationData immunizationData, String patientId, String patientFullName, int counter) {
         Immunization immunization = new Immunization();
-        immunization.setId("urn:uuid:" + java.util.UUID.randomUUID().toString());
-        immunization.setId(FULL_URL_BASE + "/Immunization/" + "Immunization-" + counter);
+        immunization.setId(FULL_URL_BASE + "/Immunization/" + counter);
 
         // Set profile
         immunization.getMeta().addProfile(IMMUNIZATION_PROFILE_URL);
@@ -70,7 +69,7 @@ public class ImmunizationLocalBundleProcessor extends AbstractBundleProcessor im
         }
 
         // Set patient reference
-        immunization.setPatient(new Reference("urn:uuid:" + patientId));
+        immunization.setPatient(new Reference("Patient/" + patientId).setDisplay(patientFullName));
 
         // Set occurrence date
         if (immunizationData.getDateAdministered() != null) {
@@ -79,7 +78,7 @@ public class ImmunizationLocalBundleProcessor extends AbstractBundleProcessor im
 
         // Set narrative text
         immunization.getText().setStatus(Narrative.NarrativeStatus.ADDITIONAL)
-                .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Narrative goes here</div>");
+                .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Additional Notes</div>");
 
         return immunization;
     }

@@ -5,6 +5,7 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ProcedureData
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Procedure;
 import org.hl7.fhir.r4.model.Reference;
 import org.springframework.stereotype.Service;
@@ -61,7 +62,7 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
 
     private Procedure createNewProcedureResource(ProcedureData procedureData, String patientId, String patientFullName, int counter) {
         Procedure procedure = new Procedure();
-        procedure.setId(FULL_URL_BASE + "/Procedure/" + "Procedure-" + counter);
+        procedure.setId(FULL_URL_BASE + "/Procedure/" + counter);
 
         // Add meta profile
         procedure.getMeta().addProfile(PROCEDURE_PROFILE_URL);
@@ -81,7 +82,10 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
         }
 
         // Set subject reference
-        procedure.setSubject(new Reference("Patient/" + patientId).setDisplay(patientFullName));
+        procedure.setSubject(new Reference(FULL_URL_BASE + "/Patient/" + patientId).setDisplay(patientFullName));
+
+        procedure.getText().setStatus(Narrative.NarrativeStatus.ADDITIONAL)
+                .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Additional Notes</div>");
 
         return procedure;
     }

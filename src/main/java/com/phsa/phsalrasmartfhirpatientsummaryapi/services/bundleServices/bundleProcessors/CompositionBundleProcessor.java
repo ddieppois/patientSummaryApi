@@ -85,7 +85,7 @@ public class CompositionBundleProcessor {
         addSectionForResourceType(composition, bundleEntries, "Condition", "Active Problems", SECTION_CONDITION_CODE, SECTION_CONDITION_DISPLAY);
         addSectionForResourceType(composition, bundleEntries, "Procedure", "History of Procedures", SECTION_PROCEDURE_CODE, SECTION_PROCEDURE_DISPLAY);
         addSectionForResourceType(composition, bundleEntries, "Immunization", "Immunizations", SECTION_IMMUNIZATION_CODE, SECTION_IMMUNIZATION_DISPLAY);
-        addSectionForResourceType(composition, bundleEntries, "Observation", "Social History", OBSERVATION_SOCIAL_HISTORY_CODE, OBSERVATION_SOCIAL_HISTORY_DISPLAY);
+        addSectionForResourceType(composition, bundleEntries, "Observation", "Social History", SECTION_SOCIAL_HISTORY_CODE, OBSERVATION_SOCIAL_HISTORY_DISPLAY);
     }
 
     private void addSectionForResourceType(

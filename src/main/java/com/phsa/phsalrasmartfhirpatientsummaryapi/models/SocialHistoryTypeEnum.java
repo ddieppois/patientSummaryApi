@@ -2,7 +2,8 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.models;
 
 public enum SocialHistoryTypeEnum {
     SMOKING_STATUS("72166-2", "Tobacco smoking status"),
-    ALCOHOL_USE("74013-4", "Alcohol use");
+    ALCOHOL_USE("74013-4", "Alcohol use"),
+    RISK_NOTES("N/A", "N/A");
 
     private final String code;
     private final String display;

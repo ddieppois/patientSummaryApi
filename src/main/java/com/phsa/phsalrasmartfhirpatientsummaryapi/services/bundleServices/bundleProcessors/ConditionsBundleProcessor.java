@@ -58,7 +58,7 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
 
     private Condition createNewConditionResource(ProblemData problemData, String patientId, String patientFullName, int counter) {
         Condition condition = new Condition();
-        condition.setId(FULL_URL_BASE + "/Condition/" + "Condition-" + counter + "-" + patientId);
+        condition.setId(FULL_URL_BASE + "/Condition/" + counter);
 
         // Set verification status
         condition.setVerificationStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
@@ -81,7 +81,7 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
         }
 
         // Set patient reference
-        condition.setSubject(new Reference("Patient/" + patientId).setDisplay(patientFullName));
+        condition.setSubject(new Reference(FULL_URL_BASE + "/Patient/" + patientId).setDisplay(patientFullName));
 
         return condition;
     }

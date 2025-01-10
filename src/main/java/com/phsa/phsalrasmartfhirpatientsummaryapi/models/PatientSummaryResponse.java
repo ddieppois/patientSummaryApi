@@ -22,7 +22,8 @@ public class PatientSummaryResponse {
     private List<ProblemData> problemData;
     private OrganizationData organizationData;
     private List<SocialHistoryData> socialHistoryData;
-    private List<FamilyHistoryData> familyHistoryData;
+    private String familyHistoryData;
+    private String advancedDirectivesData;
     private List<CurrentClinicalStatusData> currentClinicalStatusData;
 
     public PatientSummaryResponse(String patientId) {
