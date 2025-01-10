@@ -1,5 +1,6 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
 
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.AdditionalNoteBundleSection;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.text.StringEscapeUtils;
 import org.hl7.fhir.r4.model.*;
@@ -19,9 +20,11 @@ public class CompositionBundleProcessor {
     protected String FULL_URL_BASE;
 
     public List<Bundle.BundleEntryComponent> processBundleResource(
-            List<Bundle.BundleEntryComponent> bundleEntries, String bundleId) {
+            List<Bundle.BundleEntryComponent> bundleEntries,
+            AdditionalNoteBundleSection additionalNoteBundleSection,
+            String bundleId) {
         // Create the Composition resource
-        Composition composition = createCompositionResource(bundleEntries, bundleId);
+        Composition composition = createCompositionResource(bundleEntries, bundleId, additionalNoteBundleSection);
 
         Bundle.BundleEntryComponent compositionEntry = new Bundle.BundleEntryComponent()
                 .setResource(composition)
@@ -31,7 +34,7 @@ public class CompositionBundleProcessor {
     }
 
     private Composition createCompositionResource(
-            List<Bundle.BundleEntryComponent> bundleEntries, String bundleId) {
+            List<Bundle.BundleEntryComponent> bundleEntries, String bundleId, AdditionalNoteBundleSection additionalNoteBundleSection) {
         Composition composition = new Composition();
         composition.setId(bundleId);
 
@@ -74,18 +77,20 @@ public class CompositionBundleProcessor {
                         () -> log.warn("Organization resource is missing from the bundle."));
 
         // Add sections dynamically based on resource types in the bundle
-        addSections(composition, bundleEntries);
+        addSections(composition, bundleEntries, additionalNoteBundleSection);
 
         return composition;
     }
 
-    private void addSections(Composition composition, List<Bundle.BundleEntryComponent> bundleEntries) {
+    private void addSections(Composition composition, List<Bundle.BundleEntryComponent> bundleEntries, AdditionalNoteBundleSection additionalNoteBundleSection) {
         addSectionForResourceType(composition, bundleEntries, "MedicationStatement", "Medications", SECTION_MEDICATION_CODE, SECTION_MEDICATION_DISPLAY);
         addSectionForResourceType(composition, bundleEntries, "AllergyIntolerance", "Allergies and Intolerances", SECTION_ALLERGY_INTOLERANCE_CODE, SECTION_ALLERGY_INTOLERANCE_DISPLAY);
         addSectionForResourceType(composition, bundleEntries, "Condition", "Active Problems", SECTION_CONDITION_CODE, SECTION_CONDITION_DISPLAY);
         addSectionForResourceType(composition, bundleEntries, "Procedure", "History of Procedures", SECTION_PROCEDURE_CODE, SECTION_PROCEDURE_DISPLAY);
         addSectionForResourceType(composition, bundleEntries, "Immunization", "Immunizations", SECTION_IMMUNIZATION_CODE, SECTION_IMMUNIZATION_DISPLAY);
         addSectionForResourceType(composition, bundleEntries, "Observation", "Social History", SECTION_SOCIAL_HISTORY_CODE, OBSERVATION_SOCIAL_HISTORY_DISPLAY);
+        addSection(composition, "Family History", SECTION_FAMILY_HISTORY_CODE, SECTION_FAMILY_HISTORY_DISPLAY, additionalNoteBundleSection.getFamilyHistoryNote());
+        addSection(composition, "Advanced Directives", SECTION_ADVANCED_DIRECTIVES_CODE, SECTION_ADVANCED_DIRECTIVES_DISPLAY, additionalNoteBundleSection.getAdvancedDirectivesNote());
     }
 
     private void addSectionForResourceType(
@@ -115,6 +120,25 @@ public class CompositionBundleProcessor {
 
             composition.addSection(section);
         }
+    }
+
+    private void addSection(Composition composition, String title, String code, String display, String note) {
+        Composition.SectionComponent section = createSection(title, code, display);
+
+        // Escape the title to ensure XHTML compliance
+        String escapedNote = StringEscapeUtils.escapeHtml4(note);
+
+        // Generate valid XHTML for the narrative
+        Narrative narrative = new Narrative();
+        narrative.setStatus(Narrative.NarrativeStatus.GENERATED);
+        narrative.setDivAsString(
+                "<div xmlns=\"http://www.w3.org/1999/xhtml\">" +
+                        "<p>" + escapedNote + " </p>" +
+                        "</div>"
+        );
+        section.setText(narrative);
+
+        composition.addSection(section);
     }
 
     private Composition.SectionComponent createSection(String title, String code, String display) {
