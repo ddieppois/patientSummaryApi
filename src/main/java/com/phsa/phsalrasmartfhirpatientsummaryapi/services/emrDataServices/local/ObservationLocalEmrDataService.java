@@ -61,7 +61,7 @@ public class ObservationLocalEmrDataService extends AbstractEmrDataService imple
 
             // Initialize lists
             List<SocialHistoryData> socialHistoryList = new ArrayList<>();
-            List<FamilyHistoryData> familyHistoryList = new ArrayList<>();
+            List<String> familyHistoryList = new ArrayList<>();
             List<CurrentClinicalStatusData> clinicalStatusList = new ArrayList<>();
 
             if (entries.isArray()) {
@@ -105,10 +105,7 @@ public class ObservationLocalEmrDataService extends AbstractEmrDataService imple
 
                     // Map Family History
                     if ("54117-3".equals(loincCode)) { // Family history of disease
-                        FamilyHistoryData familyHistoryData = new FamilyHistoryData();
-                        familyHistoryData.setObservationId(observationId);
-                        familyHistoryData.setNote(valueString);
-                        familyHistoryList.add(familyHistoryData);
+                        familyHistoryList.add(valueString);
                     }
 
                     // Map Current Clinical Status
@@ -123,7 +120,7 @@ public class ObservationLocalEmrDataService extends AbstractEmrDataService imple
 
             // Set mapped data into the PatientSummaryResponse
             patientSummaryResponse.setSocialHistoryData(socialHistoryList);
-            patientSummaryResponse.setFamilyHistoryData(familyHistoryList);
+            patientSummaryResponse.setFamilyHistoryData(String.join(" ", familyHistoryList));
             patientSummaryResponse.setCurrentClinicalStatusData(clinicalStatusList);
 
         } catch (Exception e) {

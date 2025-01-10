@@ -54,8 +54,12 @@ public class ObservationBundleProcessor extends AbstractBundleProcessor implemen
         Observation observation = new Observation();
         observation.setId(FULL_URL_BASE + "/Observation/" + counter);
 
-        // Set meta profile
-        observation.getMeta().addProfile(OBSERVATION_PROFILE_URL);
+        // Set meta profile based on the social history type
+        if (socialHistoryData.getSocialHistoryType() == SocialHistoryTypeEnum.SMOKING_STATUS) {
+            observation.getMeta().addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/observation-tobaccouse-ca-ps");
+        } else if (socialHistoryData.getSocialHistoryType() == SocialHistoryTypeEnum.ALCOHOL_USE) {
+            observation.getMeta().addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/observation-alcoholuse-ca-ps");
+        }
 
         // Set status
         observation.setStatus(Observation.ObservationStatus.FINAL);
@@ -86,7 +90,7 @@ public class ObservationBundleProcessor extends AbstractBundleProcessor implemen
             observation.addNote().setText(socialHistoryData.getNote());
         }
 
-//        // Set narrative text
+        // Set narrative text
         observation.getText().setStatus(Narrative.NarrativeStatus.ADDITIONAL)
                 .setDivAsString("<div xmlns=\"http://www.w3.org/1999/xhtml\">Narrative goes here</div>");
 
