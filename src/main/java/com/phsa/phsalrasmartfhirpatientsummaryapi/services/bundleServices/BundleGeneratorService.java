@@ -1,6 +1,10 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices;
 
 import ca.uhn.fhir.context.FhirContext;
+import ca.uhn.fhir.validation.FhirValidator;
+import ca.uhn.fhir.validation.ValidationOptions;
+import ca.uhn.fhir.validation.ValidationResult;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.AdditionalNoteBundleSection;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors.*;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +33,7 @@ public class BundleGeneratorService {
     private final ObservationBundleProcessor observationBundleProcessor;
     private final OrganizationBundleProcessor organizationBundleProcessor;
     private final ProceduresBundleProcessor proceduresBundleProcessor;
-//    private final ImmunizationBundleProcessor immunizationBundleProcessor;
+    //    private final ImmunizationBundleProcessor immunizationBundleProcessor;
     private final ImmunizationLocalBundleProcessor immunizationBundleProcessor;
     private final BinaryBundleProcessor binaryBundleProcessor;
 
@@ -126,7 +130,8 @@ public class BundleGeneratorService {
         bundleEntries.addAll(allergyIntoleranceBundleProcessor.processBundleResource(response, authorizationHeader));
         bundleEntries.addAll(immunizationBundleProcessor.processBundleResource(response, phsaAuthorizationHeader));
 
-        bundleEntries.addAll(0, compositionBundleProcessor.processBundleResource(bundleEntries, bundle.getId()));
+        AdditionalNoteBundleSection additionalNoteBundleSection = new AdditionalNoteBundleSection(response.getFamilyHistoryData(), response.getAdvancedDirectivesData());
+        bundleEntries.addAll(0, compositionBundleProcessor.processBundleResource(bundleEntries, additionalNoteBundleSection, bundle.getId()));
 
         // Set the updated entries in the bundle
         bundle.setEntry(bundleEntries);
@@ -134,10 +139,24 @@ public class BundleGeneratorService {
         return bundle;
     }
 
-    private void validateBundle(Bundle bundle) {
+    public void validateBundle(Bundle bundle) {
         log.info("Validating FHIR Bundle...");
-        // Placeholder: Add validation logic here if required in the future
-        // Currently, this method just logs the validation step
-        log.info("FHIR Bundle validation is currently a placeholder.");
+
+        // Create a FHIR Validator
+        FhirValidator validator = fhirContext.newValidator();
+
+        // Add validation options for specific profile
+        ValidationOptions options = new ValidationOptions()
+                .addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/bundle-ca-ps|2.0.0-DFT-Ballot");
+
+        ValidationResult result = validator.validateWithResult(bundle, options);
+
+        if (result.isSuccessful()) {
+            log.info("FHIR Bundle validation passed successfully.");
+        } else {
+            log.error("FHIR Bundle validation failed:");
+            result.getMessages().forEach(message ->
+                    log.error(" - {}: {}", message.getSeverity(), message.getMessage()));
+        }
     }
 }

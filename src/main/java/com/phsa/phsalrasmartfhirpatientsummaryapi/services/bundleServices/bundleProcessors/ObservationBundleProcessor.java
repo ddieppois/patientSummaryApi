@@ -8,6 +8,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -89,6 +92,15 @@ public class ObservationBundleProcessor extends AbstractBundleProcessor implemen
         if (socialHistoryData.getNote() != null && !socialHistoryData.getNote().isEmpty()) {
             observation.addNote().setText(socialHistoryData.getNote());
         }
+
+        // Set the text as valueString
+        if (socialHistoryData.getText() != null && !socialHistoryData.getText().isEmpty()) {
+            observation.setValue(new StringType(socialHistoryData.getText()));
+        }
+
+        // Set effective date with timezone
+        ZonedDateTime now = ZonedDateTime.now();
+        observation.setEffective(new DateTimeType(now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)));
 
         // Set narrative text
         observation.getText().setStatus(Narrative.NarrativeStatus.ADDITIONAL)

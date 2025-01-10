@@ -32,16 +32,10 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
 
         for (ProblemData problemData : problemDataList) {
             Condition condition;
-            try {
-                // Attempt to retrieve the existing condition from the FHIR server
-                condition = (problemData.getConditionId() != null && !problemData.getConditionId().isEmpty())
-                        ? emrResourcesRequestService.getConditionResource(problemData.getConditionId(), authorizationHeader)
-                        : createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
-            } catch (Exception ex) {
-                // Log the error and fall back to creating a new Condition resource
-                log.error("Failed to fetch Condition resource with ID {}: {}", problemData.getConditionId(), ex.getMessage());
-                condition = createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
-            }
+            // Attempt to retrieve the existing condition from the FHIR server
+            condition = (problemData.getConditionId() != null && !problemData.getConditionId().isEmpty())
+                    ? createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), problemData.getConditionId())
+                    : createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), "Cd-" + counter++);
 
             updateConditionActiveStatus(condition, problemData.isActive());
             updateConditionNoteField(condition, problemData.getNote());
@@ -56,7 +50,7 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
         return conditionEntries;
     }
 
-    private Condition createNewConditionResource(ProblemData problemData, String patientId, String patientFullName, int counter) {
+    private Condition createNewConditionResource(ProblemData problemData, String patientId, String patientFullName, String counter) {
         Condition condition = new Condition();
         condition.setId(FULL_URL_BASE + "/Condition/" + counter);
 

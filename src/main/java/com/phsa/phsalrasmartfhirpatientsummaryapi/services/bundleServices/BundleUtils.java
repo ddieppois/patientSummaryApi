@@ -71,6 +71,12 @@ public class BundleUtils {
     public static final String SECTION_ALLERGY_INTOLERANCE_CODE = "48765-2";
     public static final String SECTION_ALLERGY_INTOLERANCE_DISPLAY = "Allergies and Adverse Reactions";
 
+    public static final String SECTION_ADVANCED_DIRECTIVES_CODE = "42348-3";
+    public static final String SECTION_ADVANCED_DIRECTIVES_DISPLAY = "Advanced Directives";
+
+    public static final String SECTION_FAMILY_HISTORY_CODE = "10157-6";
+    public static final String SECTION_FAMILY_HISTORY_DISPLAY = "Family History";
+
     // Observation resource-related constants
     public static final String OBSERVATION_CATEGORY_URL = "http://terminology.hl7.org/CodeSystem/observation-category";
     public static final String OBSERVATION_SOCIAL_HISTORY_CODE = "social-history";

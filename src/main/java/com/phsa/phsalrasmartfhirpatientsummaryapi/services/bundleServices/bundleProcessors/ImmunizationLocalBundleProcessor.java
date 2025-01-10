@@ -32,16 +32,10 @@ public class ImmunizationLocalBundleProcessor extends AbstractBundleProcessor im
 
         for (ImmunizationData immunizationData : immunizationDataList) {
             Immunization immunization;
-            try {
-                // Attempt to retrieve the existing immunization from the FHIR server
-                immunization = (immunizationData.getImmunizationId() != null && !immunizationData.getImmunizationId().isEmpty())
-                        ? emrResourcesRequestService.getImmunizationResource(immunizationData.getImmunizationId(), authorizationHeader)
-                        : createNewImmunizationResource(immunizationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
-            } catch (Exception ex) {
-                // Log the error and fall back to creating a new Immunization resource
-                log.error("Failed to fetch Immunization resource with ID {}: {}", immunizationData.getImmunizationId(), ex.getMessage());
-                immunization = createNewImmunizationResource(immunizationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
-            }
+            // Attempt to retrieve the existing immunization from the FHIR server
+            immunization = (immunizationData.getImmunizationId() != null && !immunizationData.getImmunizationId().isEmpty())
+                    ? createNewImmunizationResource(immunizationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), immunizationData.getImmunizationId())
+                    : createNewImmunizationResource(immunizationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), "Imm-" + counter++);
 
             Bundle.BundleEntryComponent immunizationEntry = new Bundle.BundleEntryComponent();
             immunizationEntry.setResource(immunization);
@@ -53,7 +47,7 @@ public class ImmunizationLocalBundleProcessor extends AbstractBundleProcessor im
         return immunizationEntries;
     }
 
-    private Immunization createNewImmunizationResource(ImmunizationData immunizationData, String patientId, String patientFullName, int counter) {
+    private Immunization createNewImmunizationResource(ImmunizationData immunizationData, String patientId, String patientFullName, String counter) {
         Immunization immunization = new Immunization();
         immunization.setId(FULL_URL_BASE + "/Immunization/" + counter);
 

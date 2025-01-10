@@ -39,14 +39,9 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
             }
 
             Procedure procedure;
-            try {
-                procedure = (procedureData.getProcedureId() != null && !procedureData.getProcedureId().isEmpty())
-                        ? emrResourcesRequestService.getProcedureResource(procedureData.getProcedureId(), authorizationHeader)
-                        : createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
-            } catch (Exception ex) {
-                log.error("Failed to fetch Procedure resource with ID {}: {}", procedureData.getProcedureId(), ex.getMessage());
-                procedure = createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
-            }
+            procedure = (procedureData.getProcedureId() != null && !procedureData.getProcedureId().isEmpty())
+                    ? createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), procedureData.getProcedureId())
+                    : createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), "PRC-" + counter++);
 
             if (procedureData.getNote() != null && !procedureData.getNote().isEmpty()) {
                 updateProcedureNoteField(procedure, procedureData.getNote());
@@ -60,7 +55,7 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
         return procedureEntries;
     }
 
-    private Procedure createNewProcedureResource(ProcedureData procedureData, String patientId, String patientFullName, int counter) {
+    private Procedure createNewProcedureResource(ProcedureData procedureData, String patientId, String patientFullName, String counter) {
         Procedure procedure = new Procedure();
         procedure.setId(FULL_URL_BASE + "/Procedure/" + counter);
 

@@ -41,19 +41,10 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
             }
 
             MedicationStatement medicationStatement;
-            try {
-                // Try to fetch the MedicationStatement from the FHIR server
-                medicationStatement = (medicationData.getMedicationId() != null && !medicationData.getMedicationId().isEmpty())
-                        ? emrResourcesRequestService.getMedicationStatementResource(medicationData.getMedicationId(), authorizationHeader)
-                        : createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
-            } catch (Exception ex) {
-                // Log the error and create a new MedicationStatement as fallback
-                log.error("Failed to fetch MedicationStatement resource with ID {}: {}", medicationData.getMedicationId(), ex.getMessage());
-                medicationStatement = createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
-            }
-
-            // Remove contained node if present
-            removeContainedNode(medicationStatement);
+            // Try to fetch the MedicationStatement from the FHIR server
+            medicationStatement = (medicationData.getMedicationId() != null && !medicationData.getMedicationId().isEmpty())
+                    ? createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), medicationData.getMedicationId())
+                    : createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), "MS-" + counter++);
 
             Bundle.BundleEntryComponent medicationEntry = new Bundle.BundleEntryComponent();
             medicationEntry.setResource(medicationStatement);
@@ -65,7 +56,7 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
         return medicationEntries;
     }
 
-    private MedicationStatement createNewMedicationStatement(MedicationStatementData medicationData, String patientId, String patientFullName, int counter) {
+    private MedicationStatement createNewMedicationStatement(MedicationStatementData medicationData, String patientId, String patientFullName, String counter) {
         MedicationStatement medicationStatement = new MedicationStatement();
         medicationStatement.setId(FULL_URL_BASE + "/MedicationStatement/" + counter);
         medicationStatement.getMeta().addProfile(MEDICATION_STATEMENT_PROFILE_URL);
@@ -105,11 +96,5 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
         }
 
         medicationStatement.addDosage(dosage);
-    }
-
-    private void removeContainedNode(MedicationStatement medicationStatement) {
-        if (medicationStatement.hasContained()) {
-            medicationStatement.getContained().clear();
-        }
     }
 }

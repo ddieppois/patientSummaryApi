@@ -32,16 +32,10 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
 
         for (AllergiesIntoleranceData allergyData : allergyDataList) {
             AllergyIntolerance allergyIntolerance;
-            try {
-                // Fetch existing AllergyIntolerance resource from FHIR server
-                allergyIntolerance = allergyData.getId() != null && !allergyData.getId().isEmpty()
-                        ? createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), allergyData.getId())
-                        : createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), String.valueOf("AI-" + counter++));
-            } catch (Exception ex) {
-                // Log the error and create a new AllergyIntolerance as fallback
-                log.error("Failed to fetch AllergyIntolerance resource with ID {}: {}", allergyData.getId(), ex.getMessage());
-                allergyIntolerance = createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), String.valueOf(counter++));
-            }
+            // Fetch existing AllergyIntolerance resource from FHIR server
+            allergyIntolerance = allergyData.getId() != null && !allergyData.getId().isEmpty()
+                    ? createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), allergyData.getId())
+                    : createNewAllergyIntolerance(new AllergyIntolerance(), allergyData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), "AI-" + counter++);
 
             Bundle.BundleEntryComponent allergyEntry = new Bundle.BundleEntryComponent();
             allergyEntry.setResource(allergyIntolerance);

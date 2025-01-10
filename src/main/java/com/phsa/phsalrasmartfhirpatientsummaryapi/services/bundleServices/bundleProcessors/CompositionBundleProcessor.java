@@ -16,6 +16,7 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 @Service
 @Slf4j
 public class CompositionBundleProcessor {
+
     @Value("${emr.fhir.server.base.url}")
     protected String FULL_URL_BASE;
 
@@ -83,26 +84,26 @@ public class CompositionBundleProcessor {
     }
 
     private void addSections(Composition composition, List<Bundle.BundleEntryComponent> bundleEntries, AdditionalNoteBundleSection additionalNoteBundleSection) {
-        addSectionForResourceType(composition, bundleEntries, "MedicationStatement", "Medications", SECTION_MEDICATION_CODE, SECTION_MEDICATION_DISPLAY);
-        addSectionForResourceType(composition, bundleEntries, "AllergyIntolerance", "Allergies and Intolerances", SECTION_ALLERGY_INTOLERANCE_CODE, SECTION_ALLERGY_INTOLERANCE_DISPLAY);
-        addSectionForResourceType(composition, bundleEntries, "Condition", "Active Problems", SECTION_CONDITION_CODE, SECTION_CONDITION_DISPLAY);
-        addSectionForResourceType(composition, bundleEntries, "Procedure", "History of Procedures", SECTION_PROCEDURE_CODE, SECTION_PROCEDURE_DISPLAY);
-        addSectionForResourceType(composition, bundleEntries, "Immunization", "Immunizations", SECTION_IMMUNIZATION_CODE, SECTION_IMMUNIZATION_DISPLAY);
-        addSectionForResourceType(composition, bundleEntries, "Observation", "Social History", SECTION_SOCIAL_HISTORY_CODE, OBSERVATION_SOCIAL_HISTORY_DISPLAY);
-        addSection(composition, "Family History", SECTION_FAMILY_HISTORY_CODE, SECTION_FAMILY_HISTORY_DISPLAY, additionalNoteBundleSection.getFamilyHistoryNote());
-        addSection(composition, "Advanced Directives", SECTION_ADVANCED_DIRECTIVES_CODE, SECTION_ADVANCED_DIRECTIVES_DISPLAY, additionalNoteBundleSection.getAdvancedDirectivesNote());
+        addSectionForResourceType(composition, bundleEntries, "MedicationStatement", "Medications", SECTION_MEDICATION_CODE);
+        addSectionForResourceType(composition, bundleEntries, "AllergyIntolerance", "Allergies and Intolerances", SECTION_ALLERGY_INTOLERANCE_CODE);
+        addSectionForResourceType(composition, bundleEntries, "Condition", "Active Problems", SECTION_CONDITION_CODE);
+        addSectionForResourceType(composition, bundleEntries, "Procedure", "History of Procedures", SECTION_PROCEDURE_CODE);
+        addSectionForResourceType(composition, bundleEntries, "Immunization", "Immunizations", SECTION_IMMUNIZATION_CODE);
+        addSectionForResourceType(composition, bundleEntries, "Observation", "Social History", SECTION_SOCIAL_HISTORY_CODE);
+        addSection(composition, "Family History", SECTION_FAMILY_HISTORY_CODE, additionalNoteBundleSection.getFamilyHistoryNote());
+        addSection(composition, "Advanced Directives", SECTION_ADVANCED_DIRECTIVES_CODE, additionalNoteBundleSection.getAdvancedDirectivesNote());
     }
 
     private void addSectionForResourceType(
             Composition composition, List<Bundle.BundleEntryComponent> bundleEntries,
-            String resourceType, String title, String code, String display) {
+            String resourceType, String title, String code) {
         List<Reference> references = bundleEntries.stream()
                 .filter(entry -> resourceType.equals(entry.getResource().fhirType()))
                 .map(entry -> new Reference(entry.getFullUrl()))
                 .collect(Collectors.toList());
 
         if (!references.isEmpty()) {
-            Composition.SectionComponent section = createSection(title, code, display);
+            Composition.SectionComponent section = createSection(title, code);
             section.setEntry(references);
 
             // Escape the title to ensure XHTML compliance
@@ -122,8 +123,8 @@ public class CompositionBundleProcessor {
         }
     }
 
-    private void addSection(Composition composition, String title, String code, String display, String note) {
-        Composition.SectionComponent section = createSection(title, code, display);
+    private void addSection(Composition composition, String title, String code, String note) {
+        Composition.SectionComponent section = createSection(title, code);
 
         // Escape the title to ensure XHTML compliance
         String escapedNote = StringEscapeUtils.escapeHtml4(note);
@@ -141,11 +142,11 @@ public class CompositionBundleProcessor {
         composition.addSection(section);
     }
 
-    private Composition.SectionComponent createSection(String title, String code, String display) {
+    private Composition.SectionComponent createSection(String title, String code) {
         Composition.SectionComponent section = new Composition.SectionComponent();
         section.setTitle(title);
         section.setCode(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
-                new Coding(COMPOSITION_TYPE_SYSTEM, code, display)));
+                new Coding(COMPOSITION_TYPE_SYSTEM, code, null))); // Remove display
         return section;
     }
 }
