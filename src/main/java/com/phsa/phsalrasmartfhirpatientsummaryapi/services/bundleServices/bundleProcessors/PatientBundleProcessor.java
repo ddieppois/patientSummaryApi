@@ -118,7 +118,7 @@ public class PatientBundleProcessor extends AbstractBundleProcessor implements B
         // Create patient entry for the bundle
         Bundle.BundleEntryComponent patientEntry = new Bundle.BundleEntryComponent()
                 .setResource(patient)
-                .setFullUrl(FULL_URL_BASE + "Patient/" + demographicData.getPatientId());
+                .setFullUrl(FULL_URL_BASE + "/Patient/" + demographicData.getPatientId());
 
         return List.of(patientEntry);
     }

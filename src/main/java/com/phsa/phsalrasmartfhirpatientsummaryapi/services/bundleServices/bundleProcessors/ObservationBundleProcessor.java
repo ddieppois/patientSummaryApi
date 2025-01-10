@@ -10,8 +10,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
-
 @Slf4j
 @Service
 public class ObservationBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
@@ -39,11 +37,11 @@ public class ObservationBundleProcessor extends AbstractBundleProcessor implemen
 
     private Bundle.BundleEntryComponent createObservationEntry(Observation observation) {
         // Generate the full URL for the Observation resource
-        String fullUrl = FULL_URL_BASE + "Observation/" + observation.getId();
+//        String fullUrl = FULL_URL_BASE + "Observation/" + observation.getId();
 
         // Create the bundle entry
         return new Bundle.BundleEntryComponent()
-                .setFullUrl(fullUrl)
+                .setFullUrl(observation.getId())
                 .setResource(observation);
     }
 }

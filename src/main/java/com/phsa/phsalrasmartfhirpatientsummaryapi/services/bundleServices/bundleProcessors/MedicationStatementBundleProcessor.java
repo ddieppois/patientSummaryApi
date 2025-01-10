@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.MEDICATION_STATEMENT_PROFILE_URL;
 
 @Slf4j
@@ -58,7 +57,7 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
 
             Bundle.BundleEntryComponent medicationEntry = new Bundle.BundleEntryComponent();
             medicationEntry.setResource(medicationStatement);
-            medicationEntry.setFullUrl(FULL_URL_BASE + "MedicationStatement/" + (medicationStatement.getId() != null ? medicationStatement.getId() : "new"));
+            medicationEntry.setFullUrl(medicationStatement.getId());
 
             medicationEntries.add(medicationEntry);
         }
@@ -68,7 +67,7 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
 
     private MedicationStatement createNewMedicationStatement(MedicationStatementData medicationData, String patientId, String patientFullName, int counter) {
         MedicationStatement medicationStatement = new MedicationStatement();
-        medicationStatement.setId("MedicationStatement-" + counter + "-" + patientId);
+        medicationStatement.setId(FULL_URL_BASE + "/MedicationStatement/" + "MedicationStatement-" + counter);
         medicationStatement.getMeta().addProfile(MEDICATION_STATEMENT_PROFILE_URL);
 
         medicationStatement.setStatus(MedicationStatement.MedicationStatementStatus.ACTIVE);

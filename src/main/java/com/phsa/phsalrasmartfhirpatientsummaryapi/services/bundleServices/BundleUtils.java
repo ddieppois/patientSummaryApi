@@ -58,7 +58,7 @@ public class BundleUtils {
     public static final String BUNDLE_TITLE = "PatientSummary";
 
     // Section LOINC codes for Composition
-    public static final String SECTION_CONDITION_CODE = "11348-0";
+    public static final String SECTION_CONDITION_CODE = "11450-4";
     public static final String SECTION_CONDITION_DISPLAY = "History of Problems";
 
     public static final String SECTION_PROCEDURE_CODE = "47519-4";
@@ -85,6 +85,4 @@ public class BundleUtils {
     public static final int DEFAULT_HOME_PHONE_RANK = 2;
     public static final int DEFAULT_MOBILE_PHONE_RANK = 1;
 
-    // Full URL base for resources
-    public static final String FULL_URL_BASE = "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/";
 }

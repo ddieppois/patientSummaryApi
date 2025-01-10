@@ -2,11 +2,8 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.text.StringEscapeUtils;
-import org.hl7.fhir.r4.model.Bundle;
-import org.hl7.fhir.r4.model.Coding;
-import org.hl7.fhir.r4.model.Composition;
-import org.hl7.fhir.r4.model.Narrative;
-import org.hl7.fhir.r4.model.Reference;
+import org.hl7.fhir.r4.model.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -18,18 +15,18 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 @Service
 @Slf4j
 public class CompositionBundleProcessor {
+    @Value("${emr.fhir.server.base.url}")
+    protected String FULL_URL_BASE;
 
     public List<Bundle.BundleEntryComponent> processBundleResource(
             List<Bundle.BundleEntryComponent> bundleEntries, String bundleId) {
         // Create the Composition resource
         Composition composition = createCompositionResource(bundleEntries, bundleId);
 
-        // Add the Composition resource as the first entry
         Bundle.BundleEntryComponent compositionEntry = new Bundle.BundleEntryComponent()
                 .setResource(composition)
                 .setFullUrl(FULL_URL_BASE + "Composition/" + composition.getId());
 
-        // Prepend the Composition entry to the existing entries
         return List.of(compositionEntry);
     }
 
@@ -83,13 +80,12 @@ public class CompositionBundleProcessor {
     }
 
     private void addSections(Composition composition, List<Bundle.BundleEntryComponent> bundleEntries) {
-        addSectionForResourceType(composition, bundleEntries, "Condition", "Conditions", SECTION_CONDITION_CODE, SECTION_CONDITION_DISPLAY);
-        addSectionForResourceType(composition, bundleEntries, "Procedure", "Procedures", SECTION_PROCEDURE_CODE, SECTION_PROCEDURE_DISPLAY);
         addSectionForResourceType(composition, bundleEntries, "MedicationStatement", "Medications", SECTION_MEDICATION_CODE, SECTION_MEDICATION_DISPLAY);
+        addSectionForResourceType(composition, bundleEntries, "AllergyIntolerance", "Allergies and Intolerances", SECTION_ALLERGY_INTOLERANCE_CODE, SECTION_ALLERGY_INTOLERANCE_DISPLAY);
+        addSectionForResourceType(composition, bundleEntries, "Condition", "Active Problems", SECTION_CONDITION_CODE, SECTION_CONDITION_DISPLAY);
+        addSectionForResourceType(composition, bundleEntries, "Procedure", "History of Procedures", SECTION_PROCEDURE_CODE, SECTION_PROCEDURE_DISPLAY);
         addSectionForResourceType(composition, bundleEntries, "Immunization", "Immunizations", SECTION_IMMUNIZATION_CODE, SECTION_IMMUNIZATION_DISPLAY);
-        addSectionForResourceType(composition, bundleEntries, "AllergyIntolerance", "Allergies & Intolerances", SECTION_ALLERGY_INTOLERANCE_CODE, SECTION_ALLERGY_INTOLERANCE_DISPLAY);
-        addSectionForResourceType(composition, bundleEntries, "Observation", "Observations", OBSERVATION_SOCIAL_HISTORY_CODE, OBSERVATION_SOCIAL_HISTORY_DISPLAY);
-        addSectionForResourceType(composition, bundleEntries, "Binary", "Patient Summary PDF", SECTION_BINARY_CODE, SECTION_BINARY_DISPLAY);
+        addSectionForResourceType(composition, bundleEntries, "Observation", "Social History", OBSERVATION_SOCIAL_HISTORY_CODE, OBSERVATION_SOCIAL_HISTORY_DISPLAY);
     }
 
     private void addSectionForResourceType(

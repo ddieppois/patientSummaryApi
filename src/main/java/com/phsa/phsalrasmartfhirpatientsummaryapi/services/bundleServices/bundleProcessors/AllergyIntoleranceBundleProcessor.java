@@ -48,7 +48,7 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
 
             Bundle.BundleEntryComponent allergyEntry = new Bundle.BundleEntryComponent();
             allergyEntry.setResource(allergyIntolerance);
-            allergyEntry.setFullUrl(FULL_URL_BASE + "AllergyIntolerance/" + (allergyIntolerance.getId() != null ? allergyIntolerance.getId() : "new"));
+            allergyEntry.setFullUrl(allergyIntolerance.getId());
 
             allergyEntries.add(allergyEntry);
         }
@@ -58,7 +58,7 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
 
     private AllergyIntolerance createNewAllergyIntolerance(AllergyIntolerance allergyIntolerance, AllergiesIntoleranceData allergyData, String patientId, String patientFullName, int counter) {
         allergyIntolerance.getMeta().addProfile(ALLERGY_INTOLERANCE_PROFILE_URL);
-        allergyIntolerance.setId("AllergyIntolerance-" + counter + "-" + patientId);
+        allergyIntolerance.setId(FULL_URL_BASE + "/AllergyIntolerance/" + "AllergyIntolerance-" + counter);
 
         allergyIntolerance.setClinicalStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
                 new Coding(ALLERGY_INTOLERANCE_CLINICAL_STATUS_SYSTEM, "active", "Active")

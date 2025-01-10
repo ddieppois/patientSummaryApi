@@ -3,17 +3,13 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.OrganizationData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
-import org.hl7.fhir.r4.model.Bundle;
-import org.hl7.fhir.r4.model.ContactPoint;
-import org.hl7.fhir.r4.model.Organization;
-import org.hl7.fhir.r4.model.Address;
-import org.hl7.fhir.r4.model.Coding;
-import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.ORGANIZATION_PROFILE_URL;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.ORGANIZATION_TYPE_SYSTEM;
 
 @Service
 public class OrganizationBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
@@ -79,7 +75,7 @@ public class OrganizationBundleProcessor extends AbstractBundleProcessor impleme
         // Create organization bundle entry
         Bundle.BundleEntryComponent organizationEntry = new Bundle.BundleEntryComponent()
                 .setResource(organization)
-                .setFullUrl(FULL_URL_BASE + "Organization/" + organizationData.getOrganizationId());
+                .setFullUrl(FULL_URL_BASE + "/Organization/" + organizationData.getOrganizationId());
 
         return List.of(organizationEntry);
     }

@@ -142,6 +142,18 @@ public class EmrResourcesRequestService {
         );
     }
 
+    public Immunization getImmunizationResource(String immunizationId, String authorizationHeader) {
+        return executeWithExceptionHandling(
+                () -> getFhirClient(authorizationHeader)
+                        .read()
+                        .resource(Immunization.class)
+                        .withId(immunizationId)
+                        .execute(),
+                immunizationId,
+                "Immunization"
+        );
+    }
+
     public List<MedicationStatement> getMedicationStatementsForPatient(String patientId, String authorizationHeader) {
         return executeWithExceptionHandling(
                 () -> getFhirClient(authorizationHeader)

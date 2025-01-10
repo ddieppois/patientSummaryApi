@@ -4,20 +4,14 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PractitionerData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ValueSetData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
-import org.hl7.fhir.r4.model.Bundle;
-import org.hl7.fhir.r4.model.Coding;
-import org.hl7.fhir.r4.model.ContactPoint;
-import org.hl7.fhir.r4.model.Identifier;
-import org.hl7.fhir.r4.model.Practitioner;
+import org.hl7.fhir.r4.model.*;
 import org.hl7.fhir.r4.model.Practitioner.PractitionerQualificationComponent;
-import org.hl7.fhir.r4.model.CodeableConcept;
-import org.hl7.fhir.r4.model.HumanName;
-import org.hl7.fhir.r4.model.Address;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.PRACTITIONER_IDENTIFIER_SYSTEM;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.PRACTITIONER_PROFILE_URL;
 
 @Service
 public class PractitionerBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
@@ -84,7 +78,7 @@ public class PractitionerBundleProcessor extends AbstractBundleProcessor impleme
         // Create practitioner bundle entry
         Bundle.BundleEntryComponent practitionerEntry = new Bundle.BundleEntryComponent()
                 .setResource(practitioner)
-                .setFullUrl(FULL_URL_BASE + "Practitioner/" + practitionerData.getPractitionerId());
+                .setFullUrl(FULL_URL_BASE + "/Practitioner/" + practitionerData.getPractitionerId());
 
         return List.of(practitionerEntry);
     }

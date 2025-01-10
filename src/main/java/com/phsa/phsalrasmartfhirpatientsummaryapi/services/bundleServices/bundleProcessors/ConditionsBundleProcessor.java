@@ -4,10 +4,7 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ProblemData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.r4.model.Bundle;
-import org.hl7.fhir.r4.model.Coding;
-import org.hl7.fhir.r4.model.Condition;
-import org.hl7.fhir.r4.model.Reference;
+import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -51,7 +48,7 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
 
             Bundle.BundleEntryComponent conditionEntry = new Bundle.BundleEntryComponent();
             conditionEntry.setResource(condition);
-            conditionEntry.setFullUrl(FULL_URL_BASE + "Condition/" + (condition.getId() != null ? condition.getId() : "new"));
+            conditionEntry.setFullUrl(condition.getId());
 
             conditionEntries.add(conditionEntry);
         }
@@ -61,7 +58,7 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
 
     private Condition createNewConditionResource(ProblemData problemData, String patientId, String patientFullName, int counter) {
         Condition condition = new Condition();
-        condition.setId("Condition-" + counter + "-" + patientId);
+        condition.setId(FULL_URL_BASE + "/Condition/" + "Condition-" + counter + "-" + patientId);
 
         // Set verification status
         condition.setVerificationStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(

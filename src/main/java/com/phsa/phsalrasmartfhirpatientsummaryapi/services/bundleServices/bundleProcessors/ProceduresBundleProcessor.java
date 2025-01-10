@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.PROCEDURE_PROFILE_URL;
 
 @Service
 @Slf4j
@@ -53,7 +53,7 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
 
             procedureEntries.add(new Bundle.BundleEntryComponent()
                     .setResource(procedure)
-                    .setFullUrl(FULL_URL_BASE + "Procedure/" + (procedure.getId() != null ? procedure.getId() : "new")));
+                    .setFullUrl(procedure.getId()));
         }
 
         return procedureEntries;
@@ -61,7 +61,7 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
 
     private Procedure createNewProcedureResource(ProcedureData procedureData, String patientId, String patientFullName, int counter) {
         Procedure procedure = new Procedure();
-        procedure.setId("Procedure-" + counter + "-" + patientId);
+        procedure.setId(FULL_URL_BASE + "/Procedure/" + "Procedure-" + counter);
 
         // Add meta profile
         procedure.getMeta().addProfile(PROCEDURE_PROFILE_URL);

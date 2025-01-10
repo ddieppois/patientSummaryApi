@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.FULL_URL_BASE;
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.IMMUNIZATION_PROFILE_URL;
 
 @Slf4j
@@ -84,7 +83,7 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
                             Immunization immunization = parseServerImmunization(immunizationNode);
                             immunizationEntries.add(new Bundle.BundleEntryComponent()
                                     .setResource(immunization)
-                                    .setFullUrl(FULL_URL_BASE + "Immunization/" + immunization.getId()));
+                                    .setFullUrl(FULL_URL_BASE + "/Immunization/" + immunization.getId()));
                         }
                     } catch (Exception ex) {
                         log.error("Failed to parse immunization from server: {}", ex.getMessage());
@@ -100,7 +99,7 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
                 Immunization immunization = createNewImmunizationResource(newImmunizationData, patientSummaryResponse.getPatientId(), counter++);
                 immunizationEntries.add(new Bundle.BundleEntryComponent()
                         .setResource(immunization)
-                        .setFullUrl(FULL_URL_BASE + "Immunization/" + immunization.getId()));
+                        .setFullUrl(FULL_URL_BASE + "/Immunization/" + immunization.getId()));
             }
         }
 
