@@ -1,7 +1,6 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryPortraitPdfGeneratorService;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Binary;
@@ -15,14 +14,11 @@ public class BinaryBundleProcessor extends AbstractBundleProcessor {
 
     private final PatientSummaryPortraitPdfGeneratorService pdfGeneratorService;
 
-
-    public BinaryBundleProcessor(EmrResourcesRequestService emrResourcesRequestService,
-                                 PatientSummaryPortraitPdfGeneratorService pdfGeneratorService) {
-        super(emrResourcesRequestService);
+    public BinaryBundleProcessor(PatientSummaryPortraitPdfGeneratorService pdfGeneratorService) {
         this.pdfGeneratorService = pdfGeneratorService;
     }
 
-    public Binary processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+    public Binary processBundleResource(PatientSummaryResponse patientSummaryResponse) {
         byte[] pdfData = pdfGeneratorService.generatePdf(patientSummaryResponse);
 
         if (pdfData == null || pdfData.length == 0) {
@@ -38,7 +34,7 @@ public class BinaryBundleProcessor extends AbstractBundleProcessor {
         String base64EncodedData = Base64.getEncoder().encodeToString(pdfData);
 
         Binary binary = new Binary();
-        binary.setId("PatientSummaryPDF-" + patientId);
+        binary.setId("PatientSummary-PDF-" + patientId);
         binary.setContentType("application/pdf");
         binary.setData(base64EncodedData.getBytes());
 

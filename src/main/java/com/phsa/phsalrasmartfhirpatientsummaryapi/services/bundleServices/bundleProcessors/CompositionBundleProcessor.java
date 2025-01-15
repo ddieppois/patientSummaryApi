@@ -127,14 +127,14 @@ public class CompositionBundleProcessor {
         Composition.SectionComponent section = createSection(title, code);
 
         // Escape the title to ensure XHTML compliance
-        String escapedNote = StringEscapeUtils.escapeHtml4(note);
+        String escapedNote = StringEscapeUtils.escapeHtml4((note == null || note.isBlank()) ? "Advanced directives" : note);
 
         // Generate valid XHTML for the narrative
         Narrative narrative = new Narrative();
         narrative.setStatus(Narrative.NarrativeStatus.GENERATED);
         narrative.setDivAsString(
                 "<div xmlns=\"http://www.w3.org/1999/xhtml\">" +
-                        "<p>" + escapedNote + " </p>" +
+                        "<p>" + escapedNote + "</p>" +
                         "</div>"
         );
         section.setText(narrative);

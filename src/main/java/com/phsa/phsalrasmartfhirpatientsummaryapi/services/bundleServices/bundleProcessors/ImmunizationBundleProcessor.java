@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationData;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Immunization;
@@ -28,7 +27,7 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 
 @Slf4j
 @Service
-public class ImmunizationBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
+public class ImmunizationBundleProcessor {
 
     @Value("${phsa.fhir.server.base.url}")
     private String serverBaseUrl;
@@ -39,13 +38,11 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
 
-    public ImmunizationBundleProcessor(EmrResourcesRequestService emrResourcesRequestService, RestTemplate restTemplate, ObjectMapper objectMapper) {
-        super(emrResourcesRequestService);
+    public ImmunizationBundleProcessor(RestTemplate restTemplate, ObjectMapper objectMapper) {
         this.restTemplate = restTemplate;
         this.objectMapper = objectMapper;
     }
 
-    @Override
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         if (patientSummaryResponse == null) {
             log.warn("PatientSummaryResponse is null. Returning empty list.");
@@ -83,7 +80,7 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
                             Immunization immunization = parseServerImmunization(immunizationNode);
                             immunizationEntries.add(new Bundle.BundleEntryComponent()
                                     .setResource(immunization)
-                                    .setFullUrl(FULL_URL_BASE + "/Immunization/" + immunization.getId()));
+                                    .setFullUrl(serverBaseUrl + "/Immunization/" + immunization.getId()));
                         }
                     } catch (Exception ex) {
                         log.error("Failed to parse immunization from server: {}", ex.getMessage());
@@ -99,7 +96,7 @@ public class ImmunizationBundleProcessor extends AbstractBundleProcessor impleme
                 Immunization immunization = createNewImmunizationResource(newImmunizationData, patientSummaryResponse.getPatientId(), counter++);
                 immunizationEntries.add(new Bundle.BundleEntryComponent()
                         .setResource(immunization)
-                        .setFullUrl(FULL_URL_BASE + "/Immunization/" + immunization.getId()));
+                        .setFullUrl(serverBaseUrl + "/Immunization/" + immunization.getId()));
             }
         }
 

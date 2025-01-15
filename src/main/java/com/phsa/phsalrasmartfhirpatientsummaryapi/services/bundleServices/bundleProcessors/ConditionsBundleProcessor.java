@@ -2,13 +2,17 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ProblemData;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.r4.model.*;
+import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.Coding;
+import org.hl7.fhir.r4.model.Condition;
+import org.hl7.fhir.r4.model.Reference;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
 
@@ -16,15 +20,10 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 @Service
 public class ConditionsBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
 
-    public ConditionsBundleProcessor(EmrResourcesRequestService emrResourcesRequestService) {
-        super(emrResourcesRequestService);
-    }
-
     @Override
-    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse) {
         List<Bundle.BundleEntryComponent> conditionEntries = new ArrayList<>();
         List<ProblemData> problemDataList = patientSummaryResponse.getProblemData();
-        int counter = 0;
 
         if (problemDataList == null) {
             return conditionEntries;
@@ -35,14 +34,18 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
             // Attempt to retrieve the existing condition from the FHIR server
             condition = (problemData.getConditionId() != null && !problemData.getConditionId().isEmpty())
                     ? createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), problemData.getConditionId())
-                    : createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), "Cd-" + counter++);
+                    : createNewConditionResource(problemData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), null);
 
             updateConditionActiveStatus(condition, problemData.isActive());
             updateConditionNoteField(condition, problemData.getNote());
 
             Bundle.BundleEntryComponent conditionEntry = new Bundle.BundleEntryComponent();
             conditionEntry.setResource(condition);
-            conditionEntry.setFullUrl(condition.getId());
+            conditionEntry.setFullUrl(
+                    StringUtils.hasText(condition.getId())
+                            ? condition.getId()
+                            : "urn:uuid:" + UUID.randomUUID()
+            );
 
             conditionEntries.add(conditionEntry);
         }
@@ -50,9 +53,11 @@ public class ConditionsBundleProcessor extends AbstractBundleProcessor implement
         return conditionEntries;
     }
 
-    private Condition createNewConditionResource(ProblemData problemData, String patientId, String patientFullName, String counter) {
+    private Condition createNewConditionResource(ProblemData problemData, String patientId, String patientFullName, String id) {
         Condition condition = new Condition();
-        condition.setId(FULL_URL_BASE + "/Condition/" + counter);
+        if (StringUtils.hasText(id)) {
+            condition.setId(FULL_URL_BASE + "/Condition/" + id);
+        }
 
         // Set verification status
         condition.setVerificationStatus(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(

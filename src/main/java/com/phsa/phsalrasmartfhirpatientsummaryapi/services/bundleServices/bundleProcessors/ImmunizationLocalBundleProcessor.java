@@ -2,13 +2,14 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationData;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.IMMUNIZATION_PROFILE_URL;
 
@@ -16,15 +17,10 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 @Service
 public class ImmunizationLocalBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
 
-    public ImmunizationLocalBundleProcessor(EmrResourcesRequestService emrResourcesRequestService) {
-        super(emrResourcesRequestService);
-    }
-
     @Override
-    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse) {
         List<Bundle.BundleEntryComponent> immunizationEntries = new ArrayList<>();
         List<ImmunizationData> immunizationDataList = patientSummaryResponse.getImmunizationData();
-        int counter = 0;
 
         if (immunizationDataList == null) {
             return immunizationEntries;
@@ -35,11 +31,15 @@ public class ImmunizationLocalBundleProcessor extends AbstractBundleProcessor im
             // Attempt to retrieve the existing immunization from the FHIR server
             immunization = (immunizationData.getImmunizationId() != null && !immunizationData.getImmunizationId().isEmpty())
                     ? createNewImmunizationResource(immunizationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), immunizationData.getImmunizationId())
-                    : createNewImmunizationResource(immunizationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), "Imm-" + counter++);
+                    : createNewImmunizationResource(immunizationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), null);
 
             Bundle.BundleEntryComponent immunizationEntry = new Bundle.BundleEntryComponent();
             immunizationEntry.setResource(immunization);
-            immunizationEntry.setFullUrl(immunization.getId());
+            immunizationEntry.setFullUrl(
+                    StringUtils.hasText(immunization.getId())
+                            ? immunization.getId()
+                            : "urn:uuid:" + UUID.randomUUID()
+            );
 
             immunizationEntries.add(immunizationEntry);
         }
@@ -47,9 +47,11 @@ public class ImmunizationLocalBundleProcessor extends AbstractBundleProcessor im
         return immunizationEntries;
     }
 
-    private Immunization createNewImmunizationResource(ImmunizationData immunizationData, String patientId, String patientFullName, String counter) {
+    private Immunization createNewImmunizationResource(ImmunizationData immunizationData, String patientId, String patientFullName, String id) {
         Immunization immunization = new Immunization();
-        immunization.setId(FULL_URL_BASE + "/Immunization/" + counter);
+        if (StringUtils.hasText(id)) {
+            immunization.setId(FULL_URL_BASE + "/Immunization/" + id);
+        }
 
         // Set profile
         immunization.getMeta().addProfile(IMMUNIZATION_PROFILE_URL);

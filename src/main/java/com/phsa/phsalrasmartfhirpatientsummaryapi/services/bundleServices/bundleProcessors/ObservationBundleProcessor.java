@@ -3,16 +3,15 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.SocialHistoryTypeEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.SocialHistoryData;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
 
@@ -20,12 +19,8 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 @Service
 public class ObservationBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
 
-    public ObservationBundleProcessor(EmrResourcesRequestService emrResourcesRequestService) {
-        super(emrResourcesRequestService);
-    }
-
     @Override
-    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse) {
         List<Bundle.BundleEntryComponent> observationEntries = new ArrayList<>();
         List<SocialHistoryData> socialHistoryDataList = patientSummaryResponse.getSocialHistoryData();
 
@@ -34,16 +29,15 @@ public class ObservationBundleProcessor extends AbstractBundleProcessor implemen
             return observationEntries;
         }
 
-        int counter = 0;
         // Process only SMOKING_STATUS and ALCOHOL_USE
         for (SocialHistoryData socialHistoryData : socialHistoryDataList) {
             if (socialHistoryData.getSocialHistoryType() == SocialHistoryTypeEnum.SMOKING_STATUS ||
                     socialHistoryData.getSocialHistoryType() == SocialHistoryTypeEnum.ALCOHOL_USE) {
 
-                Observation observation = createNewObservation(socialHistoryData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), counter++);
+                Observation observation = createNewObservation(socialHistoryData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName());
 
                 Bundle.BundleEntryComponent observationEntry = new Bundle.BundleEntryComponent()
-                        .setFullUrl(observation.getId())
+                        .setFullUrl("urn:uuid:" + UUID.randomUUID())
                         .setResource(observation);
 
                 observationEntries.add(observationEntry);
@@ -53,15 +47,14 @@ public class ObservationBundleProcessor extends AbstractBundleProcessor implemen
         return observationEntries;
     }
 
-    private Observation createNewObservation(SocialHistoryData socialHistoryData, String patientId, String patientFullName, int counter) {
+    private Observation createNewObservation(SocialHistoryData socialHistoryData, String patientId, String patientFullName) {
         Observation observation = new Observation();
-        observation.setId(FULL_URL_BASE + "/Observation/" + counter);
 
         // Set meta profile based on the social history type
         if (socialHistoryData.getSocialHistoryType() == SocialHistoryTypeEnum.SMOKING_STATUS) {
-            observation.getMeta().addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/observation-tobaccouse-ca-ps");
+            observation.getMeta().addProfile(OBSERVATION_SMOKING_PROFILE_URL);
         } else if (socialHistoryData.getSocialHistoryType() == SocialHistoryTypeEnum.ALCOHOL_USE) {
-            observation.getMeta().addProfile("http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/observation-alcoholuse-ca-ps");
+            observation.getMeta().addProfile(OBSERVATION_ALCOHOL_PROFILE_URL);
         }
 
         // Set status

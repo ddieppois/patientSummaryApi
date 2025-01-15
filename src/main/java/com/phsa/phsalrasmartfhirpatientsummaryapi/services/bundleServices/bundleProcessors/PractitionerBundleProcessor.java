@@ -3,7 +3,6 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PractitionerData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ValueSetData;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import org.hl7.fhir.r4.model.*;
 import org.hl7.fhir.r4.model.Practitioner.PractitionerQualificationComponent;
 import org.springframework.stereotype.Service;
@@ -16,12 +15,8 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 @Service
 public class PractitionerBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
 
-    public PractitionerBundleProcessor(EmrResourcesRequestService emrResourcesRequestService) {
-        super(emrResourcesRequestService);
-    }
-
     @Override
-    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse) {
         PractitionerData practitionerData = patientSummaryResponse.getPractitionerData();
         if (practitionerData == null) {
             return List.of();
@@ -58,7 +53,6 @@ public class PractitionerBundleProcessor extends AbstractBundleProcessor impleme
             PractitionerQualificationComponent qualification = new PractitionerQualificationComponent();
             qualification.setCode(new CodeableConcept()
                     .addCoding(new Coding()
-                            .setSystem(practitionerDataQualification.getSystem())
                             .setCode(practitionerDataQualification.getCode())
                             .setDisplay(practitionerDataQualification.getDisplay())));
             practitioner.addQualification(qualification);

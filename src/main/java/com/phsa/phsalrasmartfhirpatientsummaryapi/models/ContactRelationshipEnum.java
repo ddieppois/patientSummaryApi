@@ -4,41 +4,33 @@ import lombok.Getter;
 
 @Getter
 public enum ContactRelationshipEnum {
-    AUNT("419161000", "Aunt", "Aunt"),
-    BROTHER("27733009", "Brother", "Brother"),
-    DAUGHTER("3225007", "Daughter", "Daughter"),
-    FATHER("72704001", "Father", "Father"),
-    GRANDFATHER("446971000124109", "GrandFather", "GrandFather"),
-    GRANDMOTHER("447191000124102", "GrandMother", "GrandMother"),
-    GUARANTOR("4302006", "Guarantor", "Guarantor"),
-    GUARDIAN("278999002", "Guardian", "Guardian"),
-    HUSBAND("15033005", "Husband", "Husband"),
-    MOTHER("72705000", "Mother", "Mother"),
-    NEXT_OF_KIN("453431000124106", "Next of Kin", "NextOfKin"),
-    PARENT("6736007", "Parent", "Parent"),
-    PARTNER("125676002", "Partner", "Partner"),
-    SISTER("27731007", "Sister", "Sister"),
-    SON("51440002", "Son", "Son"),
-    UNCLE("419620001", "Uncle", "Uncle"),
-    WIFE("255407002", "Wife", "Wife");
+    BILLING_CONTACT_PERSON("BP", "Billing contact person"),
+    CONTACT_PERSON("CP", "Contact person"),
+    EMERGENCY_CONTACT_PERSON("EP", "Emergency contact person"),
+    PERSON_PREPARING_REFERRAL("PR", "Person preparing referral"),
+    EMPLOYER("E", "Employer"),
+    EMERGENCY_CONTACT("C", "Emergency Contact"),
+    FEDERAL_AGENCY("F", "Federal Agency"),
+    INSURANCE_COMPANY("I", "Insurance Company"),
+    NEXT_OF_KIN("N", "Next-of-Kin"),
+    STATE_AGENCY("S", "State Agency"),
+    UNKNOWN("U", "Unknown");
 
     private final String code;
     private final String display;
-    private final String formValue;
 
-    ContactRelationshipEnum(String code, String display, String formValue) {
+    ContactRelationshipEnum(String code, String display) {
         this.code = code;
         this.display = display;
-        this.formValue = formValue;
     }
 
-    public static ContactRelationshipEnum fromFormValue(String value) {
+    public static ContactRelationshipEnum fromCode(String value) {
         if (value == null) {
             return null;
         }
 
         for (ContactRelationshipEnum relationship : ContactRelationshipEnum.values()) {
-            if (relationship.formValue.equalsIgnoreCase(value)) {
+            if (relationship.code.equalsIgnoreCase(value)) {
                 return relationship;
             }
         }

@@ -18,7 +18,8 @@ public class BundleUtils {
     public static final String ORGANIZATION_TYPE_SYSTEM = "http://terminology.hl7.org/CodeSystem/organization-type";
 
     // Observation resource-related constants
-    public static final String OBSERVATION_PROFILE_URL = "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/observation-socialhistory-ca-ps";
+    public static final String OBSERVATION_SMOKING_PROFILE_URL = "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/observation-tobaccouse-ca-ps";
+    public static final String OBSERVATION_ALCOHOL_PROFILE_URL = "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/observation-alcoholuse-ca-ps";
 
     // Condition resource-related constants
     public static final String CONDITION_VERIFICATION_STATUS_SYSTEM = "http://terminology.hl7.org/CodeSystem/condition-ver-status";
@@ -83,8 +84,10 @@ public class BundleUtils {
     public static final String SECTION_SOCIAL_HISTORY_CODE = "29762-2";
     public static final String OBSERVATION_SOCIAL_HISTORY_DISPLAY = "Social History";
 
+    public static final String PATIENT_CONTACT_RELATIONSHIP_SYSTEM = "http://terminology.hl7.org/CodeSystem/v2-0131";
 
     public static final String LOINC_SYSTEM = "http://loinc.org";
+    public static final String SNOMED_SYSTEM = "http://snomed.info/sct";
     // Default ranks for telecom
     public static final int DEFAULT_HOME_PHONE_RANK = 2;
     public static final int DEFAULT_MOBILE_PHONE_RANK = 1;

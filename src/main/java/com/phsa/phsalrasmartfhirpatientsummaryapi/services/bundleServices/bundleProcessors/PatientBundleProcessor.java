@@ -5,7 +5,6 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.models.FhirGenderIdentityEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.LanguageEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PatientDemographicData;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
 
@@ -19,12 +18,8 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 @Service
 public class PatientBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
 
-    public PatientBundleProcessor(EmrResourcesRequestService emrResourcesRequestService) {
-        super(emrResourcesRequestService);
-    }
-
     @Override
-    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse) {
         PatientDemographicData demographicData = patientSummaryResponse.getPatientDemographicData();
         if (demographicData == null) {
             return List.of();
@@ -176,11 +171,11 @@ public class PatientBundleProcessor extends AbstractBundleProcessor implements B
         if (demographicData.getFamilyContact() != null && demographicData.getRelationship() != null && demographicData.getFamilyPhone() != null) {
             Patient.ContactComponent contact = new Patient.ContactComponent();
 
-            ContactRelationshipEnum relationshipEnum = ContactRelationshipEnum.fromFormValue(demographicData.getRelationship());
+            ContactRelationshipEnum relationshipEnum = ContactRelationshipEnum.fromCode(demographicData.getRelationship());
             if (relationshipEnum != null) {
                 contact.addRelationship()
                         .addCoding(new Coding()
-                                .setSystem("http://snomed.info/sct")
+                                .setSystem(PATIENT_CONTACT_RELATIONSHIP_SYSTEM)
                                 .setCode(relationshipEnum.getCode())
                                 .setDisplay(relationshipEnum.getDisplay()));
             }

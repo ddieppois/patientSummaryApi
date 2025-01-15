@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
 
@@ -33,16 +34,15 @@ public class BundleGeneratorService {
     private final ObservationBundleProcessor observationBundleProcessor;
     private final OrganizationBundleProcessor organizationBundleProcessor;
     private final ProceduresBundleProcessor proceduresBundleProcessor;
-    //    private final ImmunizationBundleProcessor immunizationBundleProcessor;
     private final ImmunizationLocalBundleProcessor immunizationBundleProcessor;
     private final BinaryBundleProcessor binaryBundleProcessor;
 
-    public String generateFhirBundle(PatientSummaryResponse response, String authorizationHeader, String phsaAuthorizationHeader) {
+    public String generateFhirBundle(PatientSummaryResponse response) {
         // Generate the FHIR Bundle
-        Bundle bundle = createFhirBundle(response, authorizationHeader, phsaAuthorizationHeader);
+        Bundle bundle = createFhirBundle(response);
 
         // Generate the Binary resource
-        Binary binary = binaryBundleProcessor.processBundleResource(response, null);
+        Binary binary = binaryBundleProcessor.processBundleResource(response);
 
         // Placeholder for bundle validation
         validateBundle(bundle);
@@ -50,21 +50,17 @@ public class BundleGeneratorService {
         // Create a CommunicationRequest resource and embed both the Bundle and Binary
         Communication communication = createCommunicationWithEmbeddedResources(bundle, binary);
 
-        // Convert the CommunicationRequest to JSON
         return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(communication);
     }
 
     private Communication createCommunicationWithEmbeddedResources(Bundle bundle, Binary binary) {
         Communication communication = new Communication();
 
-        // Set a unique ID for the CommunicationRequest
-        communication.setId("CommReq-" + bundle.getId());
+        communication.setId("urn:uuid:" + UUID.randomUUID());
 
-        // Set the status and priority
         communication.setStatus(Communication.CommunicationStatus.NOTDONE);
         communication.setPriority(Communication.CommunicationPriority.ROUTINE);
 
-        // Add the subject (e.g., patient or group)
         communication.setSubject(new Reference("Patient/" + bundle.getIdentifier().getValue()));
 
         // Create and embed sender and recipient Practitioners
@@ -104,10 +100,10 @@ public class BundleGeneratorService {
         return practitioner;
     }
 
-    private Bundle createFhirBundle(PatientSummaryResponse response, String authorizationHeader, String phsaAuthorizationHeader) {
+    private Bundle createFhirBundle(PatientSummaryResponse response) {
         // Create the Bundle resource
         Bundle bundle = new Bundle();
-        bundle.setId("PatientSummary-" + response.getPatientId() + "-" + BUNDLE_TITLE);
+        bundle.setId(BUNDLE_TITLE + "-" + response.getPatientId());
         bundle.setType(Bundle.BundleType.DOCUMENT);
         bundle.setTimestamp(new Date());
         bundle.getMeta().addProfile(BUNDLE_PROFILE);
@@ -120,15 +116,15 @@ public class BundleGeneratorService {
 
         // Collect entries from all processors
         List<Bundle.BundleEntryComponent> bundleEntries = new ArrayList<>();
-        bundleEntries.addAll(patientBundleProcessor.processBundleResource(response, authorizationHeader));
-        bundleEntries.addAll(practitionerBundleProcessor.processBundleResource(response, authorizationHeader));
-        bundleEntries.addAll(organizationBundleProcessor.processBundleResource(response, authorizationHeader));
-        bundleEntries.addAll(observationBundleProcessor.processBundleResource(response, authorizationHeader));
-        bundleEntries.addAll(conditionsBundleProcessor.processBundleResource(response, authorizationHeader));
-        bundleEntries.addAll(proceduresBundleProcessor.processBundleResource(response, authorizationHeader));
-        bundleEntries.addAll(medicationStatementBundleProcessor.processBundleResource(response, authorizationHeader));
-        bundleEntries.addAll(allergyIntoleranceBundleProcessor.processBundleResource(response, authorizationHeader));
-        bundleEntries.addAll(immunizationBundleProcessor.processBundleResource(response, phsaAuthorizationHeader));
+        bundleEntries.addAll(patientBundleProcessor.processBundleResource(response));
+        bundleEntries.addAll(practitionerBundleProcessor.processBundleResource(response));
+        bundleEntries.addAll(organizationBundleProcessor.processBundleResource(response));
+        bundleEntries.addAll(observationBundleProcessor.processBundleResource(response));
+        bundleEntries.addAll(conditionsBundleProcessor.processBundleResource(response));
+        bundleEntries.addAll(proceduresBundleProcessor.processBundleResource(response));
+        bundleEntries.addAll(medicationStatementBundleProcessor.processBundleResource(response));
+        bundleEntries.addAll(allergyIntoleranceBundleProcessor.processBundleResource(response));
+        bundleEntries.addAll(immunizationBundleProcessor.processBundleResource(response));
 
         AdditionalNoteBundleSection additionalNoteBundleSection = new AdditionalNoteBundleSection(response.getFamilyHistoryData(), response.getAdvancedDirectivesData());
         bundleEntries.addAll(0, compositionBundleProcessor.processBundleResource(bundleEntries, additionalNoteBundleSection, bundle.getId()));

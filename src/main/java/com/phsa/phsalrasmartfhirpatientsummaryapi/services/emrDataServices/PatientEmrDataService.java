@@ -237,7 +237,9 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
                 patientDemographicData.setFamilyContact(contactNode.path("name").path("text").asText(""));
 
                 if (contactNode.path("relationship").isArray() && !contactNode.path("relationship").isEmpty()) {
-                    patientDemographicData.setRelationship(contactNode.path("relationship").get(0).path("text").asText(""));
+                    JsonNode codingNode = contactNode.path("relationship").get(0).path("coding").get(0);
+                    String display = codingNode.path("display").asText("");
+                    patientDemographicData.setRelationship(display);
                 }
 
                 JsonNode telecomArray = contactNode.path("telecom");

@@ -9,6 +9,5 @@ public abstract class AbstractBundleProcessor {
 
     @Value("${emr.fhir.server.base.url}")
     protected String FULL_URL_BASE;
-    protected final EmrResourcesRequestService emrResourcesRequestService;
 
 }

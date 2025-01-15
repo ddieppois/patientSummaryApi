@@ -89,6 +89,7 @@ public class PractitionerEmrDataService extends AbstractEmrDataService implement
         if (qualificationArray.isArray() && !qualificationArray.isEmpty()) {
             JsonNode qualificationNode = qualificationArray.get(0).path("code").path("coding").get(0);
             ValueSetData qualification = new ValueSetData();
+            qualification.setSystem(qualificationNode.path("system").asText());
             qualification.setCode(qualificationNode.path("code").asText());
             qualification.setDisplay(qualificationNode.path("display").asText());
             practitionerData.setQualification(qualification);

@@ -2,17 +2,18 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ProcedureData;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Narrative;
 import org.hl7.fhir.r4.model.Procedure;
 import org.hl7.fhir.r4.model.Reference;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.PROCEDURE_PROFILE_URL;
 
@@ -20,14 +21,9 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 @Slf4j
 public class ProceduresBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
 
-    public ProceduresBundleProcessor(EmrResourcesRequestService emrResourcesRequestService) {
-        super(emrResourcesRequestService);
-    }
-
     @Override
-    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse) {
         List<Bundle.BundleEntryComponent> procedureEntries = new ArrayList<>();
-        int counter = 0;
 
         List<ProcedureData> procedureDataList = (patientSummaryResponse.getProcedureData() != null)
                 ? patientSummaryResponse.getProcedureData()
@@ -41,23 +37,30 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
             Procedure procedure;
             procedure = (procedureData.getProcedureId() != null && !procedureData.getProcedureId().isEmpty())
                     ? createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), procedureData.getProcedureId())
-                    : createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), "PRC-" + counter++);
+                    : createNewProcedureResource(procedureData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), null);
 
             if (procedureData.getNote() != null && !procedureData.getNote().isEmpty()) {
                 updateProcedureNoteField(procedure, procedureData.getNote());
             }
 
-            procedureEntries.add(new Bundle.BundleEntryComponent()
-                    .setResource(procedure)
-                    .setFullUrl(procedure.getId()));
+            Bundle.BundleEntryComponent procedureEntry = new Bundle.BundleEntryComponent();
+            procedureEntry.setResource(procedure);
+            procedureEntry.setFullUrl(
+                    StringUtils.hasText(procedure.getId())
+                            ? procedure.getId()
+                            : "urn:uuid:" + UUID.randomUUID()
+            );
+
         }
 
         return procedureEntries;
     }
 
-    private Procedure createNewProcedureResource(ProcedureData procedureData, String patientId, String patientFullName, String counter) {
+    private Procedure createNewProcedureResource(ProcedureData procedureData, String patientId, String patientFullName, String id) {
         Procedure procedure = new Procedure();
-        procedure.setId(FULL_URL_BASE + "/Procedure/" + counter);
+        if (StringUtils.hasText(id)) {
+            procedure.setId(FULL_URL_BASE + "/Procedure/" + id);
+        }
 
         // Add meta profile
         procedure.getMeta().addProfile(PROCEDURE_PROFILE_URL);

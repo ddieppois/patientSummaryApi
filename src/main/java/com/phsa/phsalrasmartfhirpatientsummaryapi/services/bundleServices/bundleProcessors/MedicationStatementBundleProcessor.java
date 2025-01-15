@@ -2,13 +2,14 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundl
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.MedicationStatementData;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.EmrResourcesRequestService;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.*;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.MEDICATION_STATEMENT_PROFILE_URL;
 
@@ -16,14 +17,9 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 @Service
 public class MedicationStatementBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
 
-    public MedicationStatementBundleProcessor(EmrResourcesRequestService emrResourcesRequestService) {
-        super(emrResourcesRequestService);
-    }
-
     @Override
-    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
+    public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse) {
         List<Bundle.BundleEntryComponent> medicationEntries = new ArrayList<>();
-        int counter = 0;
 
         if (patientSummaryResponse == null || patientSummaryResponse.getMedicationData() == null) {
             return medicationEntries;
@@ -44,11 +40,15 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
             // Try to fetch the MedicationStatement from the FHIR server
             medicationStatement = (medicationData.getMedicationId() != null && !medicationData.getMedicationId().isEmpty())
                     ? createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), medicationData.getMedicationId())
-                    : createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), "MS-" + counter++);
+                    : createNewMedicationStatement(medicationData, patientSummaryResponse.getPatientId(), patientSummaryResponse.getPatientFullName(), null);
 
             Bundle.BundleEntryComponent medicationEntry = new Bundle.BundleEntryComponent();
             medicationEntry.setResource(medicationStatement);
-            medicationEntry.setFullUrl(medicationStatement.getId());
+            medicationEntry.setFullUrl(
+                    StringUtils.hasText(medicationStatement.getId())
+                            ? medicationStatement.getId()
+                            : "urn:uuid:" + UUID.randomUUID()
+            );
 
             medicationEntries.add(medicationEntry);
         }
@@ -56,9 +56,11 @@ public class MedicationStatementBundleProcessor extends AbstractBundleProcessor 
         return medicationEntries;
     }
 
-    private MedicationStatement createNewMedicationStatement(MedicationStatementData medicationData, String patientId, String patientFullName, String counter) {
+    private MedicationStatement createNewMedicationStatement(MedicationStatementData medicationData, String patientId, String patientFullName, String id) {
         MedicationStatement medicationStatement = new MedicationStatement();
-        medicationStatement.setId(FULL_URL_BASE + "/MedicationStatement/" + counter);
+        if (StringUtils.hasText(id)) {
+            medicationStatement.setId(FULL_URL_BASE + "/MedicationStatement/" + id);
+        }
         medicationStatement.getMeta().addProfile(MEDICATION_STATEMENT_PROFILE_URL);
 
         medicationStatement.setStatus(MedicationStatement.MedicationStatementStatus.ACTIVE);
