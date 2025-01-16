@@ -64,13 +64,13 @@ public class AllergyIntoleranceBundleProcessor extends AbstractBundleProcessor i
 
         allergyIntolerance.setCode(new org.hl7.fhir.r4.model.CodeableConcept().setText(allergyData.getAllergen()));
 
-        allergyIntolerance.setPatient(new Reference("Patient/" + patientId).setDisplay(patientFullName));
+        allergyIntolerance.setPatient(new Reference(FULL_URL_BASE + "/Patient/" + patientId).setDisplay(patientFullName));
 
         if (allergyData.getDateIdentified() != null) {
             allergyIntolerance.setOnset(new org.hl7.fhir.r4.model.DateTimeType(allergyData.getDateIdentified().toString()));
         }
 
-        allergyIntolerance.setAsserter(new Reference("Patient/" + patientId).setDisplay(patientFullName));
+        allergyIntolerance.setAsserter(new Reference(FULL_URL_BASE + "/Patient/" + patientId).setDisplay(patientFullName));
 
         if (allergyData.getReaction() != null && !allergyData.getReaction().isEmpty()) {
             updateAllergyReaction(allergyIntolerance, allergyData.getReaction());

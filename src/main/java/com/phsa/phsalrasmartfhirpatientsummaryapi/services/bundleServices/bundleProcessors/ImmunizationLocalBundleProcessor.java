@@ -65,7 +65,7 @@ public class ImmunizationLocalBundleProcessor extends AbstractBundleProcessor im
         }
 
         // Set patient reference
-        immunization.setPatient(new Reference("Patient/" + patientId).setDisplay(patientFullName));
+        immunization.setPatient(new Reference(FULL_URL_BASE + "/Patient/" + patientId).setDisplay(patientFullName));
 
         // Set occurrence date
         if (immunizationData.getDateAdministered() != null) {
