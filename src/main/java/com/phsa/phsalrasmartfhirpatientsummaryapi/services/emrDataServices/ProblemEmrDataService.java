@@ -72,9 +72,7 @@ public class ProblemEmrDataService extends AbstractEmrDataService implements Emr
                     // Map problem field (using system + code)
                     JsonNode codeNode = resource.path("code").path("coding");
                     if (codeNode.isArray() && !codeNode.isEmpty()) {
-                        String system = codeNode.get(0).path("system").asText();
-                        String code = codeNode.get(0).path("code").asText();
-                        problemData.setProblem(system + " " + code);
+                        problemData.setProblem(codeNode.get(0).path("display").asText());
                     }
 
                     // Map onsetDate (using recordedDate)

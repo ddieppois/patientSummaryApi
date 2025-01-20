@@ -1,5 +1,7 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices;
 
+import org.hl7.fhir.r4.model.Bundle;
+
 public class BundleUtils {
 
     // Patient resource-related constants
@@ -12,6 +14,7 @@ public class BundleUtils {
     // Practitioner resource-related constants
     public static final String PRACTITIONER_PROFILE_URL = "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner";
     public static final String PRACTITIONER_IDENTIFIER_SYSTEM = "http://www.example.org/practitioners";
+    public static final String PRACTITIONER_QUALIFICATION_SYSTEM_URL = "http://terminology.hl7.org/CodeSystem/v2-0360";
 
     // Organization resource-related constants
     public static final String ORGANIZATION_PROFILE_URL = "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization";
@@ -91,5 +94,25 @@ public class BundleUtils {
     // Default ranks for telecom
     public static final int DEFAULT_HOME_PHONE_RANK = 2;
     public static final int DEFAULT_MOBILE_PHONE_RANK = 1;
+
+    /**
+     * Creates a BundleEntryRequestComponent for a given HTTP method, resource type, and URL.
+     *
+     * @param method       The HTTP method (e.g., POST, PUT, DELETE).
+     * @param resourceType The resource type (e.g., "Patient", "Observation").
+     * @param resourceId   The resource ID or relative URL (e.g., "Patient/1", or null for POST).
+     * @return A configured Bundle.BundleEntryRequestComponent object.
+     */
+    public static Bundle.BundleEntryRequestComponent createRequestObject(
+            Bundle.HTTPVerb method, String resourceType, String resourceId) {
+
+        String url = (resourceId != null && !resourceId.isEmpty())
+                ? resourceType + "/" + resourceId
+                : resourceType;
+
+        return new Bundle.BundleEntryRequestComponent()
+                .setMethod(method)
+                .setUrl(url);
+    }
 
 }

@@ -79,7 +79,6 @@ public class PractitionerEmrDataService extends AbstractEmrDataService implement
             if ("official".equals(use)) {
                 practitionerData.setLastName(nameNode.path("family").asText());
                 practitionerData.setFirstName(nameNode.path("given").get(0).asText());
-                practitionerData.setMrpName(nameNode.path("family").asText() + ", " + nameNode.path("given").get(0).asText());
             }
         }
     }

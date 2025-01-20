@@ -10,8 +10,8 @@
     "gender": "female",
     "genderIdentity": null,
     "healthNumber": "50001340",
-    "cellPhone": null,
-    "homePhone": "(250) 597-1234",
+    "cellPhone": "(250) 597-1234",
+    "homePhone": "(250) 597-1235",
     "email": "gretawiebe@test.com",
     "preferredLanguage": "English",
     "interpreterNeeded": false,
@@ -21,7 +21,7 @@
     "postalCode": "V9L 3G5",
     "country": "Canada",
     "familyContact": "Jennifer Toews",
-    "relationship": "Daughter",
+    "relationship": "Emergency contact person",
     "familyPhone": "(604) 555-1234",
     "notes": null,
     "familyDoctorReference": null,
@@ -35,14 +35,14 @@
     "firstName": "Jane",
     "msp": null,
     "qualification": {
-      "system": null,
-      "code": "CCFP",
-      "display": "Certification in the College of Family Physicians"
+      "system": "http://terminology.hl7.org/ValueSet/v2-2.3.1-0360",
+      "code": "CMA",
+      "display": "Certified Medical Assistant"
     },
     "phone": "(604) 858 3691",
-    "alternatePhone": "",
+    "alternatePhone": null,
     "primaryCareProvider": false,
-    "mrpName": "Doe, Jane",
+    "mrpName": null,
     "addressLine": "101 Main Street",
     "city": "Duncan",
     "state": "BC",
@@ -52,13 +52,13 @@
   },
   "allergiesIntoleranceData": [
     {
-      "id": "",
+      "id": "23",
       "allergen": "Penicillin",
       "reaction": "Rash",
       "dateIdentified": "2022-04-22"
     },
     {
-      "id": "",
+      "id": "24",
       "allergen": "Peanuts",
       "reaction": "Hives",
       "dateIdentified": "2021-04-22"
@@ -66,13 +66,13 @@
   ],
   "procedureData": [
     {
-      "procedureId": "",
+      "procedureId": "11",
       "procedure": "Left Knee Arthroplasty",
       "datePerformed": "2018-11-17",
       "note": "No Complications"
     },
     {
-      "procedureId": "",
+      "procedureId": "12",
       "procedure": "Appendectomy",
       "datePerformed": "2016-11-17",
       "note": "Surgery completed successfully"
@@ -80,12 +80,12 @@
   ],
   "immunizationData": [
     {
-      "immunizationId": "",
+      "immunizationId": "15",
       "agent": "Influenza vaccine",
       "dateAdministered": "2023-11-17"
     },
     {
-      "immunizationId": "",
+      "immunizationId": "16",
       "agent": "Hepatitis B vaccine",
       "dateAdministered": "2023-10-10"
     }
@@ -93,9 +93,9 @@
   "medicationData": {
     "medicationStatementList": [
       {
-        "medicationId": "",
+        "medicationId": "19",
         "medication": "Prednisone",
-        "dose": 5.0,
+        "dose": 5,
         "unit": "mg",
         "frequency": "2D for 1.0 M",
         "prn": false,
@@ -104,9 +104,9 @@
         "endDate": "2020-01-15"
       },
       {
-        "medicationId": "",
+        "medicationId": "20",
         "medication": "Amoxicillin",
-        "dose": 500.0,
+        "dose": 500,
         "unit": "mg",
         "frequency": "1D for 1.0 M",
         "prn": false,
@@ -119,15 +119,15 @@
   },
   "problemData": [
     {
-      "conditionId": "",
-      "problem": "http://snomed.info/sct 396275006",
+      "conditionId": "7",
+      "problem": "Osteoarthritis",
       "onsetDate": "2015-10-19",
       "note": "Patient has moderate pain and stiffness in the right knee.",
       "active": true
     },
     {
-      "conditionId": "",
-      "problem": "http://snomed.info/sct 195967001",
+      "conditionId": "8",
+      "problem": "Asthma",
       "onsetDate": "2018-03-15",
       "note": "Patient reports occasional shortness of breath, especially in cold weather.",
       "active": true
@@ -148,35 +148,27 @@
   },
   "socialHistoryData": [
     {
-      "observationId": "",
+      "observationId": "27",
       "socialHistoryType": "SMOKING_STATUS",
       "text": "Current smoker, 10 cigarettes per day.",
       "note": "Patient smokes heavily, advised cessation program."
     },
     {
-      "observationId": "",
+      "observationId": "28",
       "socialHistoryType": "ALCOHOL_USE",
       "text": "Social drinker, occasional wine.",
       "note": "Limited alcohol intake observed, within safe guidelines."
     }
   ],
-  "familyHistoryData": [
-    {
-      "observationId": "",
-      "note": "Father diagnosed with Type 2 Diabetes at age 50."
-    },
-    {
-      "observationId": "",
-      "note": "Mother diagnosed with breast cancer at age 45."
-    }
-  ],
+  "familyHistoryData": "Father diagnosed with Type 2 Diabetes at age 50. Mother diagnosed with breast cancer at age 45.",
+  "advancedDirectivesData": null,
   "currentClinicalStatusData": [
     {
-      "observationId": "",
+      "observationId": "31",
       "note": "Patient shows improvement in mobility after surgery."
     },
     {
-      "observationId": "",
+      "observationId": "32",
       "note": "Delayed wound healing observed due to infection."
     }
   ]

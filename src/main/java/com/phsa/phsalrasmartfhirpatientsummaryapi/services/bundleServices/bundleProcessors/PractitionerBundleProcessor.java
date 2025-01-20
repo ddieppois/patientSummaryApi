@@ -9,8 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.PRACTITIONER_IDENTIFIER_SYSTEM;
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.PRACTITIONER_PROFILE_URL;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
 
 @Service
 public class PractitionerBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
@@ -53,6 +52,7 @@ public class PractitionerBundleProcessor extends AbstractBundleProcessor impleme
             PractitionerQualificationComponent qualification = new PractitionerQualificationComponent();
             qualification.setCode(new CodeableConcept()
                     .addCoding(new Coding()
+                            .setSystem(PRACTITIONER_QUALIFICATION_SYSTEM_URL)
                             .setCode(practitionerDataQualification.getCode())
                             .setDisplay(practitionerDataQualification.getDisplay())));
             practitioner.addQualification(qualification);

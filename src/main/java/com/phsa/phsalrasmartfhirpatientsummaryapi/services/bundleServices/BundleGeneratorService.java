@@ -5,6 +5,7 @@ import ca.uhn.fhir.validation.FhirValidator;
 import ca.uhn.fhir.validation.ValidationOptions;
 import ca.uhn.fhir.validation.ValidationResult;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.AdditionalNoteBundleSection;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.BundleTypeEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors.*;
 import lombok.RequiredArgsConstructor;
@@ -37,20 +38,25 @@ public class BundleGeneratorService {
     private final ImmunizationLocalBundleProcessor immunizationBundleProcessor;
     private final BinaryBundleProcessor binaryBundleProcessor;
 
-    public String generateFhirBundle(PatientSummaryResponse response) {
+    public String generateFhirBundle(PatientSummaryResponse response, BundleTypeEnum type) {
         // Generate the FHIR Bundle
-        Bundle bundle = createFhirBundle(response);
-
-        // Generate the Binary resource
-        Binary binary = binaryBundleProcessor.processBundleResource(response);
+        Bundle bundle = createFhirBundle(response, type);
 
         // Placeholder for bundle validation
         validateBundle(bundle);
 
-        // Create a CommunicationRequest resource and embed both the Bundle and Binary
-        Communication communication = createCommunicationWithEmbeddedResources(bundle, binary);
-
-        return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(communication);
+        switch (type) {
+            case COMMUNICATION_REQUEST:
+                // Create a CommunicationRequest resource and embed both the Bundle and Binary
+                Binary binary = binaryBundleProcessor.processBundleResource(response);
+                Communication communication = createCommunicationWithEmbeddedResources(bundle, binary);
+                return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(communication);
+            case TRANSACTION_BUNDLE:
+//                return generateTransactionBundle(bundle, binary);
+                return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
+            default:
+                return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
+        }
     }
 
     private Communication createCommunicationWithEmbeddedResources(Bundle bundle, Binary binary) {
@@ -100,11 +106,15 @@ public class BundleGeneratorService {
         return practitioner;
     }
 
-    private Bundle createFhirBundle(PatientSummaryResponse response) {
+    private Bundle createFhirBundle(PatientSummaryResponse response, BundleTypeEnum type) {
         // Create the Bundle resource
         Bundle bundle = new Bundle();
         bundle.setId(BUNDLE_TITLE + "-" + response.getPatientId());
-        bundle.setType(Bundle.BundleType.DOCUMENT);
+        bundle.setType(
+                type == BundleTypeEnum.TRANSACTION_BUNDLE
+                        ? Bundle.BundleType.TRANSACTION
+                        : Bundle.BundleType.DOCUMENT
+        );
         bundle.setTimestamp(new Date());
         bundle.getMeta().addProfile(BUNDLE_PROFILE);
 
