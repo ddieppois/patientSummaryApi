@@ -36,6 +36,14 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         PdfDocument pdf = new PdfDocument(writer);
         Document document = new Document(pdf, PageSize.A4.rotate()); // Landscape mode
 
+        String patientName = safeValue(summary.getPatientFullName());
+        Paragraph title = new Paragraph("Patient Summary for " + patientName)
+                .setFontSize(18)
+                .setBold()
+                .setTextAlignment(com.itextpdf.layout.properties.TextAlignment.CENTER)
+                .setMarginBottom(20);
+        document.add(title);
+
         generatePatientPractitionerSection(summary, document);
         addPatientPractitionerVerticalSpace(document);
 
@@ -65,6 +73,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
 
         // Create a table layout for Immunization
         Table immunizationTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+        boolean alternate = false; // Track background color toggle
 
         if (summary.getImmunizationData() != null && !summary.getImmunizationData().isEmpty()) {
             // Loop through immunization data and add to the table
@@ -76,9 +85,12 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
                 immunizationParagraph.add(createBoldText("Date Administered: "))
                         .add(safeValue(immunization.getDateAdministered()) + "\n");
 
-                // Add the immunization data as a single cell
-                immunizationTable.addCell(new Cell().add(immunizationParagraph).setBorder(Border.NO_BORDER).setBorderBottom(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+                Cell immunizationCell = new Cell().add(immunizationParagraph)
+                        .setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1))
+                        .setBackgroundColor(alternate ? LIGHT_GRAY_COLOR : WHITE_COLOR); // Alternate background color
+                immunizationTable.addCell(immunizationCell);
 
+                alternate = !alternate; // Toggle color for the next row
             }
         } else {
             // Add a placeholder if no data is available
@@ -148,6 +160,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         // LEFT COLUMN: Problems
         if (summary.getProblemData() != null && !summary.getProblemData().isEmpty()) {
             Table problemsTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            boolean alternate = false; // Track background color toggle
             for (ProblemData problem : summary.getProblemData()) {
                 Paragraph problemParagraph = new Paragraph();
                 problemParagraph.add(createBoldText("Problem: ")).add(safeValue(problem.getProblem()) + "\n");
@@ -155,8 +168,12 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
                 problemParagraph.add(createBoldText("Active: ")).add((problem.isActive() ? "Yes" : "No") + "\n");
                 problemParagraph.add(createBoldText("Notes: ")).add(safeValue(problem.getNote()) + "\n");
 
-                problemsTable.addCell(new Cell().add(problemParagraph).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+                Cell problemCell = new Cell().add(problemParagraph)
+                        .setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1))
+                        .setBackgroundColor(alternate ? LIGHT_GRAY_COLOR : WHITE_COLOR); // Alternate background color
+                problemsTable.addCell(problemCell);
 
+                alternate = !alternate; // Toggle color for the next row
             }
             twoColumnTable.addCell(new Cell().add(problemsTable).setBorder(Border.NO_BORDER));
         } else {
@@ -169,19 +186,26 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         // RIGHT COLUMN: Procedures
         if (summary.getProcedureData() != null && !summary.getProcedureData().isEmpty()) {
             Table proceduresTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            boolean alternate = false; // Track background color toggle
             for (ProcedureData procedure : summary.getProcedureData()) {
                 Paragraph procedureParagraph = new Paragraph();
                 procedureParagraph.add(createBoldText("Procedure: ")).add(safeValue(procedure.getProcedure()) + "\n");
                 procedureParagraph.add(createBoldText("Date Performed: ")).add(safeValue(procedure.getDatePerformed()) + "\n");
                 procedureParagraph.add(createBoldText("Notes: ")).add(safeValue(procedure.getNote()) + "\n");
 
-                proceduresTable.addCell(new Cell().add(procedureParagraph).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+                Cell procedureCell = new Cell().add(procedureParagraph)
+                        .setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1))
+                        .setBackgroundColor(alternate ? LIGHT_GRAY_COLOR : WHITE_COLOR); // Alternate background color
+                proceduresTable.addCell(procedureCell);
+
+                alternate = !alternate; // Toggle color for the next row
             }
             twoColumnTable.addCell(new Cell().add(proceduresTable).setBorder(Border.NO_BORDER));
         } else {
             twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER)); // No Procedures
         }
 
+        // Add the two-column table to the document
         document.add(twoColumnTable);
     }
 
@@ -201,6 +225,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         // LEFT COLUMN: Medications
         if (summary.getMedicationData() != null && summary.getMedicationData().getMedicationStatementList() != null) {
             Table medicationsTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            boolean alternate = false; // Track background color toggle
             for (MedicationStatementData medication : summary.getMedicationData().getMedicationStatementList()) {
                 Paragraph medicationParagraph = new Paragraph();
                 medicationParagraph.add(createBoldText("Medication: ")).add(safeValue(medication.getMedication()) + "\n");
@@ -211,7 +236,12 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
                 medicationParagraph.add(createBoldText("Start Date: ")).add(safeValue(medication.getStartDate()) + "\n");
                 medicationParagraph.add(createBoldText("End Date: ")).add(safeValue(medication.getEndDate()) + "\n");
 
-                medicationsTable.addCell(new Cell().add(medicationParagraph).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+                Cell medicationCell = new Cell().add(medicationParagraph)
+                        .setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1))
+                        .setBackgroundColor(alternate ? LIGHT_GRAY_COLOR : WHITE_COLOR); // Alternate background color
+                medicationsTable.addCell(medicationCell);
+
+                alternate = !alternate; // Toggle color for the next row
             }
 
             // Add the medications table to the left column
@@ -226,14 +256,19 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         // RIGHT COLUMN: Allergies & Intolerances
         if (summary.getAllergiesIntoleranceData() != null && !summary.getAllergiesIntoleranceData().isEmpty()) {
             Table allergiesTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            boolean alternate = false; // Track background color toggle
             for (AllergiesIntoleranceData allergy : summary.getAllergiesIntoleranceData()) {
                 Paragraph allergyParagraph = new Paragraph();
                 allergyParagraph.add(createBoldText("Allergen: ")).add(safeValue(allergy.getAllergen()) + "\n");
                 allergyParagraph.add(createBoldText("Reaction: ")).add(safeValue(allergy.getReaction()) + "\n");
                 allergyParagraph.add(createBoldText("Date Identified: ")).add(safeValue(allergy.getDateIdentified()) + "\n");
 
-                allergiesTable.addCell(new Cell().add(allergyParagraph).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+                Cell allergyCell = new Cell().add(allergyParagraph)
+                        .setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1))
+                        .setBackgroundColor(alternate ? LIGHT_GRAY_COLOR : WHITE_COLOR); // Alternate background color
+                allergiesTable.addCell(allergyCell);
 
+                alternate = !alternate; // Toggle color for the next row
             }
 
             // Add the allergies table to the right column
