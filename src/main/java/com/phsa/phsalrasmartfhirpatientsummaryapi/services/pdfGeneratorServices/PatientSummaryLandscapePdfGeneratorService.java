@@ -1,14 +1,18 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices;
 
 import com.itextpdf.io.source.ByteArrayOutputStream;
+import com.itextpdf.kernel.font.PdfFont;
+import com.itextpdf.kernel.font.PdfFontFactory;
 import com.itextpdf.kernel.geom.PageSize;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
+import com.itextpdf.layout.borders.SolidBorder;
 import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.element.Text;
 import com.itextpdf.layout.properties.UnitValue;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.*;
@@ -51,7 +55,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         // Header for the Immunization section
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
         headerTable.addCell(createCell("Immunization", true).setBorder(Border.NO_BORDER));  // Left header for Immunization
-        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // Spacer
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));  // Spacer
         headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));  // Right header (empty)
 
         document.add(headerTable);
@@ -59,222 +63,186 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         // Add vertical space between headers and the Immunization section content
         addVerticalSpace(document);
 
-        // Create a two-column table layout with spacing for Immunization
-        Table immunizationTableLayout = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+        // Create a table layout for Immunization
+        Table immunizationTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
 
-        // LEFT COLUMN: Immunization data
         if (summary.getImmunizationData() != null && !summary.getImmunizationData().isEmpty()) {
-            Table immunizationTable = new Table(UnitValue.createPercentArray(new float[]{50, 50})).useAllAvailableWidth();  // Two columns for agent and date
-
-            // Table headers for Immunization section
-            immunizationTable.addCell(createCell("Agent", true));
-            immunizationTable.addCell(createCell("Date Administered", true));
-
-            // Populate immunization data
+            // Loop through immunization data and add to the table
             for (ImmunizationData immunization : summary.getImmunizationData()) {
-                immunizationTable.addCell(createCell(immunization.getAgent(), false));
-                immunizationTable.addCell(createCell(immunization.getDateAdministered() != null ? immunization.getDateAdministered().toString() : "", false));
-            }
+                Paragraph immunizationParagraph = new Paragraph();
 
-            immunizationTableLayout.addCell(new Cell().add(immunizationTable).setBorder(Border.NO_BORDER));  // Add Immunization table to left column
+                immunizationParagraph.add(createBoldText("Agent: "))
+                        .add(safeValue(immunization.getAgent()) + "\n");
+                immunizationParagraph.add(createBoldText("Date Administered: "))
+                        .add(safeValue(immunization.getDateAdministered()) + "\n");
+
+                // Add the immunization data as a single cell
+                immunizationTable.addCell(new Cell().add(immunizationParagraph).setBorder(Border.NO_BORDER).setBorderBottom(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+
+            }
         } else {
-            // If no data, leave an empty cell on the left side
-            immunizationTableLayout.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));
+            // Add a placeholder if no data is available
+            immunizationTable.addCell(new Cell().add(new Paragraph("No immunization data available")).setBorder(Border.NO_BORDER));
         }
 
-        // MIDDLE COLUMN: Spacer (empty cell)
-        immunizationTableLayout.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));
-
-        // RIGHT COLUMN: Empty (for balance in layout)
-        immunizationTableLayout.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));
-
-        // Add the Immunization table layout to the document
-        document.add(immunizationTableLayout);
+        // Add the immunization table to the document
+        document.add(immunizationTable);
     }
 
-    // Generate Patient and Practitioner sections side by side using two individual tables in one row
     private void generatePatientPractitionerSection(PatientSummaryResponse summary, Document document) {
-        // Headers for each section
+        // Create the headers for the section
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
-        headerTable.addCell(createCell("Patient Information", true).setBorder(Border.NO_BORDER));  // Left header
-        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // Space between headers
-        headerTable.addCell(createCell("Practitioner Information", true).setBorder(Border.NO_BORDER));  // Right header
+        headerTable.addCell(createCell("Patient Information", true).setBorder(Border.NO_BORDER));
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER)); // Spacer
+        headerTable.addCell(createCell("Practitioner Information", true).setBorder(Border.NO_BORDER));
         document.add(headerTable);
 
-        // Add vertical space between headers and sections
-        addVerticalSpace(document);
+        addVerticalSpace(document); // Add space between the header and content
 
-        // Create a table with two columns (side by side)
+        // Create the two-column layout for Patient and Practitioner sections
         Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
 
-        // Left section: Patient Information (in its own table within the first column)
-        String patientContent = getPatientSectionContent(summary.getPatientDemographicData());
-        if (!patientContent.isEmpty()) {
-            Table patientTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();  // Single column table for Patient Information
-            patientTable.addCell(createCell(patientContent, false));  // Add patient content
-            twoColumnTable.addCell(new Cell().add(patientTable).setBorder(Border.NO_BORDER));  // Add Patient table to the first column
+        // LEFT COLUMN: Patient Information
+        if (summary.getPatientDemographicData() != null) {
+            Table patientTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            Paragraph patientParagraph = generatePatientParagraph(summary.getPatientDemographicData());
+            patientTable.addCell(new Cell().add(patientParagraph).setBorder(Border.NO_BORDER));
+
+            twoColumnTable.addCell(new Cell().add(patientTable).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
         } else {
-            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));  // Empty space if no data
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER)); // Empty cell if no data
         }
 
-        // Add space between the sections (White space column between Patient and Practitioner)
-        twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // White space
+        // MIDDLE COLUMN: Spacer
+        twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER)); // Empty spacer
 
-        // Right section: Practitioner Information (in its own table within the second column)
-        String practitionerContent = getPractitionerSectionContent(summary.getPractitionerData());
-        if (!practitionerContent.isEmpty()) {
-            Table practitionerTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();  // Single column table for Practitioner Information
-            practitionerTable.addCell(createCell(practitionerContent, false));  // Add practitioner content
-            twoColumnTable.addCell(new Cell().add(practitionerTable).setBorder(Border.NO_BORDER));  // Add Practitioner table to the second column
+        // RIGHT COLUMN: Practitioner Information
+        if (summary.getPractitionerData() != null) {
+            Table practitionerTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            Paragraph practitionerParagraph = generatePractitionerParagraph(summary.getPractitionerData());
+            practitionerTable.addCell(new Cell().add(practitionerParagraph).setBorder(Border.NO_BORDER));
+
+            twoColumnTable.addCell(new Cell().add(practitionerTable).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
         } else {
-            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));  // Empty space if no data
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER)); // Empty cell if no data
         }
 
-        // Add the table to the document
+        // Add the two-column table to the document
         document.add(twoColumnTable);
     }
 
     // Generate Problems and Procedures sections side by side with headers and space between
     private void generateProblemsProceduresSection(PatientSummaryResponse summary, Document document) {
-        // Headers for each section (Problems and Procedures)
+        // Header for Problems and Procedures
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
-        headerTable.addCell(createCell("Problems", true).setBorder(Border.NO_BORDER));  // Left header (Problems)
-        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // Space between headers
-        headerTable.addCell(createCell("Procedures", true).setBorder(Border.NO_BORDER));  // Right header (Procedures)
+        headerTable.addCell(createCell("Problems", true).setBorder(Border.NO_BORDER));
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER)); // Spacer
+        headerTable.addCell(createCell("Procedures", true).setBorder(Border.NO_BORDER));
         document.add(headerTable);
 
-        // Add vertical space between headers and sections
         addVerticalSpace(document);
 
-        // Create a table with two columns and 5% space between them for Problems (left) and Procedures (right)
+        // Create a two-column layout for Problems and Procedures
         Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
 
-        // LEFT COLUMN: Problems (split into Active and Inactive Problems)
-        Cell problemsSubSections = createProblemsSubSections(summary, document);
-        if (!problemsSubSections.isEmpty()) {
-            twoColumnTable.addCell(problemsSubSections);
+        // LEFT COLUMN: Problems
+        if (summary.getProblemData() != null && !summary.getProblemData().isEmpty()) {
+            Table problemsTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            for (ProblemData problem : summary.getProblemData()) {
+                Paragraph problemParagraph = new Paragraph();
+                problemParagraph.add(createBoldText("Problem: ")).add(safeValue(problem.getProblem()) + "\n");
+                problemParagraph.add(createBoldText("Onset Date: ")).add(safeValue(problem.getOnsetDate()) + "\n");
+                problemParagraph.add(createBoldText("Active: ")).add((problem.isActive() ? "Yes" : "No") + "\n");
+                problemParagraph.add(createBoldText("Notes: ")).add(safeValue(problem.getNote()) + "\n");
+
+                problemsTable.addCell(new Cell().add(problemParagraph).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+
+            }
+            twoColumnTable.addCell(new Cell().add(problemsTable).setBorder(Border.NO_BORDER));
         } else {
-            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));  // Empty space if no data
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER)); // No Problems
         }
 
-        // Add space between the sections
-        twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // White space
+        // Spacer between columns
+        twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));
 
         // RIGHT COLUMN: Procedures
-        String proceduresContent = getProceduresSectionContent(summary.getProcedureData());
-        if (!proceduresContent.isEmpty()) {
-            twoColumnTable.addCell(createCell(proceduresContent, false));
+        if (summary.getProcedureData() != null && !summary.getProcedureData().isEmpty()) {
+            Table proceduresTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            for (ProcedureData procedure : summary.getProcedureData()) {
+                Paragraph procedureParagraph = new Paragraph();
+                procedureParagraph.add(createBoldText("Procedure: ")).add(safeValue(procedure.getProcedure()) + "\n");
+                procedureParagraph.add(createBoldText("Date Performed: ")).add(safeValue(procedure.getDatePerformed()) + "\n");
+                procedureParagraph.add(createBoldText("Notes: ")).add(safeValue(procedure.getNote()) + "\n");
+
+                proceduresTable.addCell(new Cell().add(procedureParagraph).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+            }
+            twoColumnTable.addCell(new Cell().add(proceduresTable).setBorder(Border.NO_BORDER));
         } else {
-            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));  // Empty space if no data
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER)); // No Procedures
         }
 
-        // Add the table to the document
         document.add(twoColumnTable);
     }
 
-    // Create Problems Subsections (Active and Inactive)
-    private Cell createProblemsSubSections(PatientSummaryResponse summary, Document document) {
-        Cell problemsCell = new Cell().setBorder(Border.NO_BORDER);
-
-        // Separate problems into active and inactive lists
-        List<ProblemData> activeProblems = new ArrayList<>();
-        List<ProblemData> inactiveProblems = new ArrayList<>();
-
-        if (summary.getProblemData() != null) {
-            for (ProblemData problem : summary.getProblemData()) {
-                if (problem.isActive()) {
-                    activeProblems.add(problem);
-                } else {
-                    inactiveProblems.add(problem);
-                }
-            }
-        }
-
-        // Active Problems Section
-        if (!activeProblems.isEmpty()) {
-            problemsCell.add(createSubSectionHeader("Active Problems", LIGHT_BLUE_COLOR));
-
-            Table activeProblemsTable = createTable(2); // Two columns: Problem, Onset Date
-            activeProblemsTable.addCell(createCell("Problem", true));
-            activeProblemsTable.addCell(createCell("Onset Date", true));
-
-            for (ProblemData problem : activeProblems) {
-                activeProblemsTable.addCell(createCell(problem.getProblem(), false));
-                activeProblemsTable.addCell(createCell(problem.getOnsetDate() != null ? problem.getOnsetDate().toString() : "", false));
-
-                // Add the note below the problem
-                activeProblemsTable.addCell(createEmptyCell(1, 2, false)
-                        .add(safeParagraph(problem.getNote()))
-                        .setBackgroundColor(LIGHT_YELLOW_COLOR));
-            }
-
-            problemsCell.add(activeProblemsTable);
-        }
-
-        // Inactive Problems Section
-        if (!inactiveProblems.isEmpty()) {
-            problemsCell.add(createSubSectionHeader("Inactive Problems", LIGHT_BLUE_COLOR));
-
-            Table inactiveProblemsTable = createTable(2); // Two columns: Problem, Onset Date
-            inactiveProblemsTable.addCell(createCell("Problem", true).setFontColor(GRAY_COLOR)); // Gray text for inactive
-            inactiveProblemsTable.addCell(createCell("Onset Date", true).setFontColor(GRAY_COLOR));
-
-            for (ProblemData problem : inactiveProblems) {
-                inactiveProblemsTable.addCell(createCell(problem.getProblem(), false).setFontColor(GRAY_COLOR));
-                inactiveProblemsTable.addCell(createCell(problem.getOnsetDate() != null ? problem.getOnsetDate().toString() : "", false).setFontColor(GRAY_COLOR));
-
-                // Add the note below the problem with gray font
-                inactiveProblemsTable.addCell(createEmptyCell(1, 2, false)
-                        .add(safeParagraph(problem.getNote()))
-                        .setBackgroundColor(LIGHT_YELLOW_COLOR)
-                        .setFontColor(GRAY_COLOR));
-            }
-
-            problemsCell.add(inactiveProblemsTable);
-        }
-
-        return problemsCell;
-    }
-
-    // Generate Medications and Allergies sections side by side using two individual tables in one row
     private void generateMedicationsAllergiesSection(PatientSummaryResponse summary, Document document) {
-        // Headers for each section
+        // Header for Medications and Allergies
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
-        headerTable.addCell(createCell("Medications", true).setBorder(Border.NO_BORDER));  // Left header
-        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // Space between headers
-        headerTable.addCell(createCell("Allergies & Intolerances", true).setBorder(Border.NO_BORDER));  // Right header
+        headerTable.addCell(createCell("Medications", true).setBorder(Border.NO_BORDER));
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER)); // Spacer
+        headerTable.addCell(createCell("Allergies & Intolerances", true).setBorder(Border.NO_BORDER));
         document.add(headerTable);
 
-        // Add vertical space between headers and sections
         addVerticalSpace(document);
 
-        // Create a table with two columns (side by side)
+        // Create a two-column layout for Medications and Allergies
         Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
 
-        // Left section: Medications (in its own table within the first column)
-        String medicationsContent = getMedicationSectionContent(summary.getMedicationData());
-        if (!medicationsContent.isEmpty()) {
-            Table medicationsTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();  // Single column table for Medications
-            medicationsTable.addCell(createCell(medicationsContent, false));  // Add medications content
-            twoColumnTable.addCell(new Cell().add(medicationsTable).setBorder(Border.NO_BORDER));  // Add Medications table to the first column
+        // LEFT COLUMN: Medications
+        if (summary.getMedicationData() != null && summary.getMedicationData().getMedicationStatementList() != null) {
+            Table medicationsTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            for (MedicationStatementData medication : summary.getMedicationData().getMedicationStatementList()) {
+                Paragraph medicationParagraph = new Paragraph();
+                medicationParagraph.add(createBoldText("Medication: ")).add(safeValue(medication.getMedication()) + "\n");
+                medicationParagraph.add(createBoldText("Dose: ")).add(safeValue(medication.getDose()) + "\n");
+                medicationParagraph.add(createBoldText("Unit: ")).add(safeValue(medication.getUnit()) + "\n");
+                medicationParagraph.add(createBoldText("Frequency: ")).add(safeValue(medication.getFrequency()) + "\n");
+                medicationParagraph.add(createBoldText("PRN: ")).add((medication.isPrn() ? "Yes" : "No") + "\n");
+                medicationParagraph.add(createBoldText("Start Date: ")).add(safeValue(medication.getStartDate()) + "\n");
+                medicationParagraph.add(createBoldText("End Date: ")).add(safeValue(medication.getEndDate()) + "\n");
+
+                medicationsTable.addCell(new Cell().add(medicationParagraph).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+            }
+
+            // Add the medications table to the left column
+            twoColumnTable.addCell(new Cell().add(medicationsTable).setBorder(Border.NO_BORDER));
         } else {
-            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));  // Empty space if no data
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER)); // No Medications
         }
 
-        // Add space between the sections (White space column between Medications and Allergies)
-        twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER).setBackgroundColor(WHITE_COLOR));  // White space
+        // Spacer between columns
+        twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));
 
-        // Right section: Allergies & Intolerances (in its own table within the second column)
-        String allergiesContent = getAllergiesIntolerancesSectionContent(summary.getAllergiesIntoleranceData());
-        if (!allergiesContent.isEmpty()) {
-            Table allergiesTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();  // Single column table for Allergies
-            allergiesTable.addCell(createCell(allergiesContent, false));  // Add allergies content
-            twoColumnTable.addCell(new Cell().add(allergiesTable).setBorder(Border.NO_BORDER));  // Add Allergies table to the second column
+        // RIGHT COLUMN: Allergies & Intolerances
+        if (summary.getAllergiesIntoleranceData() != null && !summary.getAllergiesIntoleranceData().isEmpty()) {
+            Table allergiesTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            for (AllergiesIntoleranceData allergy : summary.getAllergiesIntoleranceData()) {
+                Paragraph allergyParagraph = new Paragraph();
+                allergyParagraph.add(createBoldText("Allergen: ")).add(safeValue(allergy.getAllergen()) + "\n");
+                allergyParagraph.add(createBoldText("Reaction: ")).add(safeValue(allergy.getReaction()) + "\n");
+                allergyParagraph.add(createBoldText("Date Identified: ")).add(safeValue(allergy.getDateIdentified()) + "\n");
+
+                allergiesTable.addCell(new Cell().add(allergyParagraph).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+
+            }
+
+            // Add the allergies table to the right column
+            twoColumnTable.addCell(new Cell().add(allergiesTable).setBorder(Border.NO_BORDER));
         } else {
-            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER));  // Empty space if no data
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER)); // No Allergies
         }
 
-        // Add the table to the document
+        // Add the two-column table to the document
         document.add(twoColumnTable);
     }
 
@@ -289,124 +257,80 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         document.add(space);
     }
 
-    // Helper methods to extract content for each section, replacing null values with an empty string
-    private String getPatientSectionContent(PatientDemographicData demographicData) {
-        StringBuilder content = new StringBuilder();
-        content.append("Patient Name: ").append(safeValue(demographicData.getFirstName())).append(" ").append(safeValue(demographicData.getLastName()));
-        content.append("\nDOB: ").append(safeValue(demographicData.getDob()));
-        content.append("\nGender: ").append(safeValue(demographicData.getGender()));
-        content.append("\nGender Identity: ").append(safeValue(demographicData.getGenderIdentity()));
-        content.append("\nPersonal Health Number: ").append(safeValue(demographicData.getHealthNumber()));
-        content.append("\nCell Phone: ").append(safeValue(demographicData.getCellPhone()));
-        content.append("\nHome Phone: ").append(safeValue(demographicData.getHomePhone()));
-        content.append("\nEmail: ").append(safeValue(demographicData.getEmail()));
-        content.append("\nPreferred Language: ").append(safeValue(demographicData.getPreferredLanguage()));
-        content.append("\nInterpreter Needed: ").append(demographicData.isInterpreterNeeded() ? "Yes" : "No");
-        content.append("\nAddress: ").append(safeValue(String.join(", ",
-                demographicData.getAddressLine(),
-                demographicData.getCity(),
-                demographicData.getState(),
-                demographicData.getPostalCode(),
-                demographicData.getCountry())));
-        content.append("\nFamily Contact: ").append(safeValue(demographicData.getFamilyContact()));
-        content.append("\nRelationship: ").append(safeValue(demographicData.getRelationship()));
-        content.append("\nFamily Phone: ").append(safeValue(demographicData.getFamilyPhone()));
-        content.append("\nNotes: ").append(safeValue(demographicData.getNotes()));
+    private Paragraph generatePractitionerParagraph(PractitionerData practitionerData) {
+        Paragraph paragraph = new Paragraph();
 
-        return content.toString();
-    }
-
-    private String getPractitionerSectionContent(PractitionerData practitionerData) {
-        StringBuilder content = new StringBuilder();
-        content.append("Practitioner Name: ").append(safeValue(practitionerData.getFirstName()))
-                .append(" ").append(safeValue(practitionerData.getLastName()));
-        content.append("\nMSP: ").append(safeValue(practitionerData.getMsp()));
-        content.append("\nQualification: ").append(safeValue(practitionerData.getQualification()));
-        content.append("\nPhone: ").append(safeValue(practitionerData.getPhone()));
-        content.append("\nAlternate Phone: ").append(safeValue(practitionerData.getAlternatePhone()));
+        paragraph.add(createBoldText("Practitioner Name: "))
+                .add(safeValue(practitionerData.getFirstName()) + " " + safeValue(practitionerData.getLastName()) + "\n");
+        paragraph.add(createBoldText("MSP: "))
+                .add(safeValue(practitionerData.getMsp()) + "\n");
+        paragraph.add(createBoldText("Qualification: "))
+                .add(safeValue(practitionerData.getQualification().getDisplay()) + "\n");
+        paragraph.add(createBoldText("Phone: "))
+                .add(safeValue(practitionerData.getPhone()) + "\n");
+        paragraph.add(createBoldText("Alternate Phone: "))
+                .add(safeValue(practitionerData.getAlternatePhone()) + "\n");
+        paragraph.add(createBoldText("Address: "))
+                .add(safeValue(String.join(", ",
+                        practitionerData.getAddressLine(),
+                        practitionerData.getCity(),
+                        practitionerData.getState(),
+                        practitionerData.getPostalCode(),
+                        practitionerData.getCountry())) + "\n");
+        paragraph.add(createBoldText("Fax: "))
+                .add(safeValue(practitionerData.getFax()) + "\n");
 
         if (!practitionerData.isPrimaryCareProvider()) {
-            content.append("\nMost responsible provider: ").append(safeValue(practitionerData.getMrpName()));
+            paragraph.add(createBoldText("Most Responsible Provider: "))
+                    .add(safeValue(practitionerData.getMrpName()) + "\n");
         } else {
-            content.append("\nIs most responsible provider: Yes");
+            paragraph.add(createBoldText("Most Responsible Provider: "))
+                    .add("Yes\n");
         }
 
-        // Address fields concatenation
-        content.append("\nAddress: ")
-                .append(safeValue(practitionerData.getAddressLine()));
-        if (practitionerData.getCity() != null || practitionerData.getState() != null || practitionerData.getPostalCode() != null) {
-            content.append(", ").append(safeValue(practitionerData.getCity()))
-                    .append(", ").append(safeValue(practitionerData.getState()))
-                    .append(" ").append(safeValue(practitionerData.getPostalCode()));
-        }
-        if (practitionerData.getCountry() != null) {
-            content.append(", ").append(safeValue(practitionerData.getCountry()));
-        }
-
-        content.append("\nFax: ").append(safeValue(practitionerData.getFax()));
-
-        return content.toString();
+        return paragraph;
     }
 
-    private String getProblemsSectionContent(List<ProblemData> problemDataList) {
-        StringBuilder problemsSection = new StringBuilder();
-        if (problemDataList != null) {
-            for (ProblemData problem : problemDataList) {
-                problemsSection.append("Problem: ").append(safeValue(problem.getProblem()))
-                        .append("\nOnset Date: ").append(safeValue(problem.getOnsetDate()))
-                        .append("\nActive: ").append(problem.isActive() ? "Yes" : "No")
-                        .append("\nNotes: ").append(safeValue(problem.getNote()))
-                        .append("\n\n");
-            }
-        }
-        return problemsSection.toString();
+    private Paragraph generatePatientParagraph(PatientDemographicData demographicData) {
+        Paragraph paragraph = new Paragraph();
+
+        paragraph.add(createBoldText("Patient Name: "))
+                .add(safeValue(demographicData.getFirstName()) + " " + safeValue(demographicData.getLastName()) + "\n");
+        paragraph.add(createBoldText("DOB: "))
+                .add(safeValue(demographicData.getDob()) + "\n");
+        paragraph.add(createBoldText("Gender: "))
+                .add(safeValue(demographicData.getGender()) + "\n");
+        paragraph.add(createBoldText("Gender Identity: "))
+                .add(safeValue(demographicData.getGenderIdentity()) + "\n");
+        paragraph.add(createBoldText("Personal Health Number: "))
+                .add(safeValue(demographicData.getHealthNumber()) + "\n");
+        paragraph.add(createBoldText("Cell Phone: "))
+                .add(safeValue(demographicData.getCellPhone()) + "\n");
+        paragraph.add(createBoldText("Home Phone: "))
+                .add(safeValue(demographicData.getHomePhone()) + "\n");
+        paragraph.add(createBoldText("Email: "))
+                .add(safeValue(demographicData.getEmail()) + "\n");
+        paragraph.add(createBoldText("Preferred Language: "))
+                .add(safeValue(demographicData.getPreferredLanguage()) + "\n");
+        paragraph.add(createBoldText("Interpreter Needed: "))
+                .add((demographicData.isInterpreterNeeded() ? "Yes" : "No") + "\n");
+        paragraph.add(createBoldText("Address: "))
+                .add(safeValue(String.join(", ",
+                        demographicData.getAddressLine(),
+                        demographicData.getCity(),
+                        demographicData.getState(),
+                        demographicData.getPostalCode(),
+                        demographicData.getCountry())) + "\n");
+        paragraph.add(createBoldText("Family Contact: "))
+                .add(safeValue(demographicData.getFamilyContact()) + "\n");
+        paragraph.add(createBoldText("Relationship: "))
+                .add(safeValue(demographicData.getRelationship()) + "\n");
+        paragraph.add(createBoldText("Family Phone: "))
+                .add(safeValue(demographicData.getFamilyPhone()) + "\n");
+        paragraph.add(createBoldText("Notes: "))
+                .add(safeValue(demographicData.getNotes()));
+
+        return paragraph;
     }
 
-    private String getProceduresSectionContent(List<ProcedureData> procedureDataList) {
-        StringBuilder proceduresSection = new StringBuilder();
-        if (procedureDataList != null) {
-            for (ProcedureData procedure : procedureDataList) {
-                proceduresSection.append("Procedure: ").append(safeValue(procedure.getProcedure()))
-                        .append("\nDate Performed: ").append(safeValue(procedure.getDatePerformed()))
-                        .append("\nNotes: ").append(safeValue(procedure.getNote()))
-                        .append("\n\n");
-            }
-        }
-        return proceduresSection.toString();
-    }
-
-    private String getMedicationSectionContent(MedicationData medicationData) {
-        StringBuilder medicationsSection = new StringBuilder();
-        if (medicationData != null && medicationData.getMedicationStatementList() != null) {
-            for (MedicationStatementData medication : medicationData.getMedicationStatementList()) {
-                medicationsSection.append("Medication: ").append(safeValue(medication.getMedication()))
-                        .append("\nDose: ").append(safeValue(medication.getDose()))
-                        .append("\nUnit: ").append(safeValue(medication.getUnit()))
-                        .append("\nFrequency: ").append(safeValue(medication.getFrequency()))
-                        .append("\nPRN: ").append(medication.isPrn() ? "Yes" : "No")
-                        .append("\nStart Date: ").append(safeValue(medication.getStartDate()))
-                        .append("\nEnd Date: ").append(safeValue(medication.getEndDate()))
-                        .append("\n\n");
-            }
-            medicationsSection.append("Notes: ").append(safeValue(medicationData.getNote()));
-        }
-        return medicationsSection.toString();
-    }
-
-    private String getAllergiesIntolerancesSectionContent(List<AllergiesIntoleranceData> allergiesIntoleranceDataList) {
-        StringBuilder allergiesSection = new StringBuilder();
-        if (allergiesIntoleranceDataList != null) {
-            for (AllergiesIntoleranceData allergy : allergiesIntoleranceDataList) {
-                allergiesSection.append("Allergen: ").append(safeValue(allergy.getAllergen()))
-                        .append("\nReaction: ").append(safeValue(allergy.getReaction()))
-                        .append("\nDate Identified: ").append(safeValue(allergy.getDateIdentified()))
-                        .append("\n\n");
-            }
-        }
-        return allergiesSection.toString();
-    }
-
-    private String safeValue(Object value) {
-        return value != null ? value.toString() : "";
-    }
 }
