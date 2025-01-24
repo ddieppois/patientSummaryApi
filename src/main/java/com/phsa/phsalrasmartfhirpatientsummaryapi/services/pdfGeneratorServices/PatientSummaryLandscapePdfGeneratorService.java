@@ -9,10 +9,8 @@ import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
 import com.itextpdf.layout.borders.SolidBorder;
-import com.itextpdf.layout.element.Cell;
-import com.itextpdf.layout.element.Paragraph;
-import com.itextpdf.layout.element.Table;
-import com.itextpdf.layout.element.Text;
+import com.itextpdf.layout.element.*;
+import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.*;
@@ -35,51 +33,120 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         PdfWriter writer = new PdfWriter(byteArrayOutputStream);
         PdfDocument pdf = new PdfDocument(writer);
         Document document = new Document(pdf, PageSize.A4.rotate()); // Landscape mode
-
-        String patientName = safeValue(summary.getPatientFullName());
-        Paragraph title = new Paragraph("Patient Summary for " + patientName)
-                .setFontSize(18)
-                .setBold()
-                .setTextAlignment(com.itextpdf.layout.properties.TextAlignment.CENTER)
-                .setMarginBottom(20);
-        document.add(title);
+        String patientNameTitle = "\n\nPatient Summary for " + summary.getPatientDemographicData().getFirstName()
+                + " " + summary.getPatientDemographicData().getLastName() + " #" + summary.getPatientId();
+        String logoPath = "src/main/resources/static/phsaLogo.png";
+        document.add(createMainSectionHeader(patientNameTitle, logoPath));
+        addVerticalSpace(document);
 
         generatePatientPractitionerSection(summary, document);
         addPatientPractitionerVerticalSpace(document);
+
+        generateOrganizationSocialHistorySection(summary, document);
+        addVerticalSpace(document);
 
         generateProblemsProceduresSection(summary, document);
         addVerticalSpace(document);
 
         generateMedicationsAllergiesSection(summary, document);
         addVerticalSpace(document);
-        generateImmunizationSection(summary, document);
+        generateImmunizationAndAdditionalInfoSection(summary, document);
 
         document.close();
         return byteArrayOutputStream.toByteArray();
     }
 
+    private void generateOrganizationSocialHistorySection(PatientSummaryResponse summary, Document document) {
+        // Header for Organization and Social History
+        Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+        headerTable.addCell(createCell("Health Record Trustee Information", true).setBorder(Border.NO_BORDER));
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER)); // Spacer
+        headerTable.addCell(createCell("Social History", true).setBorder(Border.NO_BORDER));
+        headerTable.addCell(createSectionDescription(
+                "Currently only specifications support Tobacco and Alcohol use. Free text content can include lifestyle risk factors or considerations to support care (e.g., living situations, occupation, community supports, use of other substances, etc.)."
+        ));
+        document.add(headerTable);
+
+        addVerticalSpace(document);
+
+        // Create a two-column layout for Organization and Social History
+        Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+
+        // LEFT COLUMN: Organization Information
+        if (summary.getOrganizationData() != null) {
+            Table organizationTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            OrganizationData organizationData = summary.getOrganizationData();
+            Paragraph organizationParagraph = new Paragraph();
+            organizationParagraph.add(createBoldText("Name: ")).add(safeValue(organizationData.getName()) + "\n");
+            organizationParagraph.add(createBoldText("Type: ")).add(safeValue(organizationData.getTypeOfOrganization()) + "\n");
+            organizationParagraph.add(createBoldText("Phone: ")).add(safeValue(organizationData.getPhone()) + "\n");
+            organizationParagraph.add(createBoldText("Email: ")).add(safeValue(organizationData.getEmail()) + "\n");
+            organizationParagraph.add(createBoldText("Address: "))
+                    .add(safeValue(String.join(", ",
+                            organizationData.getAddressLine(),
+                            organizationData.getCity(),
+                            organizationData.getState(),
+                            organizationData.getPostalCode(),
+                            organizationData.getCountry())) + "\n");
+            organizationParagraph.add(createBoldText("Notes: ")).add(safeValue(organizationData.getNotes()) + "\n");
+
+            organizationTable.addCell(new Cell().add(organizationParagraph)
+                    .setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1))
+                    .setBackgroundColor(WHITE_COLOR));
+            twoColumnTable.addCell(new Cell().add(organizationTable).setBorder(Border.NO_BORDER));
+        } else {
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER)); // No Organization Data
+        }
+
+        // Spacer between columns
+        twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));
+
+        // RIGHT COLUMN: Social History
+        if (summary.getSocialHistoryData() != null && !summary.getSocialHistoryData().isEmpty()) {
+            Table socialHistoryTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            boolean alternate = false; // Track background color toggle
+            for (SocialHistoryData socialHistory : summary.getSocialHistoryData()) {
+                Paragraph socialHistoryParagraph = new Paragraph();
+                socialHistoryParagraph.add(createBoldText("Text: ")).add(safeValue(socialHistory.getText()) + "\n");
+                socialHistoryParagraph.add(createBoldText("Note: ")).add(safeValue(socialHistory.getNote()) + "\n");
+
+                Cell socialHistoryCell = new Cell().add(socialHistoryParagraph)
+                        .setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1))
+                        .setBackgroundColor(alternate ? LIGHT_GRAY_COLOR : WHITE_COLOR); // Alternate background color
+                socialHistoryTable.addCell(socialHistoryCell);
+
+                alternate = !alternate; // Toggle color for the next row
+            }
+
+            twoColumnTable.addCell(new Cell().add(socialHistoryTable).setBorder(Border.NO_BORDER));
+        } else {
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER)); // No Social History
+        }
+
+        // Add the two-column table to the document
+        document.add(twoColumnTable);
+    }
+
     // Generate a standalone Immunization section
-    private void generateImmunizationSection(PatientSummaryResponse summary, Document document) {
-        // Header for the Immunization section
+    private void generateImmunizationAndAdditionalInfoSection(PatientSummaryResponse summary, Document document) {
+        // Header for the Immunization section and Additional Info section
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
         headerTable.addCell(createCell("Immunization", true).setBorder(Border.NO_BORDER));  // Left header for Immunization
         headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));  // Spacer
-        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));  // Right header (empty)
-
+        headerTable.addCell(createCell("Additional Information", true).setBorder(Border.NO_BORDER));  // Right header for Additional Info
         document.add(headerTable);
 
-        // Add vertical space between headers and the Immunization section content
         addVerticalSpace(document);
 
-        // Create a table layout for Immunization
-        Table immunizationTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
-        boolean alternate = false; // Track background color toggle
+        // Create a two-column layout for Immunization and Additional Info
+        Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
 
+        // LEFT COLUMN: Immunizations
         if (summary.getImmunizationData() != null && !summary.getImmunizationData().isEmpty()) {
-            // Loop through immunization data and add to the table
+            Table immunizationTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+            boolean alternate = false; // Track background color toggle
             for (ImmunizationData immunization : summary.getImmunizationData()) {
                 Paragraph immunizationParagraph = new Paragraph();
-
                 immunizationParagraph.add(createBoldText("Agent: "))
                         .add(safeValue(immunization.getAgent()) + "\n");
                 immunizationParagraph.add(createBoldText("Date Administered: "))
@@ -92,13 +159,51 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
 
                 alternate = !alternate; // Toggle color for the next row
             }
+            twoColumnTable.addCell(new Cell().add(immunizationTable).setBorder(Border.NO_BORDER));
         } else {
-            // Add a placeholder if no data is available
-            immunizationTable.addCell(new Cell().add(new Paragraph("No immunization data available")).setBorder(Border.NO_BORDER));
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER)); // No Immunizations
         }
 
-        // Add the immunization table to the document
-        document.add(immunizationTable);
+        // Spacer between columns
+        twoColumnTable.addCell(createCell("", false).setBorder(Border.NO_BORDER));
+
+        // RIGHT COLUMN: Additional Information
+        Table additionalInfoTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+
+        // Family History
+        if (summary.getFamilyHistoryData() != null) {
+            Paragraph familyHistoryParagraph = new Paragraph();
+            familyHistoryParagraph.add(createBoldText("Family History: "))
+                    .add(safeValue(summary.getFamilyHistoryData()) + "\n");
+            additionalInfoTable.addCell(new Cell().add(familyHistoryParagraph).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+        }
+
+        // Advanced Directives
+        if (summary.getAdvancedDirectivesData() != null) {
+            Paragraph advancedDirectivesParagraph = new Paragraph();
+            advancedDirectivesParagraph.add(createBoldText("Advanced Directives: "))
+                    .add(safeValue(summary.getAdvancedDirectivesData()) + "\n");
+            additionalInfoTable.addCell(new Cell().add(advancedDirectivesParagraph).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+        }
+
+        // Current Clinical Status
+        if (summary.getCurrentClinicalStatusData() != null && !summary.getCurrentClinicalStatusData().isEmpty()) {
+            Paragraph clinicalStatusParagraph = new Paragraph();
+            clinicalStatusParagraph.add(createBoldText("Current Clinical Status: "));
+            for (CurrentClinicalStatusData clinicalStatus : summary.getCurrentClinicalStatusData()) {
+                clinicalStatusParagraph.add(safeValue(clinicalStatus.getNote()) + "\n");
+            }
+            additionalInfoTable.addCell(new Cell().add(clinicalStatusParagraph).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+        } else {
+            // Add placeholder if no additional info
+            additionalInfoTable.addCell(new Cell().add(new Paragraph("No additional information available"))
+                    .setBorder(Border.NO_BORDER));
+        }
+
+        twoColumnTable.addCell(new Cell().add(additionalInfoTable).setBorder(Border.NO_BORDER));
+
+        // Add the two-column table to the document
+        document.add(twoColumnTable);
     }
 
     private void generatePatientPractitionerSection(PatientSummaryResponse summary, Document document) {
@@ -106,7 +211,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
         headerTable.addCell(createCell("Patient Information", true).setBorder(Border.NO_BORDER));
         headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER)); // Spacer
-        headerTable.addCell(createCell("Practitioner Information", true).setBorder(Border.NO_BORDER));
+        headerTable.addCell(createCell("Provider/Source Information", true).setBorder(Border.NO_BORDER));
         document.add(headerTable);
 
         addVerticalSpace(document); // Add space between the header and content
@@ -150,6 +255,13 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         headerTable.addCell(createCell("Problems", true).setBorder(Border.NO_BORDER));
         headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER)); // Spacer
         headerTable.addCell(createCell("Procedures", true).setBorder(Border.NO_BORDER));
+        headerTable.addCell(createSectionDescription(
+                "List of clinical conditions, problems, diagnoses, or other events, situations, issues, or clinical concepts that have/had risen to a level of concern. Can include the name of other clinicians (e.g., specialists) involved in addressing the problem in the free text section."
+        ));
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER)); // Spacer
+        headerTable.addCell(createSectionDescription(
+                "A description of the patient's past procedures pertinent to the summary. Can include the name of the specialist who performed the procedure in the free text section."
+        ));
         document.add(headerTable);
 
         addVerticalSpace(document);
@@ -212,7 +324,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
     private void generateMedicationsAllergiesSection(PatientSummaryResponse summary, Document document) {
         // Header for Medications and Allergies
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
-        headerTable.addCell(createCell("Medications", true).setBorder(Border.NO_BORDER));
+        headerTable.addCell(createCell("Prescribed Medications (from EMR), please validate with patient", true).setBorder(Border.NO_BORDER));
         headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER)); // Spacer
         headerTable.addCell(createCell("Allergies & Intolerances", true).setBorder(Border.NO_BORDER));
         document.add(headerTable);

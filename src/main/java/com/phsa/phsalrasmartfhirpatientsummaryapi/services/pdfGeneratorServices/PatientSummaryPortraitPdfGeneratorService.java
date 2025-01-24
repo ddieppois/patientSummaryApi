@@ -4,8 +4,13 @@ import com.itextpdf.io.source.ByteArrayOutputStream;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
+import com.itextpdf.layout.borders.Border;
+import com.itextpdf.layout.element.AreaBreak;
+import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.properties.TextAlignment;
+import com.itextpdf.layout.properties.UnitValue;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.*;
 import lombok.NonNull;
@@ -27,8 +32,22 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         PdfDocument pdf = new PdfDocument(writer);
         Document document = new Document(pdf);
 
+        // Add the section title
+        String patientNameTitle = "\nPatient Summary for " + summary.getPatientDemographicData().getFirstName()
+                + " " + summary.getPatientDemographicData().getLastName() + " #" + summary.getPatientId();
+        String logoPath = "src/main/resources/static/phsaLogo.png";
+        document.add(createMainSectionHeader(patientNameTitle, logoPath));
+
+        document.add(new Paragraph(" "));
+
         generatePatientSection(summary, document);
         generatePractitionerSection(summary, document);
+        generateOrganizationSection(summary, document);
+        document.add(new AreaBreak());
+        generateSocialHistorySection(summary, document);
+        generateFamilyHistoryAndAdvancedDirectivesSection(summary, document);
+        generateCurrentClinicalStatusSection(summary, document);
+        document.add(new AreaBreak());
         generateProblemsSection(summary, document);
         generateProcedureSection(summary, document);
         generateMedicationSection(summary, document);
@@ -46,7 +65,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
             Table immunizationTable = createTable(2);
 
-            immunizationTable.addCell(createCell("Vaccine", true));
+            immunizationTable.addCell(createCell("Agent", true));
             immunizationTable.addCell(createCell("Date Administered", true));
 
             for (ImmunizationData immunization : immunizations) {
@@ -83,7 +102,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         // Medications
         MedicationData medicationData = summary.getMedicationData();
         if (medicationData != null && medicationData.getMedicationStatementList() != null && !medicationData.getMedicationStatementList().isEmpty()) {
-            document.add(createSectionHeader("Medications"));
+            document.add(createSectionHeader("Prescribed Medications (from EMR), please validate with patient"));
 
             Table medicationTable = createTable(6);
 
@@ -205,120 +224,189 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
     }
 
     private void generatePractitionerSection(PatientSummaryResponse summary, Document document) {
-        // Practitioner Data
         PractitionerData practitionerData = summary.getPractitionerData();
+
         if (practitionerData != null) {
+            // Add Practitioner Information header
             document.add(createSectionHeader("Provider/Source Information"));
 
-            Table practitionerTable = createTable(3);
+            // Create a table with two columns
+            Table practitionerTable = new Table(UnitValue.createPercentArray(new float[]{50, 50})).useAllAvailableWidth();
 
-            practitionerTable.addCell(createCell("Last Name", true));
-            practitionerTable.addCell(createCell("First Name", true));
-            practitionerTable.addCell(createCell("MSP", true));
+            // LEFT COLUMN: Fields 1-6
+            Paragraph leftColumn = new Paragraph();
+            leftColumn.add(createBoldText("Last Name: ")).add(safeValue(practitionerData.getLastName()) + "\n");
+            leftColumn.add(createBoldText("First Name: ")).add(safeValue(practitionerData.getFirstName()) + "\n");
+            leftColumn.add(createBoldText("MSP: ")).add(safeValue(practitionerData.getMsp()) + "\n");
+            leftColumn.add(createBoldText("Qualification: ")).add(safeValue(practitionerData.getQualification() != null ? practitionerData.getQualification().getDisplay() : "") + "\n");
+            leftColumn.add(createBoldText("Phone: ")).add(safeValue(practitionerData.getPhone()) + "\n");
+            leftColumn.add(createBoldText("Alternate Phone: ")).add(safeValue(practitionerData.getAlternatePhone()) + "\n");
 
-            practitionerTable.addCell(createCell(practitionerData.getLastName(), false));
-            practitionerTable.addCell(createCell(practitionerData.getFirstName(), false));
-            practitionerTable.addCell(createCell(practitionerData.getMsp(), false));
+            // Add left column to the table
+            practitionerTable.addCell(new Cell().add(leftColumn).setBorder(Border.NO_BORDER));
 
-            practitionerTable.addCell(createCell("Qualification", true));
-            practitionerTable.addCell(createCell("Phone", true));
-            practitionerTable.addCell(createCell("Alternate Phone", true));
-
-            practitionerTable.addCell(createCell(practitionerData.getQualification() != null ? practitionerData.getQualification().getDisplay() : "", false));
-            practitionerTable.addCell(createCell(practitionerData.getPhone(), false));
-            practitionerTable.addCell(createCell(practitionerData.getAlternatePhone(), false));
-
+            // RIGHT COLUMN: Fields 7-11
+            Paragraph rightColumn = new Paragraph();
             if (!practitionerData.isPrimaryCareProvider()) {
-                practitionerTable.addCell(createEmptyCell(1, 2, true).add(new Paragraph("Most responsible provider name")));
-                practitionerTable.addCell(createCell(practitionerData.getMrpName(), false));
+                rightColumn.add(createBoldText("Most Responsible Provider Name: "))
+                        .add(safeValue(practitionerData.getMrpName()) + "\n");
             } else {
-                practitionerTable.addCell(createEmptyCell(1, 2, true).add(new Paragraph("Is most responsible provider")));
-                practitionerTable.addCell(createCell("Yes", false));
+                rightColumn.add(createBoldText("Is Most Responsible Provider: "))
+                        .add("Yes\n");
             }
 
-            practitionerTable.addCell(createEmptyCell(1, 2, true).add(new Paragraph("Address")));
-            practitionerTable.addCell(createCell("Fax", true));
-
-            // Combine Address Fields into a Single Line
+            // Address
             String combinedAddress = safeValue(practitionerData.getAddressLine())
                     + (practitionerData.getCity() != null ? ", " + safeValue(practitionerData.getCity()) : "")
                     + (practitionerData.getState() != null ? ", " + safeValue(practitionerData.getState()) : "")
                     + (practitionerData.getPostalCode() != null ? " " + safeValue(practitionerData.getPostalCode()) : "")
                     + (practitionerData.getCountry() != null ? ", " + safeValue(practitionerData.getCountry()) : "");
+            rightColumn.add(createBoldText("Address: ")).add(combinedAddress + "\n");
 
-            practitionerTable.addCell(createEmptyCell(1, 2, false).add(safeParagraph(combinedAddress)));
-            practitionerTable.addCell(safeParagraph(practitionerData.getFax()));
+            // Fax
+            rightColumn.add(createBoldText("Fax: ")).add(safeValue(practitionerData.getFax()) + "\n");
 
+            // Add right column to the table
+            practitionerTable.addCell(new Cell().add(rightColumn).setBorder(Border.NO_BORDER));
+
+            // Add the table to the document
             document.add(practitionerTable);
         }
     }
 
-
     private void generatePatientSection(PatientSummaryResponse summary, Document document) {
         PatientDemographicData demographicData = summary.getPatientDemographicData();
 
-        String patientNameTitle = "Patient Summary for " + demographicData.getFirstName() + " " + demographicData.getLastName() + " #" + summary.getPatientId();
-        document.add(createMainSectionHeader(patientNameTitle));
-
-        document.add(new Paragraph(" "));
-
+        // Add Patient Information header
         document.add(createSectionHeader("Patient Information"));
+
         if (demographicData != null) {
-            Table demographicTable = createTable(3);
+            // Create a table with two columns
+            Table patientTable = new Table(UnitValue.createPercentArray(new float[]{50, 50})).useAllAvailableWidth();
 
-            demographicTable.addCell(createCell("Last Name", true));
-            demographicTable.addCell(createCell("First Name", true));
-            demographicTable.addCell(createCell("Name Used", true));
+            // LEFT COLUMN: Fields 1-9
+            Paragraph leftColumn = new Paragraph();
+            leftColumn.add(createBoldText("Last Name: ")).add(safeValue(demographicData.getLastName()) + "\n");
+            leftColumn.add(createBoldText("First Name: ")).add(safeValue(demographicData.getFirstName()) + "\n");
+            leftColumn.add(createBoldText("Name Used: ")).add(safeValue(demographicData.getNameUsed()) + "\n");
+            leftColumn.add(createBoldText("Date of Birth: ")).add(safeValue(demographicData.getDob()) + "\n");
+            leftColumn.add(createBoldText("Gender: ")).add(safeValue(demographicData.getGender()) + "\n");
+            leftColumn.add(createBoldText("Gender Identity: ")).add(safeValue(demographicData.getGenderIdentity()) + "\n");
+            leftColumn.add(createBoldText("Personal Health Number: ")).add(safeValue(demographicData.getHealthNumber()) + "\n");
+            leftColumn.add(createBoldText("Cell Phone: ")).add(safeValue(demographicData.getCellPhone()) + "\n");
+            leftColumn.add(createBoldText("Home Phone: ")).add(safeValue(demographicData.getHomePhone()) + "\n");
 
-            demographicTable.addCell(createCell(demographicData.getLastName(), false));
-            demographicTable.addCell(createCell(demographicData.getFirstName(), false));
-            demographicTable.addCell(createCell(demographicData.getNameUsed(), false));
+            // Add left column to the table
+            patientTable.addCell(new Cell().add(leftColumn).setBorder(Border.NO_BORDER));
 
-            demographicTable.addCell(createCell("Date of Birth", true));
-            demographicTable.addCell(createCell("Gender", true));
-            demographicTable.addCell(createCell("Gender Identity", true));
-
-            demographicTable.addCell(createCell(demographicData.getDob() != null ? demographicData.getDob().toString() : "", false));
-            demographicTable.addCell(createCell(demographicData.getGender(), false));
-            demographicTable.addCell(createCell(demographicData.getGenderIdentity(), false));
-
-            demographicTable.addCell(createCell("Personal Health Number", true));
-            demographicTable.addCell(createCell("Cell Phone", true));
-            demographicTable.addCell(createCell("Home Phone", true));
-
-            demographicTable.addCell(createCell(demographicData.getHealthNumber(), false));
-            demographicTable.addCell(createCell(demographicData.getCellPhone(), false));
-            demographicTable.addCell(createCell(demographicData.getHomePhone(), false));
-
-            demographicTable.addCell(createCell("Preferred Language", true));
-            demographicTable.addCell(createCell("Interpreter Needed?", true));
-            demographicTable.addCell(createCell("Email", true));
-
-            demographicTable.addCell(createCell(demographicData.getPreferredLanguage(), false));
-            demographicTable.addCell(createCell(demographicData.isInterpreterNeeded() ? "Yes" : "No", false));
-            demographicTable.addCell(createCell(demographicData.getEmail(), false));
-
-            demographicTable.addCell(createEmptyCell(1, 3, true).add(new Paragraph("Address"))
-            );
-            demographicTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(String.join(", ",
+            // RIGHT COLUMN: Fields 10-17
+            Paragraph rightColumn = new Paragraph();
+            rightColumn.add(createBoldText("Preferred Language: ")).add(safeValue(demographicData.getPreferredLanguage()) + "\n");
+            rightColumn.add(createBoldText("Interpreter Needed: ")).add(demographicData.isInterpreterNeeded() ? "Yes" : "No" + "\n");
+            rightColumn.add(createBoldText("Email: ")).add(safeValue(demographicData.getEmail()) + "\n");
+            rightColumn.add(createBoldText("Address: ")).add(safeValue(String.join(", ",
                     demographicData.getAddressLine(),
                     demographicData.getCity(),
                     demographicData.getState(),
                     demographicData.getPostalCode(),
-                    demographicData.getCountry()))));
+                    demographicData.getCountry())) + "\n");
+            rightColumn.add(createBoldText("Family Contact: ")).add(safeValue(demographicData.getFamilyContact()) + "\n");
+            rightColumn.add(createBoldText("Relationship: ")).add(safeValue(demographicData.getRelationship()) + "\n");
+            rightColumn.add(createBoldText("Family Phone: ")).add(safeValue(demographicData.getFamilyPhone()) + "\n");
+            rightColumn.add(createBoldText("Notes: ")).add(safeValue(demographicData.getNotes()) + "\n");
 
-            demographicTable.addCell(createCell("Family Contact", true));
-            demographicTable.addCell(createCell("Relationship", true));
-            demographicTable.addCell(createCell("Family Phone", true));
+            // Add right column to the table
+            patientTable.addCell(new Cell().add(rightColumn).setBorder(Border.NO_BORDER));
 
-            demographicTable.addCell(createCell(demographicData.getFamilyContact(), false));
-            demographicTable.addCell(createCell(demographicData.getRelationship(), false));
-            demographicTable.addCell(createCell(demographicData.getFamilyPhone(), false));
+            // Add the table to the document
+            document.add(patientTable);
+        }
+    }
 
-            demographicTable.addCell(createEmptyCell(1, 3, true).add(new Paragraph("Notes")));
-            demographicTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(demographicData.getNotes())).setBackgroundColor(LIGHT_YELLOW_COLOR));
+    // Organization Section
+    private void generateOrganizationSection(PatientSummaryResponse summary, Document document) {
+        OrganizationData organizationData = summary.getOrganizationData();
+        if (organizationData != null) {
+            document.add(createSectionHeader("Health Record Trustee Information"));
 
-            document.add(demographicTable);
+            Paragraph organizationParagraph = new Paragraph();
+            organizationParagraph.add(createBoldText("Name: ")).add(safeValue(organizationData.getName()) + "\n");
+            organizationParagraph.add(createBoldText("Type: ")).add(safeValue(organizationData.getTypeOfOrganization()) + "\n");
+            organizationParagraph.add(createBoldText("Phone: ")).add(safeValue(organizationData.getPhone()) + "\n");
+            organizationParagraph.add(createBoldText("Email: ")).add(safeValue(organizationData.getEmail()) + "\n");
+            organizationParagraph.add(createBoldText("Address: ")).add(safeValue(String.join(", ",
+                    organizationData.getAddressLine(),
+                    organizationData.getCity(),
+                    organizationData.getState(),
+                    organizationData.getPostalCode(),
+                    organizationData.getCountry())) + "\n");
+            organizationParagraph.add(createBoldText("Notes: ")).add(safeValue(organizationData.getNotes()) + "\n");
+
+            document.add(organizationParagraph);
+        }
+    }
+
+    // Social History Section
+    private void generateSocialHistorySection(PatientSummaryResponse summary, Document document) {
+        List<SocialHistoryData> socialHistoryData = summary.getSocialHistoryData();
+        if (socialHistoryData != null && !socialHistoryData.isEmpty()) {
+            document.add(createSectionHeader("Social History"));
+            document.add(createSectionDescription(
+                    "Currently only specifications support Tobacco and Alcohol use. Free text content can include lifestyle risk factors or considerations to support care (e.g., living situations, occupation, community supports, use of other substances, etc.)."
+            ));
+
+            Table socialHistoryTable = createTable(3);
+
+            socialHistoryTable.addCell(createCell("Type", true));
+            socialHistoryTable.addCell(createCell("Text", true));
+            socialHistoryTable.addCell(createCell("Note", true));
+
+            for (SocialHistoryData data : socialHistoryData) {
+                socialHistoryTable.addCell(createCell(data.getSocialHistoryType().getDisplay(), false));
+                socialHistoryTable.addCell(createCell(data.getText(), false));
+                socialHistoryTable.addCell(createCell(data.getNote(), false));
+            }
+
+            document.add(socialHistoryTable);
+        }
+    }
+
+    // Family History and Advanced Directives Section
+    private void generateFamilyHistoryAndAdvancedDirectivesSection(PatientSummaryResponse summary, Document document) {
+        if (summary.getFamilyHistoryData() != null || summary.getAdvancedDirectivesData() != null) {
+            document.add(createSectionHeader("Family History and Advanced Directives"));
+
+            Paragraph familyHistoryParagraph = new Paragraph();
+
+            if (summary.getFamilyHistoryData() != null) {
+                familyHistoryParagraph.add(createBoldText("Family History: "))
+                        .add(safeValue(summary.getFamilyHistoryData()) + "\n");
+            }
+
+            if (summary.getAdvancedDirectivesData() != null) {
+                familyHistoryParagraph.add(createBoldText("Advanced Directives: "))
+                        .add(safeValue(summary.getAdvancedDirectivesData()) + "\n");
+            }
+
+            document.add(familyHistoryParagraph);
+        }
+    }
+
+    // Current Clinical Status Section
+    private void generateCurrentClinicalStatusSection(PatientSummaryResponse summary, Document document) {
+        List<CurrentClinicalStatusData> clinicalStatusData = summary.getCurrentClinicalStatusData();
+        if (clinicalStatusData != null && !clinicalStatusData.isEmpty()) {
+            document.add(createSectionHeader("Current Clinical Status"));
+            document.add(createSectionDescription(
+                    "Overview of current condition, recent changes, treatments, and care provided. Provides the 'why' a patient summary is needed."
+            ));
+
+            Paragraph clinicalStatusParagraph = new Paragraph();
+            for (CurrentClinicalStatusData data : clinicalStatusData) {
+                clinicalStatusParagraph.add(safeValue(data.getNote()) + "\n");
+            }
+
+            document.add(clinicalStatusParagraph);
         }
     }
 

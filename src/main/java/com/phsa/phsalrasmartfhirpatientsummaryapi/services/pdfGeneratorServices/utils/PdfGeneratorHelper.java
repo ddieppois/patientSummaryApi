@@ -2,10 +2,10 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices
 
 import com.itextpdf.kernel.colors.Color;
 import com.itextpdf.kernel.colors.DeviceRgb;
+import com.itextpdf.kernel.font.PdfFont;
+import com.itextpdf.kernel.font.PdfFontFactory;
 import com.itextpdf.layout.borders.Border;
-import com.itextpdf.layout.element.Cell;
-import com.itextpdf.layout.element.Paragraph;
-import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.element.*;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 
@@ -28,11 +28,13 @@ public class PdfGeneratorHelper {
         cell.setPadding(5);
 
         if (isHeader) {
+            cell.setPadding(3);
+            cell.setHeight(19);
             cell.setBackgroundColor(BLUE_COLOR);
             cell.setFontColor(WHITE_COLOR);
             cell.setTextAlignment(TextAlignment.CENTER);
         } else {
-            cell.setBackgroundColor(LIGHT_GRAY_COLOR);
+            cell.setBackgroundColor(WHITE_COLOR);
             cell.setTextAlignment(TextAlignment.LEFT);
         }
 
@@ -69,18 +71,43 @@ public class PdfGeneratorHelper {
     }
 
     // Create a main section header with a dark blue background
-    public static Paragraph createMainSectionHeader(String title) {
+    public static Table createMainSectionHeader(String title, String logoPath) {
         if (title == null) {
             title = "";
         }
-        return new Paragraph(title)
-                .setFontSize(18)
-                .setBold()
-                .setFontColor(WHITE_COLOR)
+
+        // Create a table with two columns: title and logo
+        Table headerTable = new Table(UnitValue.createPercentArray(new float[]{80, 20})).useAllAvailableWidth();
+
+        // Title Cell
+        Cell titleCell = new Cell()
+                .add(new Paragraph(title)
+                        .setFontSize(18)
+                        .setBold()
+                        .setFontColor(WHITE_COLOR)
+                        .setTextAlignment(TextAlignment.CENTER))
+                .setBorder(Border.NO_BORDER)
                 .setBackgroundColor(DARK_BLUE_COLOR)
-                .setTextAlignment(TextAlignment.CENTER)
                 .setPaddingTop(10)
                 .setPaddingBottom(10);
+        headerTable.addCell(titleCell);
+
+        // Logo Cell
+        try {
+            Image logo = new Image(com.itextpdf.io.image.ImageDataFactory.create(logoPath))
+                    .setAutoScale(true); // Automatically scale the logo
+            Cell logoCell = new Cell()
+                    .add(logo)
+                    .setBorder(Border.NO_BORDER)
+                    .setBackgroundColor(DARK_BLUE_COLOR)
+                    .setTextAlignment(TextAlignment.RIGHT);
+            headerTable.addCell(logoCell);
+        } catch (Exception e) {
+            // Handle cases where the logo cannot be loaded
+            headerTable.addCell(new Cell().add(new Paragraph("")).setBorder(Border.NO_BORDER).setBackgroundColor(DARK_BLUE_COLOR));
+        }
+
+        return headerTable;
     }
 
     // Create a subsection header with a lighter blue background
@@ -118,6 +145,20 @@ public class PdfGeneratorHelper {
                 .setFontSize(10)
                 .setBackgroundColor(LIGHT_GRAY_COLOR)
                 .setPadding(5)
+                .setBorder(Border.NO_BORDER)
                 .setTextAlignment(TextAlignment.LEFT);
+    }
+
+    public static Text createBoldText(String text) {
+        try {
+            PdfFont boldFont = PdfFontFactory.createFont(com.itextpdf.io.font.constants.StandardFonts.HELVETICA_BOLD);
+            return new Text(text).setFont(boldFont).setFontSize(10); // Adjust font size as needed
+        } catch (Exception e) {
+            throw new RuntimeException("Error creating bold text", e);
+        }
+    }
+
+    public static String safeValue(Object value) {
+        return value != null ? value.toString() : "";
     }
 }
