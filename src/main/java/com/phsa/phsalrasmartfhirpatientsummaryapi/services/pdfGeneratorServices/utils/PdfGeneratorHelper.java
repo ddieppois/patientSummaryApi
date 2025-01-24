@@ -9,6 +9,9 @@ import com.itextpdf.layout.element.*;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
 public class PdfGeneratorHelper {
 
     private static final Color BLUE_COLOR = new DeviceRgb(33, 150, 243);
@@ -76,6 +79,9 @@ public class PdfGeneratorHelper {
             title = "";
         }
 
+        // Get the current date in the desired format (e.g., "January 1, 2025")
+        String currentDate = LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, yyyy"));
+
         // Create a table with two columns: title and logo
         Table headerTable = new Table(UnitValue.createPercentArray(new float[]{80, 20})).useAllAvailableWidth();
 
@@ -84,12 +90,12 @@ public class PdfGeneratorHelper {
                 .add(new Paragraph(title)
                         .setFontSize(18)
                         .setBold()
-                        .setFontColor(WHITE_COLOR)
-                        .setTextAlignment(TextAlignment.CENTER))
+                        .setFontColor(WHITE_COLOR))
+                .add(new Paragraph(currentDate)
+                        .setFontSize(12)
+                        .setFontColor(WHITE_COLOR))
                 .setBorder(Border.NO_BORDER)
-                .setBackgroundColor(DARK_BLUE_COLOR)
-                .setPaddingTop(10)
-                .setPaddingBottom(10);
+                .setBackgroundColor(DARK_BLUE_COLOR);
         headerTable.addCell(titleCell);
 
         // Logo Cell

@@ -38,20 +38,18 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         String logoPath = "src/main/resources/static/phsaLogo.png";
         document.add(createMainSectionHeader(patientNameTitle, logoPath));
 
-        document.add(new Paragraph(" "));
-
         generatePatientSection(summary, document);
         generatePractitionerSection(summary, document);
         generateOrganizationSection(summary, document);
         document.add(new AreaBreak());
-        generateSocialHistorySection(summary, document);
-        generateFamilyHistoryAndAdvancedDirectivesSection(summary, document);
         generateCurrentClinicalStatusSection(summary, document);
-        document.add(new AreaBreak());
+        generateAdvancedDirectivesSection(summary, document);
         generateProblemsSection(summary, document);
         generateProcedureSection(summary, document);
         generateMedicationSection(summary, document);
         generateAllergiesIntolerancesSection(summary, document);
+        generateSocialHistorySection(summary, document);
+        generateFamilyHistorySection(summary, document);
         generateImmunizationSection(summary, document);
 
         document.close();
@@ -104,27 +102,44 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         if (medicationData != null && medicationData.getMedicationStatementList() != null && !medicationData.getMedicationStatementList().isEmpty()) {
             document.add(createSectionHeader("Prescribed Medications (from EMR), please validate with patient"));
 
-            Table medicationTable = createTable(6);
+            // Sort medications by Start Date in reverse chronological order
+            List<MedicationStatementData> sortedMedications = new ArrayList<>(medicationData.getMedicationStatementList());
+            sortedMedications.sort((m1, m2) -> {
+                if (m1.getStartDate() == null && m2.getStartDate() == null) return 0;
+                if (m1.getStartDate() == null) return 1;
+                if (m2.getStartDate() == null) return -1;
+                return m2.getStartDate().compareTo(m1.getStartDate()); // Reverse order
+            });
+
+            // Create the table
+            Table medicationTable = createTable(8);
 
             medicationTable.addCell(createCell("Medication", true));
             medicationTable.addCell(createCell("Dose", true));
+            medicationTable.addCell(createCell("Unit", true));
             medicationTable.addCell(createCell("Frequency", true));
             medicationTable.addCell(createCell("PRN?", true));
+            medicationTable.addCell(createCell("Indication", true));
             medicationTable.addCell(createCell("Start Date", true));
             medicationTable.addCell(createCell("End Date", true));
 
-            for (MedicationStatementData medication : medicationData.getMedicationStatementList()) {
+            // Add sorted medications to the table
+            for (MedicationStatementData medication : sortedMedications) {
                 medicationTable.addCell(createCell(medication.getMedication(), false));
                 medicationTable.addCell(createCell(String.valueOf(medication.getDose()), false));
+                medicationTable.addCell(createCell(medication.getUnit(), false));
                 medicationTable.addCell(createCell(medication.getFrequency(), false));
                 medicationTable.addCell(createCell(medication.isPrn() ? "Yes" : "", false));
+                medicationTable.addCell(createCell(medication.getIndication(), false));
                 medicationTable.addCell(createCell(medication.getStartDate() != null ? medication.getStartDate().toString() : "", false));
                 medicationTable.addCell(createCell(medication.getEndDate() != null ? medication.getEndDate().toString() : "", false));
             }
 
-            medicationTable.addCell(createEmptyCell(1, 6, true).add(new Paragraph("Notes")));
-            medicationTable.addCell(createEmptyCell(1, 6, false).add(safeParagraph(medicationData.getNote())).setBackgroundColor(LIGHT_YELLOW_COLOR));
+            // Add notes
+            medicationTable.addCell(createEmptyCell(1, 8, true).add(new Paragraph("Notes")));
+            medicationTable.addCell(createEmptyCell(1, 8, false).add(safeParagraph(medicationData.getNote())).setBackgroundColor(LIGHT_YELLOW_COLOR));
 
+            // Add the table to the document
             document.add(medicationTable);
         }
     }
@@ -138,17 +153,28 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
                     "A description of the patient's past procedures pertinent to the summary. Can include the name of the specialist who performed the procedure in the free text section."
             ));
 
+            // Sort procedures by Date Performed in reverse chronological order
+            List<ProcedureData> sortedProcedures = new ArrayList<>(summary.getProcedureData());
+            sortedProcedures.sort((p1, p2) -> {
+                if (p1.getDatePerformed() == null && p2.getDatePerformed() == null) return 0;
+                if (p1.getDatePerformed() == null) return 1;
+                if (p2.getDatePerformed() == null) return -1;
+                return p2.getDatePerformed().compareTo(p1.getDatePerformed()); // Reverse chronological order
+            });
+
             Table procedureTable = createTable(3);
 
-            procedureTable.addCell(createEmptyCell(1, 2, true).add(new Paragraph("Procedure and notes"))
-            );
+            procedureTable.addCell(createEmptyCell(1, 2, true).add(new Paragraph("Procedure and notes")));
             procedureTable.addCell(createCell("Date Performed", true));
 
-            for (ProcedureData procedure : summary.getProcedureData()) {
+            // Add sorted procedures to the table
+            for (ProcedureData procedure : sortedProcedures) {
                 procedureTable.addCell(createEmptyCell(1, 2, false).add(safeParagraph(procedure.getProcedure())));
                 procedureTable.addCell(createCell(procedure.getDatePerformed() != null ? procedure.getDatePerformed().toString() : "", false));
 
-                procedureTable.addCell(createEmptyCell(1, 3, false).add(safeParagraph(procedure.getNote())).setBackgroundColor(LIGHT_YELLOW_COLOR));
+                procedureTable.addCell(createEmptyCell(1, 3, false)
+                        .add(safeParagraph(procedure.getNote()))
+                        .setBackgroundColor(LIGHT_YELLOW_COLOR));
             }
 
             document.add(procedureTable);
@@ -175,6 +201,10 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
                     inactiveProblems.add(problem);
                 }
             }
+
+            // Sort active and inactive problems by Onset Date (null dates go last, reverse order otherwise)
+            activeProblems.sort((p1, p2) -> compareByOnsetDate(p1, p2));
+            inactiveProblems.sort((p1, p2) -> compareByOnsetDate(p1, p2));
 
             // Active Problems Section
             if (!activeProblems.isEmpty()) {
@@ -221,6 +251,14 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
                 document.add(inactiveProblemsTable);
             }
         }
+    }
+
+    // Comparator for sorting problems by Onset Date
+    private int compareByOnsetDate(ProblemData p1, ProblemData p2) {
+        if (p1.getOnsetDate() == null && p2.getOnsetDate() == null) return 0;
+        if (p1.getOnsetDate() == null) return 1;
+        if (p2.getOnsetDate() == null) return -1;
+        return p2.getOnsetDate().compareTo(p1.getOnsetDate());
     }
 
     private void generatePractitionerSection(PatientSummaryResponse summary, Document document) {
@@ -350,45 +388,57 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
     private void generateSocialHistorySection(PatientSummaryResponse summary, Document document) {
         List<SocialHistoryData> socialHistoryData = summary.getSocialHistoryData();
         if (socialHistoryData != null && !socialHistoryData.isEmpty()) {
+            // Add Social History header
             document.add(createSectionHeader("Social History"));
+
+            // Add section description
             document.add(createSectionDescription(
                     "Currently only specifications support Tobacco and Alcohol use. Free text content can include lifestyle risk factors or considerations to support care (e.g., living situations, occupation, community supports, use of other substances, etc.)."
             ));
 
-            Table socialHistoryTable = createTable(3);
-
-            socialHistoryTable.addCell(createCell("Type", true));
-            socialHistoryTable.addCell(createCell("Text", true));
-            socialHistoryTable.addCell(createCell("Note", true));
-
+            // Add social history data
             for (SocialHistoryData data : socialHistoryData) {
-                socialHistoryTable.addCell(createCell(data.getSocialHistoryType().getDisplay(), false));
-                socialHistoryTable.addCell(createCell(data.getText(), false));
-                socialHistoryTable.addCell(createCell(data.getNote(), false));
-            }
+                Paragraph socialHistoryParagraph = new Paragraph();
 
-            document.add(socialHistoryTable);
+                // Add the type display in bold, followed by text and note
+                socialHistoryParagraph.add(createBoldText(data.getSocialHistoryType().getDisplay() + ": "))
+                        .add(safeValue(data.getText()) + "\n")
+                        .add(safeValue(data.getNote()) + "\n");
+
+                document.add(socialHistoryParagraph);
+            }
         }
     }
 
-    // Family History and Advanced Directives Section
-    private void generateFamilyHistoryAndAdvancedDirectivesSection(PatientSummaryResponse summary, Document document) {
-        if (summary.getFamilyHistoryData() != null || summary.getAdvancedDirectivesData() != null) {
-            document.add(createSectionHeader("Family History and Advanced Directives"));
+    // Family History Section
+    private void generateFamilyHistorySection(PatientSummaryResponse summary, Document document) {
+        if (summary.getFamilyHistoryData() != null) {
+            // Add Family History header
+            document.add(createSectionHeader("Family History"));
 
+            // Add Family History content
             Paragraph familyHistoryParagraph = new Paragraph();
-
-            if (summary.getFamilyHistoryData() != null) {
-                familyHistoryParagraph.add(createBoldText("Family History: "))
-                        .add(safeValue(summary.getFamilyHistoryData()) + "\n");
-            }
-
-            if (summary.getAdvancedDirectivesData() != null) {
-                familyHistoryParagraph.add(createBoldText("Advanced Directives: "))
-                        .add(safeValue(summary.getAdvancedDirectivesData()) + "\n");
-            }
+            familyHistoryParagraph.add(safeValue(summary.getFamilyHistoryData()) + "\n");
 
             document.add(familyHistoryParagraph);
+        }
+    }
+
+    // Advanced Directives Section
+    private void generateAdvancedDirectivesSection(PatientSummaryResponse summary, Document document) {
+        if (summary.getAdvancedDirectivesData() != null) {
+            // Add Advanced Directives header
+            document.add(createSectionHeader("Advanced Directives"));
+            document.add(createSectionDescription(
+                    "List of clinical conditions, problems, diagnoses or other events, situations, issues, or clinical concepts that have/had risen to a level of concern. Can include the name of other clinicians (e.g., specialists) involved in addressing problems in the free text section."
+            ));
+
+            // Add Advanced Directives content
+            Paragraph advancedDirectivesParagraph = new Paragraph();
+            advancedDirectivesParagraph
+                    .add(safeValue(summary.getAdvancedDirectivesData()) + "\n");
+
+            document.add(advancedDirectivesParagraph);
         }
     }
 
