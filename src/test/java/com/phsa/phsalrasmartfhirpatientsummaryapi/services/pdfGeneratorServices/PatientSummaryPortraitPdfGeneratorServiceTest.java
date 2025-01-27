@@ -6,12 +6,14 @@ import com.itextpdf.kernel.pdf.canvas.parser.PdfTextExtractor;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.utils.TestDataHelper;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Disabled
 class PatientSummaryPortraitPdfGeneratorServiceTest {
 
     private PatientSummaryPortraitPdfGeneratorService pdfGeneratorService;

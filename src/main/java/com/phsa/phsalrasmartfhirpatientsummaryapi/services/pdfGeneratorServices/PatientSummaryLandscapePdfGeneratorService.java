@@ -42,6 +42,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         generatePatientPractitionerSection(summary, document);
         addPatientPractitionerVerticalSpace(document);
 
+        generateOrganizationClinicalStatusDirectivesSection(summary, document);
         generateOrganizationSocialHistorySection(summary, document);
         addVerticalSpace(document);
 
@@ -54,6 +55,74 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
 
         document.close();
         return byteArrayOutputStream.toByteArray();
+    }
+
+    private void generateOrganizationClinicalStatusDirectivesSection(PatientSummaryResponse summary, Document document) {
+        // Create the headers for Organization and Clinical Status/Directives
+        Table headerTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+        headerTable.addCell(createCell("Organization Information", true).setBorder(Border.NO_BORDER));
+        headerTable.addCell(createCell("", false).setBorder(Border.NO_BORDER)); // Spacer
+        headerTable.addCell(createCell("Clinical Status & Advanced Directives", true).setBorder(Border.NO_BORDER));
+        document.add(headerTable);
+
+        addVerticalSpace(document);
+
+        // Create a two-column layout
+        Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
+
+        // LEFT COLUMN: Organization Information
+        if (summary.getOrganizationData() != null) {
+            OrganizationData organization = summary.getOrganizationData();
+            Paragraph organizationParagraph = new Paragraph();
+            organizationParagraph.add(createBoldText("Name: ")).add(safeValue(organization.getName()) + "\n");
+            organizationParagraph.add(createBoldText("Type: ")).add(safeValue(organization.getTypeOfOrganization()) + "\n");
+            organizationParagraph.add(createBoldText("Phone: ")).add(safeValue(organization.getPhone()) + "\n");
+            organizationParagraph.add(createBoldText("Email: ")).add(safeValue(organization.getEmail()) + "\n");
+            organizationParagraph.add(createBoldText("Address: "))
+                    .add(safeValue(String.join(", ",
+                            organization.getAddressLine(),
+                            organization.getCity(),
+                            organization.getState(),
+                            organization.getPostalCode(),
+                            organization.getCountry())) + "\n");
+            organizationParagraph.add(createBoldText("Notes: ")).add(safeValue(organization.getNotes()) + "\n");
+
+            twoColumnTable.addCell(new Cell().add(organizationParagraph).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+        } else {
+            twoColumnTable.addCell(createEmptyCell(1, 1, false).setBorder(Border.NO_BORDER)); // No Organization Data
+        }
+
+        // RIGHT COLUMN: Clinical Status and Directives
+        Table rightColumnTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
+
+        // Current Clinical Status Section
+        if (summary.getCurrentClinicalStatusData() != null && !summary.getCurrentClinicalStatusData().isEmpty()) {
+            // Current Clinical Status Header
+            rightColumnTable.addCell(createCell("Current Clinical Status", true).setBorder(Border.NO_BORDER));
+
+            // Current Clinical Status Data
+            for (CurrentClinicalStatusData clinicalStatus : summary.getCurrentClinicalStatusData()) {
+                Paragraph clinicalStatusParagraph = new Paragraph();
+                clinicalStatusParagraph.add(safeValue(clinicalStatus.getNote()) + "\n");
+                rightColumnTable.addCell(new Cell().add(clinicalStatusParagraph).setBorder(Border.NO_BORDER));
+            }
+        }
+
+        // Advanced Directives Section
+        if (summary.getAdvancedDirectivesData() != null) {
+            // Advanced Directives Header
+            rightColumnTable.addCell(createCell("Advanced Directives", true).setBorder(Border.NO_BORDER));
+
+            // Advanced Directives Data
+            Paragraph directivesParagraph = new Paragraph();
+            directivesParagraph.add(safeValue(summary.getAdvancedDirectivesData()));
+            rightColumnTable.addCell(new Cell().add(directivesParagraph).setBorder(Border.NO_BORDER));
+        }
+
+        twoColumnTable.addCell(new Cell().add(rightColumnTable).setBorder(new SolidBorder(LIGHT_GRAY_COLOR, 1)));
+
+        // Add the table to the document
+        document.add(twoColumnTable);
     }
 
     private void generateOrganizationSocialHistorySection(PatientSummaryResponse summary, Document document) {
