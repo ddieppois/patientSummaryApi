@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -102,32 +103,28 @@ public class CompositionBundleProcessor {
                 .map(entry -> new Reference(entry.getFullUrl()))
                 .collect(Collectors.toList());
 
+        Composition.SectionComponent section = createSection(title, code);
+
         if (!references.isEmpty()) {
-            Composition.SectionComponent section = createSection(title, code);
             section.setEntry(references);
-
-            // Escape the title to ensure XHTML compliance
-            String escapedTitle = StringEscapeUtils.escapeHtml4(title);
-
-            // Generate valid XHTML for the narrative
-            Narrative narrative = new Narrative();
-            narrative.setStatus(Narrative.NarrativeStatus.GENERATED);
-            narrative.setDivAsString(
-                    "<div xmlns=\"http://www.w3.org/1999/xhtml\">" +
-                            "Summary for " + escapedTitle + " section." +
-                            "</div>"
-            );
-            section.setText(narrative);
-
-            composition.addSection(section);
+            section.setText(createNarrative("Summary for " + title + " section."));
+        } else {
+            section.setText(createNarrative("No " + title + " information available."));
+            section.setEmptyReason(new CodeableConcept()
+                    .addCoding(new Coding()
+                            .setSystem("http://terminology.hl7.org/CodeSystem/list-empty-reason")
+                            .setCode("unavailable")
+                            .setDisplay("Unavailable")));
         }
+
+        composition.addSection(section);
     }
 
     private void addSection(Composition composition, String title, String code, String note) {
         Composition.SectionComponent section = createSection(title, code);
 
         // Escape the title to ensure XHTML compliance
-        String escapedNote = StringEscapeUtils.escapeHtml4((note == null || note.isBlank()) ? "Advanced directives" : note);
+        String escapedNote = StringEscapeUtils.escapeHtml4((note == null || note.isBlank()) ? "No information provided." : note);
 
         // Generate valid XHTML for the narrative
         Narrative narrative = new Narrative();
@@ -146,7 +143,16 @@ public class CompositionBundleProcessor {
         Composition.SectionComponent section = new Composition.SectionComponent();
         section.setTitle(title);
         section.setCode(new org.hl7.fhir.r4.model.CodeableConcept().addCoding(
-                new Coding(COMPOSITION_TYPE_SYSTEM, code, null))); // Remove display
+                new Coding(COMPOSITION_TYPE_SYSTEM, code, null))); // Display removed for now
         return section;
+    }
+
+    private Narrative createNarrative(String text) {
+        Narrative narrative = new Narrative();
+        narrative.setStatus(Narrative.NarrativeStatus.GENERATED);
+        narrative.setDivAsString(
+                "<div xmlns=\"http://www.w3.org/1999/xhtml\">" + text + "</div>"
+        );
+        return narrative;
     }
 }

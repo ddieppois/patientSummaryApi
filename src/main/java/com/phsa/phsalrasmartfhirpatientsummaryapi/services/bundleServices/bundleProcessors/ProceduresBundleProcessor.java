@@ -51,6 +51,8 @@ public class ProceduresBundleProcessor extends AbstractBundleProcessor implement
                             : "urn:uuid:" + UUID.randomUUID()
             );
 
+            procedureEntries.add(procedureEntry);
+
         }
 
         return procedureEntries;
