@@ -1,8 +1,8 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.controllers;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.BundleTypeEnum;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PDFFormatEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleDecoderService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleGeneratorService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.BundleEmrService;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +24,25 @@ public class BundleController {
 
     private final BundleGeneratorService bundleGeneratorService;
     private final BundleEmrService bundleEmrService;
+    private final BundleDecoderService bundleDecoderService;
+
+    /**
+     * Endpoint to decode a FHIR Bundle from a given URL and return a PatientSummaryResponse.
+     *
+     * @param bundleUrl The URL where the FHIR bundle is located.
+     * @return A PatientSummaryResponse populated with data from the bundle.
+     */
+    @GetMapping("/decode-bundle")
+    public ResponseEntity<PatientSummaryResponse> decodeBundle(@RequestParam String bundleUrl) {
+        try {
+            log.info("Received request to decode FHIR bundle from URL: {}", bundleUrl);
+            PatientSummaryResponse response = bundleDecoderService.decodeBundle(bundleUrl);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("Error decoding FHIR bundle from URL: {}", bundleUrl, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 
     @PostMapping("/bundle")
     public ResponseEntity<String> generateFhirBundle(@RequestBody PatientSummaryResponse summaryResponse,
@@ -65,6 +84,4 @@ public class BundleController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
-
-
 }

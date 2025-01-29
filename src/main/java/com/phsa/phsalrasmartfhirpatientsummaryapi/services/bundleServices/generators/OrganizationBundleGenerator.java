@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.generators;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.OrganizationData;
@@ -11,7 +11,7 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.ORGANIZATION_TYPE_SYSTEM;
 
 @Service
-public class OrganizationBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
+public class OrganizationBundleGenerator extends AbstractBundleGenerator implements BundleGenerator {
 
     @Override
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse) {

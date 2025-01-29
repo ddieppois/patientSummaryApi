@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.generators;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryPortraitPdfGeneratorService;
@@ -10,11 +10,11 @@ import java.util.Base64;
 
 @Slf4j
 @Service
-public class BinaryBundleProcessor extends AbstractBundleProcessor {
+public class BinaryBundleGenerator extends AbstractBundleGenerator {
 
     private final PatientSummaryPortraitPdfGeneratorService pdfGeneratorService;
 
-    public BinaryBundleProcessor(PatientSummaryPortraitPdfGeneratorService pdfGeneratorService) {
+    public BinaryBundleGenerator(PatientSummaryPortraitPdfGeneratorService pdfGeneratorService) {
         this.pdfGeneratorService = pdfGeneratorService;
     }
 

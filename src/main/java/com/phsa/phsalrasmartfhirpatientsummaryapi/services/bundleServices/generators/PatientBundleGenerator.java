@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.generators;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.ContactRelationshipEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.FhirGenderIdentityEnum;
@@ -16,7 +16,7 @@ import java.util.List;
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
 
 @Service
-public class PatientBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
+public class PatientBundleGenerator extends AbstractBundleGenerator implements BundleGenerator {
 
     @Override
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse) {

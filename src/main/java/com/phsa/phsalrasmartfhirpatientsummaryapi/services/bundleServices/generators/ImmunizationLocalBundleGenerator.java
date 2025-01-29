@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.generators;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationData;
@@ -15,7 +15,7 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 
 @Slf4j
 @Service
-public class ImmunizationLocalBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
+public class ImmunizationLocalBundleGenerator extends AbstractBundleGenerator implements BundleGenerator {
 
     @Override
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse) {

@@ -5,6 +5,7 @@ import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
+import com.itextpdf.layout.borders.SolidBorder;
 import com.itextpdf.layout.element.AreaBreak;
 import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Paragraph;
@@ -33,15 +34,11 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         Document document = new Document(pdf);
 
         // Add the section title
-        String patientNameTitle = "\nPatient Summary for " + summary.getPatientDemographicData().getFirstName()
-                + " " + summary.getPatientDemographicData().getLastName() + " #" + summary.getPatientId();
-        String logoPath = "src/main/resources/static/phsaLogo.png";
-        document.add(createMainSectionHeader(patientNameTitle, logoPath));
-
+        document.add(createMainSectionHeader());
+        document.add(new Paragraph("\n"));
         generatePatientSection(summary, document);
         generatePractitionerSection(summary, document);
         generateOrganizationSection(summary, document);
-        document.add(new AreaBreak());
         generateCurrentClinicalStatusSection(summary, document);
         generateAdvancedDirectivesSection(summary, document);
         generateProblemsSection(summary, document);
@@ -137,7 +134,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
             // Add notes
             medicationTable.addCell(createEmptyCell(1, 8, true).add(new Paragraph("Notes")));
-            medicationTable.addCell(createEmptyCell(1, 8, false).add(safeParagraph(medicationData.getNote())).setBackgroundColor(LIGHT_YELLOW_COLOR));
+            medicationTable.addCell(createEmptyCell(1, 8, false).add(safeParagraph(medicationData.getNote())).setBackgroundColor(LIGHT_GRAY_COLOR));
 
             // Add the table to the document
             document.add(medicationTable);
@@ -169,12 +166,12 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
             // Add sorted procedures to the table
             for (ProcedureData procedure : sortedProcedures) {
-                procedureTable.addCell(createEmptyCell(1, 2, false).add(safeParagraph(procedure.getProcedure())));
+                procedureTable.addCell(createEmptyCell(1, 2, false).add(safeParagraph(procedure.getProcedure()).setFontSize(11)));
                 procedureTable.addCell(createCell(procedure.getDatePerformed() != null ? procedure.getDatePerformed().toString() : "", false));
 
                 procedureTable.addCell(createEmptyCell(1, 3, false)
-                        .add(safeParagraph(procedure.getNote()))
-                        .setBackgroundColor(LIGHT_YELLOW_COLOR));
+                        .add(safeParagraph(procedure.getNote()).setFontSize(11))
+                        .setBackgroundColor(LIGHT_GRAY_COLOR));
             }
 
             document.add(procedureTable);
@@ -208,7 +205,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
             // Active Problems Section
             if (!activeProblems.isEmpty()) {
-                document.add(createSubSectionHeader("Active Problems", LIGHT_BLUE_COLOR));
+                document.add(createSubSectionHeader("Active Problems"));
 
                 Table activeProblemsTable = createTable(2); // Two columns: Problem, Onset Date
 
@@ -222,7 +219,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
                     // Add the note below the problem
                     activeProblemsTable.addCell(createEmptyCell(1, 2, false)
                             .add(safeParagraph(problem.getNote()))
-                            .setBackgroundColor(LIGHT_YELLOW_COLOR));
+                            .setBackgroundColor(LIGHT_GRAY_COLOR));
                 }
 
                 document.add(activeProblemsTable);
@@ -230,7 +227,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
             // Inactive Problems Section
             if (!inactiveProblems.isEmpty()) {
-                document.add(createSubSectionHeader("Inactive Problems", LIGHT_BLUE_COLOR));
+                document.add(createSubSectionHeader("Inactive Problems"));
 
                 Table inactiveProblemsTable = createTable(2); // Two columns: Problem, Onset Date
 
@@ -244,7 +241,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
                     // Add the note below the problem with gray font
                     inactiveProblemsTable.addCell(createEmptyCell(1, 2, false)
                             .add(safeParagraph(problem.getNote()))
-                            .setBackgroundColor(LIGHT_YELLOW_COLOR)
+                            .setBackgroundColor(LIGHT_GRAY_COLOR)
                             .setFontColor(GRAY_COLOR));
                 }
 
@@ -281,7 +278,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             leftColumn.add(createBoldText("Alternate Phone: ")).add(safeValue(practitionerData.getAlternatePhone()) + "\n");
 
             // Add left column to the table
-            practitionerTable.addCell(new Cell().add(leftColumn).setBorder(Border.NO_BORDER));
+            practitionerTable.addCell(new Cell().add(leftColumn).setBorder(Border.NO_BORDER).setTextAlignment(TextAlignment.LEFT));
 
             // RIGHT COLUMN: Fields 7-11
             Paragraph rightColumn = new Paragraph();
@@ -305,7 +302,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             rightColumn.add(createBoldText("Fax: ")).add(safeValue(practitionerData.getFax()) + "\n");
 
             // Add right column to the table
-            practitionerTable.addCell(new Cell().add(rightColumn).setBorder(Border.NO_BORDER));
+            practitionerTable.addCell(new Cell().add(rightColumn).setBorder(Border.NO_BORDER).setTextAlignment(TextAlignment.LEFT));
 
             // Add the table to the document
             document.add(practitionerTable);
@@ -314,9 +311,6 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
     private void generatePatientSection(PatientSummaryResponse summary, Document document) {
         PatientDemographicData demographicData = summary.getPatientDemographicData();
-
-        // Add Patient Information header
-        document.add(createSectionHeader("Patient Information"));
 
         if (demographicData != null) {
             // Create a table with two columns
@@ -335,7 +329,12 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             leftColumn.add(createBoldText("Home Phone: ")).add(safeValue(demographicData.getHomePhone()) + "\n");
 
             // Add left column to the table
-            patientTable.addCell(new Cell().add(leftColumn).setBorder(Border.NO_BORDER));
+            patientTable.addCell(new Cell()
+                    .add(leftColumn)
+                    .setBorder(Border.NO_BORDER)
+                    .setBorderRight(new SolidBorder(1))
+                    .setBorderBottom(new SolidBorder(1))
+                    .setTextAlignment(TextAlignment.LEFT));
 
             // RIGHT COLUMN: Fields 10-17
             Paragraph rightColumn = new Paragraph();
@@ -354,7 +353,12 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             rightColumn.add(createBoldText("Notes: ")).add(safeValue(demographicData.getNotes()) + "\n");
 
             // Add right column to the table
-            patientTable.addCell(new Cell().add(rightColumn).setBorder(Border.NO_BORDER));
+            patientTable.addCell(new Cell()
+                    .add(rightColumn)
+                    .setBorder(Border.NO_BORDER)
+                    .setBorderBottom(new SolidBorder(1))
+                    .setBorderLeft(new SolidBorder(1))
+                    .setTextAlignment(TextAlignment.LEFT));
 
             // Add the table to the document
             document.add(patientTable);

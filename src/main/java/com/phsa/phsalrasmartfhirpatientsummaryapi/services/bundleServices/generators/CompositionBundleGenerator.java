@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.generators;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.AdditionalNoteBundleSection;
 import lombok.extern.slf4j.Slf4j;
@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -16,7 +15,7 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 
 @Service
 @Slf4j
-public class CompositionBundleProcessor {
+public class CompositionBundleGenerator {
 
     @Value("${emr.fhir.server.base.url}")
     protected String FULL_URL_BASE;

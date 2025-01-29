@@ -7,7 +7,7 @@ import ca.uhn.fhir.validation.ValidationResult;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.AdditionalNoteBundleSection;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.BundleTypeEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors.*;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.generators.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.*;
@@ -26,17 +26,17 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 public class BundleGeneratorService {
 
     private final FhirContext fhirContext;
-    private final AllergyIntoleranceBundleProcessor allergyIntoleranceBundleProcessor;
-    private final CompositionBundleProcessor compositionBundleProcessor;
-    private final ConditionsBundleProcessor conditionsBundleProcessor;
-    private final MedicationStatementBundleProcessor medicationStatementBundleProcessor;
-    private final PatientBundleProcessor patientBundleProcessor;
-    private final PractitionerBundleProcessor practitionerBundleProcessor;
-    private final ObservationBundleProcessor observationBundleProcessor;
-    private final OrganizationBundleProcessor organizationBundleProcessor;
-    private final ProceduresBundleProcessor proceduresBundleProcessor;
-    private final ImmunizationLocalBundleProcessor immunizationBundleProcessor;
-    private final BinaryBundleProcessor binaryBundleProcessor;
+    private final AllergyIntoleranceBundleGenerator allergyIntoleranceBundleProcessor;
+    private final CompositionBundleGenerator compositionBundleGenerator;
+    private final ConditionsBundleGenerator conditionsBundleProcessor;
+    private final MedicationStatementBundleGenerator medicationStatementBundleProcessor;
+    private final PatientBundleGenerator patientBundleProcessor;
+    private final PractitionerBundleGenerator practitionerBundleProcessor;
+    private final ObservationBundleGenerator observationBundleProcessor;
+    private final OrganizationBundleGenerator organizationBundleProcessor;
+    private final ProceduresBundleGenerator proceduresBundleProcessor;
+    private final ImmunizationLocalBundleGenerator immunizationBundleProcessor;
+    private final BinaryBundleGenerator binaryBundleProcessor;
 
     public String generateFhirBundle(PatientSummaryResponse response, BundleTypeEnum type) {
         // Generate the FHIR Bundle
@@ -137,7 +137,7 @@ public class BundleGeneratorService {
         bundleEntries.addAll(immunizationBundleProcessor.processBundleResource(response));
 
         AdditionalNoteBundleSection additionalNoteBundleSection = new AdditionalNoteBundleSection(response.getFamilyHistoryData(), response.getAdvancedDirectivesData());
-        bundleEntries.addAll(0, compositionBundleProcessor.processBundleResource(bundleEntries, additionalNoteBundleSection, bundle.getId()));
+        bundleEntries.addAll(0, compositionBundleGenerator.processBundleResource(bundleEntries, additionalNoteBundleSection, bundle.getId()));
 
         // Set the updated entries in the bundle
         bundle.setEntry(bundleEntries);

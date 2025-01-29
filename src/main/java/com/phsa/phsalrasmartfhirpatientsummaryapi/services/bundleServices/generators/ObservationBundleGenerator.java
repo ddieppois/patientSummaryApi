@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.generators;
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.SocialHistoryTypeEnum;
@@ -17,7 +17,7 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 
 @Slf4j
 @Service
-public class ObservationBundleProcessor extends AbstractBundleProcessor implements BundleProcessors {
+public class ObservationBundleGenerator extends AbstractBundleGenerator implements BundleGenerator {
 
     @Override
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse) {

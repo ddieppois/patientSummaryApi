@@ -33,10 +33,7 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         PdfWriter writer = new PdfWriter(byteArrayOutputStream);
         PdfDocument pdf = new PdfDocument(writer);
         Document document = new Document(pdf, PageSize.A4.rotate()); // Landscape mode
-        String patientNameTitle = "\n\nPatient Summary for " + summary.getPatientDemographicData().getFirstName()
-                + " " + summary.getPatientDemographicData().getLastName() + " #" + summary.getPatientId();
-        String logoPath = "src/main/resources/static/phsaLogo.png";
-        document.add(createMainSectionHeader(patientNameTitle, logoPath));
+        document.add(createMainSectionHeader());
         addVerticalSpace(document);
 
         generatePatientPractitionerSection(summary, document);

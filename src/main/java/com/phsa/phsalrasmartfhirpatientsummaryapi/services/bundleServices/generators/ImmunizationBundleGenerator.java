@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.bundleProcessors;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.generators;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,7 +27,7 @@ import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices
 
 @Slf4j
 @Service
-public class ImmunizationBundleProcessor {
+public class ImmunizationBundleGenerator {
 
     @Value("${phsa.fhir.server.base.url}")
     private String serverBaseUrl;
@@ -38,7 +38,7 @@ public class ImmunizationBundleProcessor {
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
 
-    public ImmunizationBundleProcessor(RestTemplate restTemplate, ObjectMapper objectMapper) {
+    public ImmunizationBundleGenerator(RestTemplate restTemplate, ObjectMapper objectMapper) {
         this.restTemplate = restTemplate;
         this.objectMapper = objectMapper;
     }

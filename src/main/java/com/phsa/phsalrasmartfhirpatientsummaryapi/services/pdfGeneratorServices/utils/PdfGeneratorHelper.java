@@ -1,5 +1,6 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.utils;
 
+import com.itextpdf.io.font.constants.StandardFonts;
 import com.itextpdf.kernel.colors.Color;
 import com.itextpdf.kernel.colors.DeviceRgb;
 import com.itextpdf.kernel.font.PdfFont;
@@ -14,30 +15,23 @@ import java.time.format.DateTimeFormatter;
 
 public class PdfGeneratorHelper {
 
-    private static final Color BLUE_COLOR = new DeviceRgb(33, 150, 243);
-    private static final Color DARK_BLUE_COLOR = new DeviceRgb(0, 64, 128);
-    public static final Color LIGHT_BLUE_COLOR = new DeviceRgb(173, 216, 230);
     public static final Color GRAY_COLOR = new DeviceRgb(128, 128, 128);
     public static final Color WHITE_COLOR = new DeviceRgb(255, 255, 255);
     public static final Color LIGHT_GRAY_COLOR = new DeviceRgb(240, 240, 240);
-    public static final Color LIGHT_YELLOW_COLOR = new DeviceRgb(255, 255, 204);
 
     public static Cell createCell(String content, boolean isHeader) {
         if (content == null) {
             content = "";
         }
 
-        Cell cell = new Cell().add(new Paragraph(content));
+        Cell cell = new Cell().add(new Paragraph(content).setFontSize(11));
         cell.setPadding(5);
 
         if (isHeader) {
             cell.setPadding(3);
             cell.setHeight(19);
-            cell.setBackgroundColor(BLUE_COLOR);
-            cell.setFontColor(WHITE_COLOR);
             cell.setTextAlignment(TextAlignment.CENTER);
         } else {
-            cell.setBackgroundColor(WHITE_COLOR);
             cell.setTextAlignment(TextAlignment.LEFT);
         }
 
@@ -49,11 +43,8 @@ public class PdfGeneratorHelper {
         cell.setPadding(5);
 
         if (isHeader) {
-            cell.setBackgroundColor(BLUE_COLOR);
-            cell.setFontColor(WHITE_COLOR);
             cell.setTextAlignment(TextAlignment.CENTER);
         } else {
-            cell.setBackgroundColor(LIGHT_GRAY_COLOR);
             cell.setTextAlignment(TextAlignment.LEFT);
         }
 
@@ -74,46 +65,32 @@ public class PdfGeneratorHelper {
     }
 
     // Create a main section header with a dark blue background
-    public static Table createMainSectionHeader(String title, String logoPath) {
-        if (title == null) {
-            title = "";
-        }
-
-        // Get the current date in the desired format (e.g., "January 1, 2025")
-        String currentDate = LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, yyyy"));
-
-        // Create a table with two columns: title and logo
-        Table headerTable = new Table(UnitValue.createPercentArray(new float[]{80, 20})).useAllAvailableWidth();
-
-        // Title Cell
-        Cell titleCell = new Cell()
-                .add(new Paragraph(title)
-                        .setFontSize(18)
-                        .setBold()
-                        .setFontColor(WHITE_COLOR))
-                .add(new Paragraph(currentDate)
-                        .setFontSize(12)
-                        .setFontColor(WHITE_COLOR))
-                .setBorder(Border.NO_BORDER)
-                .setBackgroundColor(DARK_BLUE_COLOR);
-        headerTable.addCell(titleCell);
-
-        // Logo Cell
+    public static Table createMainSectionHeader() {
         try {
-            Image logo = new Image(com.itextpdf.io.image.ImageDataFactory.create(logoPath))
-                    .setAutoScale(true); // Automatically scale the logo
-            Cell logoCell = new Cell()
-                    .add(logo)
-                    .setBorder(Border.NO_BORDER)
-                    .setBackgroundColor(DARK_BLUE_COLOR)
-                    .setTextAlignment(TextAlignment.RIGHT);
-            headerTable.addCell(logoCell);
-        } catch (Exception e) {
-            // Handle cases where the logo cannot be loaded
-            headerTable.addCell(new Cell().add(new Paragraph("")).setBorder(Border.NO_BORDER).setBackgroundColor(DARK_BLUE_COLOR));
-        }
+            PdfFont italicFont = PdfFontFactory.createFont(StandardFonts.HELVETICA_OBLIQUE);
+            // Get the current date in the desired format (e.g., "January 1, 2025")
+            String currentDate = LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, yyyy"));
 
-        return headerTable;
+            // Create a table with two columns: title and logo
+            Table headerTable = new Table(UnitValue.createPercentArray(new float[]{85, 15})).useAllAvailableWidth();
+
+            // Title Cell
+            Cell titleCell = new Cell()
+                    .add(new Paragraph("Patient Summary"))
+                    .setTextAlignment(TextAlignment.CENTER)
+                    .setBorder(Border.NO_BORDER);
+            Cell dateCell = new Cell()
+                    .add(new Paragraph(currentDate).setFont(italicFont))
+                    .setTextAlignment(TextAlignment.RIGHT)
+                    .setFontSize(7)
+                    .setBorder(Border.NO_BORDER);
+            headerTable.addCell(titleCell);
+            headerTable.addCell(dateCell);
+            headerTable.setBorder(Border.NO_BORDER);
+            return headerTable;
+        } catch (Exception e) {
+            throw new RuntimeException("Error creating main section header", e);
+        }
     }
 
     // Create a subsection header with a lighter blue background
@@ -124,22 +101,18 @@ public class PdfGeneratorHelper {
         return new Paragraph(title)
                 .setFontSize(14)
                 .setBold()
-                .setFontColor(WHITE_COLOR)
-                .setBackgroundColor(BLUE_COLOR)
-                .setTextAlignment(TextAlignment.CENTER)
+                .setTextAlignment(TextAlignment.LEFT)
                 .setPaddingTop(5)
                 .setPaddingBottom(5);
     }
 
-    public static Paragraph createSubSectionHeader(String title, Color backgroundColor) {
+    public static Paragraph createSubSectionHeader(String title) {
         if (title == null) {
             title = "";
         }
         return new Paragraph(title)
                 .setFontSize(12)
                 .setBold()
-                .setFontColor(WHITE_COLOR)
-                .setBackgroundColor(backgroundColor)
                 .setTextAlignment(TextAlignment.CENTER)
                 .setPaddingTop(5)
                 .setPaddingBottom(5);
