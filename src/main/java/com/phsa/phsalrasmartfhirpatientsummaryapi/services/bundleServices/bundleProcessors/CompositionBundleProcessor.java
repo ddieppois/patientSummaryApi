@@ -123,19 +123,24 @@ public class CompositionBundleProcessor {
     private void addSection(Composition composition, String title, String code, String note) {
         Composition.SectionComponent section = createSection(title, code);
 
-        // Escape the title to ensure XHTML compliance
-        String escapedNote = StringEscapeUtils.escapeHtml4((note == null || note.isBlank()) ? "No information provided." : note);
-
-        // Generate valid XHTML for the narrative
-        Narrative narrative = new Narrative();
-        narrative.setStatus(Narrative.NarrativeStatus.GENERATED);
-        narrative.setDivAsString(
-                "<div xmlns=\"http://www.w3.org/1999/xhtml\">" +
-                        "<p>" + escapedNote + "</p>" +
-                        "</div>"
-        );
-        section.setText(narrative);
-
+        if (note == null || note.isBlank()) {
+            section.setText(createNarrative("No " + title + " information available."));
+            section.setEmptyReason(new CodeableConcept()
+                    .addCoding(new Coding()
+                            .setSystem("http://terminology.hl7.org/CodeSystem/list-empty-reason")
+                            .setCode("unavailable")
+                            .setDisplay("Unavailable")));
+        } else {
+            String escapedNote = StringEscapeUtils.escapeHtml4(note);
+            Narrative narrative = new Narrative();
+            narrative.setStatus(Narrative.NarrativeStatus.GENERATED);
+            narrative.setDivAsString(
+                    "<div xmlns=\"http://www.w3.org/1999/xhtml\">" +
+                            "<p>" + escapedNote + "</p>" +
+                            "</div>"
+            );
+            section.setText(narrative);
+        }
         composition.addSection(section);
     }
 

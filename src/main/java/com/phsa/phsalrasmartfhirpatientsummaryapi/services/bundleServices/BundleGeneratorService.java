@@ -109,7 +109,7 @@ public class BundleGeneratorService {
     private Bundle createFhirBundle(PatientSummaryResponse response, BundleTypeEnum type) {
         // Create the Bundle resource
         Bundle bundle = new Bundle();
-        bundle.setId(BUNDLE_TITLE + "-" + response.getPatientId());
+        bundle.setId(String.valueOf(UUID.randomUUID()));
         bundle.setType(
                 type == BundleTypeEnum.TRANSACTION_BUNDLE
                         ? Bundle.BundleType.TRANSACTION
