@@ -142,9 +142,14 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
             JsonNode typeNode = identifierNode.path("type");
             JsonNode codingArray = typeNode.path("coding");
             for (JsonNode codingNode : codingArray) {
+                String system = codingNode.path("system").asText();
                 String code = codingNode.path("code").asText();
-                if ("hin".equalsIgnoreCase(code)) {
+
+                // Look for "JHN" (Jurisdictional Health Number)
+                if ("http://terminology.hl7.org/CodeSystem/v2-0203".equals(system) && "JHN".equals(code)) {
                     String healthNumber = identifierNode.path("value").asText();
+
+                    // Set the health number directly
                     patientDemographicData.setHealthNumber(ImmunizationPhsaDataService.extractNumericId(healthNumber));
                     return;
                 }
