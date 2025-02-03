@@ -21,6 +21,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.MEDICATION_STATEMENT_SYSTEM;
+
 @Service
 @Slf4j
 public class MedicationEmrDataService extends AbstractEmrDataService implements EmrDataService {
@@ -72,8 +74,21 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
                     MedicationStatementData medicationStatementData = new MedicationStatementData();
                     medicationStatementData.setMedicationId(resource.path("id").asText());
 
-                    // Map medication
-                    medicationStatementData.setMedication(resource.path("medicationCodeableConcept").path("text").asText());
+                    // Map medication text
+                    JsonNode medicationCodeableConcept = resource.path("medicationCodeableConcept");
+                    medicationStatementData.setMedication(medicationCodeableConcept.path("text").asText());
+
+                    // Extract DIN and display from coding array
+                    JsonNode codingArray = medicationCodeableConcept.path("coding");
+                    if (codingArray.isArray() && !codingArray.isEmpty()) {
+                        for (JsonNode coding : codingArray) {
+                            String system = coding.path("system").asText();
+                            if (MEDICATION_STATEMENT_SYSTEM.equals(system)) {
+                                medicationStatementData.setDin(coding.path("code").asText());
+                            }
+                            medicationStatementData.setDisplay(coding.path("display").asText());
+                        }
+                    }
 
                     // Map dose and unit
                     JsonNode doseAndRateArray = resource.path("dosage").get(0).path("doseAndRate");
@@ -120,4 +135,5 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
 
         return medicationData;
     }
+
 }

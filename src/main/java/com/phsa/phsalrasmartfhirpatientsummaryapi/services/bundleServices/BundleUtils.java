@@ -13,7 +13,7 @@ public class BundleUtils {
 
     // Practitioner resource-related constants
     public static final String PRACTITIONER_PROFILE_URL = "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner";
-    public static final String PRACTITIONER_IDENTIFIER_SYSTEM = "http://www.example.org/practitioners";
+    public static final String PRACTITIONER_IDENTIFIER_SYSTEM = "https://health.gov.bc.ca/fhir/NamingSystem/ca-bc-ministry-practitioner-id";
     public static final String PRACTITIONER_QUALIFICATION_SYSTEM_URL = "http://terminology.hl7.org/CodeSystem/v2-0360";
 
     // Organization resource-related constants
@@ -38,6 +38,7 @@ public class BundleUtils {
 
     // MedicationStatement resource-related constants
     public static final String MEDICATION_STATEMENT_PROFILE_URL = "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/medicationstatement-ca-ps";
+    public static final String MEDICATION_STATEMENT_SYSTEM = "http://hl7.org/fhir/NamingSystem/ca-hc-din";
 
     // AllergyIntolerance resource-related constants
     public static final String ALLERGY_INTOLERANCE_PROFILE_URL = "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/allergyintolerance-ca-ps";
@@ -50,6 +51,7 @@ public class BundleUtils {
     // Composition resource-related constants
     public static final String COMPOSITION_PROFILE_URL = "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/composition-ca-ps";
     public static final String COMPOSITION_TYPE_SYSTEM = "http://loinc.org";
+    public static final String COMPOSITION_IDENTIFIER_SYSTEM = "http://example.org/NamingSystem/composition-identifier";
     public static final String COMPOSITION_TYPE_CODE = "60591-5";
     public static final String COMPOSITION_TYPE_DISPLAY = "Patient summary Document";
 

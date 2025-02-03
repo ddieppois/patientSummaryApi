@@ -24,6 +24,11 @@ public class PractitionerBundleGenerator extends AbstractBundleGenerator impleme
         // Create Practitioner resource
         Practitioner practitioner = new Practitioner();
         practitioner.setId(practitionerData.getPractitionerId());
+        practitioner.setIdentifier(List.of(
+                new Identifier()
+                        .setSystem(PRACTITIONER_IDENTIFIER_SYSTEM)
+                        .setValue(practitionerData.getPractitionerId()
+        )));
 
         // Set meta profile
         practitioner.getMeta().addProfile(PRACTITIONER_PROFILE_URL);

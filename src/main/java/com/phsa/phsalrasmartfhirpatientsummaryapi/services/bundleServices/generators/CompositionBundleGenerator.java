@@ -52,6 +52,10 @@ public class CompositionBundleGenerator {
         composition.setTitle("Patient Summary as of " + LocalDate.now());
         composition.setDateElement(new org.hl7.fhir.r4.model.DateTimeType(LocalDate.now().toString()));
         composition.setConfidentiality(Composition.DocumentConfidentiality.N);
+        composition.setText(createNarrative("Patient Summary as of " + LocalDate.now()));
+        composition.setIdentifier(new Identifier()
+                .setSystem(COMPOSITION_IDENTIFIER_SYSTEM)
+                .setValue(bundleId));
 
         // Add subject (Patient)
         bundleEntries.stream()

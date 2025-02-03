@@ -8,6 +8,8 @@ import java.time.LocalDate;
 public class MedicationStatementData {
     private String medicationId;
     private String medication;
+    private String din;
+    private String display;
     private Double dose;
     private String unit;
     private String frequency;

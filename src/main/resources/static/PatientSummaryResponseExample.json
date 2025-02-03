@@ -95,6 +95,8 @@
       {
         "medicationId": "19",
         "medication": "Prednisone",
+        "din": "00312770",
+        "display": "Prednisone",
         "dose": 5,
         "unit": "mg",
         "frequency": "2D for 1.0 M",
@@ -106,6 +108,8 @@
       {
         "medicationId": "20",
         "medication": "Amoxicillin",
+        "din": "02352729",
+        "display": "AMOXICILLIN (AMOXICILLIN TRIHYDRATE)",
         "dose": 500,
         "unit": "mg",
         "frequency": "1D for 1.0 M",

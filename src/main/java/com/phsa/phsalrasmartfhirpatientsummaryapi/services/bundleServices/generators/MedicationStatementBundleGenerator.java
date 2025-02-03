@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.MEDICATION_STATEMENT_PROFILE_URL;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.MEDICATION_STATEMENT_SYSTEM;
 
 @Slf4j
 @Service
@@ -64,7 +65,13 @@ public class MedicationStatementBundleGenerator extends AbstractBundleGenerator 
         medicationStatement.getMeta().addProfile(MEDICATION_STATEMENT_PROFILE_URL);
 
         medicationStatement.setStatus(MedicationStatement.MedicationStatementStatus.ACTIVE);
-        medicationStatement.setMedication(new CodeableConcept().setText(medicationData.getMedication()));
+        medicationStatement.setMedication(new CodeableConcept()
+                        .setCoding(List.of(new Coding()
+                                .setSystem(MEDICATION_STATEMENT_SYSTEM)
+                                .setCode(medicationData.getDin())
+                                .setDisplay(medicationData.getDisplay())
+                        ))
+                .setText(medicationData.getMedication()));
 
         medicationStatement.setSubject(new Reference(FULL_URL_BASE + "/Patient/" + patientId).setDisplay(patientFullName));
 

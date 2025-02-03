@@ -59,7 +59,8 @@ public class PatientBundleGenerator extends AbstractBundleGenerator implements B
         patient.addName()
                 .setFamily(demographicData.getLastName())
                 .addGiven(demographicData.getFirstName())
-                .setUse(HumanName.NameUse.OFFICIAL);
+                .setUse(HumanName.NameUse.OFFICIAL)
+                .setText(demographicData.getFirstName() + " " + demographicData.getLastName());
 
         // Set nickname
         if (demographicData.getNameUsed() != null) {
