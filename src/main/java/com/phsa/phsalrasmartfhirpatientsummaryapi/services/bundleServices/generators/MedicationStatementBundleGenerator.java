@@ -65,13 +65,17 @@ public class MedicationStatementBundleGenerator extends AbstractBundleGenerator 
         medicationStatement.getMeta().addProfile(MEDICATION_STATEMENT_PROFILE_URL);
 
         medicationStatement.setStatus(MedicationStatement.MedicationStatementStatus.ACTIVE);
-        medicationStatement.setMedication(new CodeableConcept()
-                        .setCoding(List.of(new Coding()
-                                .setSystem(MEDICATION_STATEMENT_SYSTEM)
-                                .setCode(medicationData.getDin())
-                                .setDisplay(medicationData.getDisplay())
-                        ))
-                .setText(medicationData.getMedication()));
+        CodeableConcept medicationCodeableConcept = new CodeableConcept();
+        if (StringUtils.hasText(medicationData.getDin())) {
+            medicationCodeableConcept.setCoding(List.of(
+                    new Coding()
+                            .setSystem(MEDICATION_STATEMENT_SYSTEM)
+                            .setCode(medicationData.getDin())
+                            .setDisplay(medicationData.getDisplay())
+            ));
+        }
+        medicationCodeableConcept.setText(medicationData.getMedication());
+        medicationStatement.setMedication(medicationCodeableConcept);
 
         medicationStatement.setSubject(new Reference(FULL_URL_BASE + "/Patient/" + patientId).setDisplay(patientFullName));
 
