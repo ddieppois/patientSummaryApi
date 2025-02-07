@@ -121,7 +121,7 @@ public class BundleGeneratorService {
         // Set the identifier
         Identifier identifier = new Identifier();
         identifier.setSystem(BUNDLE_IDENTIFIER_SYSTEM);
-        identifier.setValue(BUNDLE_IDENTIFIER_VALUE);
+        identifier.setValue(bundle.getId());
         bundle.setIdentifier(identifier);
 
         // Collect entries from all processors

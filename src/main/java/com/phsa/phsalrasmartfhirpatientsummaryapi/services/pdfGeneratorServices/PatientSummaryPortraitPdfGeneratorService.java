@@ -6,7 +6,6 @@ import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
 import com.itextpdf.layout.borders.SolidBorder;
-import com.itextpdf.layout.element.AreaBreak;
 import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
@@ -54,7 +53,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
     }
 
     private void generateImmunizationSection(PatientSummaryResponse summary, Document document) {
-        List<ImmunizationData> immunizations = summary.getImmunizationData();
+        List<ImmunizationData> immunizations = summary.getImmunizationData().getImmunizationDataList();
         if (immunizations != null && !immunizations.isEmpty()) {
             document.add(createSectionHeader("Immunizations"));
 

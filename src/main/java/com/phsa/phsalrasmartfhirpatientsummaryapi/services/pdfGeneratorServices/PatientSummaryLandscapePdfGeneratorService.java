@@ -1,8 +1,6 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices;
 
 import com.itextpdf.io.source.ByteArrayOutputStream;
-import com.itextpdf.kernel.font.PdfFont;
-import com.itextpdf.kernel.font.PdfFontFactory;
 import com.itextpdf.kernel.geom.PageSize;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
@@ -10,16 +8,12 @@ import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
 import com.itextpdf.layout.borders.SolidBorder;
 import com.itextpdf.layout.element.*;
-import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.*;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.utils.PdfGeneratorHelper.*;
 
@@ -208,10 +202,10 @@ public class PatientSummaryLandscapePdfGeneratorService implements PdfGenerator 
         Table twoColumnTable = new Table(UnitValue.createPercentArray(new float[]{47.5f, 5f, 47.5f})).useAllAvailableWidth();
 
         // LEFT COLUMN: Immunizations
-        if (summary.getImmunizationData() != null && !summary.getImmunizationData().isEmpty()) {
+        if (summary.getImmunizationData().getImmunizationDataList() != null && !summary.getImmunizationData().getImmunizationDataList().isEmpty()) {
             Table immunizationTable = new Table(UnitValue.createPercentArray(new float[]{100})).useAllAvailableWidth();
             boolean alternate = false; // Track background color toggle
-            for (ImmunizationData immunization : summary.getImmunizationData()) {
+            for (ImmunizationData immunization : summary.getImmunizationData().getImmunizationDataList()) {
                 Paragraph immunizationParagraph = new Paragraph();
                 immunizationParagraph.add(createBoldText("Agent: "))
                         .add(safeValue(immunization.getAgent()) + "\n");

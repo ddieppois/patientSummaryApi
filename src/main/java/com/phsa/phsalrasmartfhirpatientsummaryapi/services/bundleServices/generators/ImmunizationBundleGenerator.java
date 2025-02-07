@@ -49,12 +49,12 @@ public class ImmunizationBundleGenerator {
             return new ArrayList<>();
         }
 
-        if (patientSummaryResponse.getImmunizationData() == null || patientSummaryResponse.getImmunizationData().isEmpty()) {
+        if (patientSummaryResponse.getImmunizationData().getImmunizationDataList() == null || patientSummaryResponse.getImmunizationData().getImmunizationDataList().isEmpty()) {
             log.info("No immunization data provided in PatientSummaryResponse. Returning empty list.");
             return new ArrayList<>();
         }
 
-        List<ImmunizationData> formImmunizationData = patientSummaryResponse.getImmunizationData();
+        List<ImmunizationData> formImmunizationData = patientSummaryResponse.getImmunizationData().getImmunizationDataList();
         Set<String> formImmunizationIds = formImmunizationData.stream()
                 .map(ImmunizationData::getImmunizationId)
                 .filter(id -> id != null && !id.isEmpty())

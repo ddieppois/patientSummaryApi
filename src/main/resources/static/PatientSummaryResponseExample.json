@@ -48,7 +48,8 @@
     "state": "BC",
     "postalCode": "V9L 3G5",
     "country": "Canada",
-    "fax": "(604) 858 3691"
+    "fax": "(604) 858 3691",
+    "notes": null
   },
   "allergiesIntoleranceData": [
     {
@@ -78,18 +79,21 @@
       "note": "Surgery completed successfully"
     }
   ],
-  "immunizationData": [
-    {
-      "immunizationId": "15",
-      "agent": "Influenza vaccine",
-      "dateAdministered": "2023-11-17"
-    },
-    {
-      "immunizationId": "16",
-      "agent": "Hepatitis B vaccine",
-      "dateAdministered": "2023-10-10"
-    }
-  ],
+  "immunizationData": {
+    "immunizationDataList": [
+      {
+        "immunizationId": "15",
+        "agent": "Influenza vaccine",
+        "dateAdministered": "2023-11-17"
+      },
+      {
+        "immunizationId": "16",
+        "agent": "Hepatitis B vaccine",
+        "dateAdministered": "2023-10-10"
+      }
+    ],
+    "note": "Patient prefers nasal spray vaccines when available."
+  },
   "medicationData": {
     "medicationStatementList": [
       {
@@ -98,6 +102,7 @@
         "din": "00312770",
         "display": "Prednisone",
         "dose": 5,
+        "route": "Oral route",
         "unit": "mg",
         "frequency": "2D for 1.0 M",
         "prn": false,
@@ -111,6 +116,7 @@
         "din": "02352729",
         "display": "AMOXICILLIN (AMOXICILLIN TRIHYDRATE)",
         "dose": 500,
+        "route": "Oral route",
         "unit": "mg",
         "frequency": "1D for 1.0 M",
         "prn": false,
@@ -119,7 +125,8 @@
         "endDate": "2020-02-15"
       }
     ],
-    "note": "For pneumonia treatment.\nPrescribed for bacterial infection."
+    "note": "For pneumonia treatment.\nPrescribed for bacterial infection.",
+    "blisterPack": true
   },
   "problemData": [
     {

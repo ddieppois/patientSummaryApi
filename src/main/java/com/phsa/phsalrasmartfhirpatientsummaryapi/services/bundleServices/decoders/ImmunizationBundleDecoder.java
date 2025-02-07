@@ -2,6 +2,7 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.decod
 
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationDataList;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Immunization;
@@ -63,7 +64,11 @@ public class ImmunizationBundleDecoder implements BundleDecoder {
         }
 
         // Assign extracted immunizations to PatientSummaryResponse
-        patientSummaryResponse.setImmunizationData(immunizationDataList);
+        ImmunizationDataList immunizationData = new ImmunizationDataList();
+        immunizationData.setImmunizationDataList(immunizationDataList);
+        immunizationData.setNote("");
+
+        patientSummaryResponse.setImmunizationData(immunizationData);
         log.info("Successfully extracted {} immunizations.", immunizationDataList.size());
 
         return patientSummaryResponse;

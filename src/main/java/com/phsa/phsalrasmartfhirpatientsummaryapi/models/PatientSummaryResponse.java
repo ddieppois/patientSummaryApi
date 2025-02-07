@@ -17,7 +17,7 @@ public class PatientSummaryResponse {
     private PractitionerData practitionerData;
     private List<AllergiesIntoleranceData> allergiesIntoleranceData;
     private List<ProcedureData> procedureData;
-    private List<ImmunizationData> immunizationData;
+    private ImmunizationDataList immunizationData;
     private MedicationData medicationData;
     private List<ProblemData> problemData;
     private OrganizationData organizationData;

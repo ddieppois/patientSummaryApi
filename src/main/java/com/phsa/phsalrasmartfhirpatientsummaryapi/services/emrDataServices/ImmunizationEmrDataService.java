@@ -1,13 +1,11 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationData;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.MedicationData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationDataList;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -47,7 +45,8 @@ public class ImmunizationEmrDataService extends AbstractEmrDataService implement
         try {
             ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
 
-            patientSummaryResponse.setImmunizationData(mapResponseToImmunizationData(response.getBody()));
+            ImmunizationDataList immunizationDataList = mapResponseToImmunizationDataList(response.getBody());
+            patientSummaryResponse.setImmunizationData(immunizationDataList);
 
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
@@ -58,8 +57,9 @@ public class ImmunizationEmrDataService extends AbstractEmrDataService implement
         }
     }
 
-    private List<ImmunizationData> mapResponseToImmunizationData(String response) {
-        List<ImmunizationData> immunizationDataList = new ArrayList<>();
+    private ImmunizationDataList mapResponseToImmunizationDataList(String response) {
+        ImmunizationDataList immunizationDataList = new ImmunizationDataList();
+        List<ImmunizationData> immunizationDataEntries = new ArrayList<>();
 
         try {
             JsonNode rootNode = objectMapper.readTree(response);
@@ -78,9 +78,13 @@ public class ImmunizationEmrDataService extends AbstractEmrDataService implement
                         immunizationData.setDateAdministered(LocalDate.parse(occurrenceDate, DATE_FORMATTER));
                     }
 
-                    immunizationDataList.add(immunizationData);
+                    immunizationDataEntries.add(immunizationData);
                 }
             }
+
+            immunizationDataList.setImmunizationDataList(immunizationDataEntries);
+            immunizationDataList.setNote("");
+
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

@@ -20,7 +20,7 @@ public class ImmunizationLocalBundleGenerator extends AbstractBundleGenerator im
     @Override
     public List<Bundle.BundleEntryComponent> processBundleResource(PatientSummaryResponse patientSummaryResponse) {
         List<Bundle.BundleEntryComponent> immunizationEntries = new ArrayList<>();
-        List<ImmunizationData> immunizationDataList = patientSummaryResponse.getImmunizationData();
+        List<ImmunizationData> immunizationDataList = patientSummaryResponse.getImmunizationData().getImmunizationDataList();
 
         if (immunizationDataList == null) {
             return immunizationEntries;

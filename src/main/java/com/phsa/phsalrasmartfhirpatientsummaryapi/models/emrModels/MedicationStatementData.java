@@ -11,6 +11,7 @@ public class MedicationStatementData {
     private String din;
     private String display;
     private Double dose;
+    private String route;
     private String unit;
     private String frequency;
     private boolean prn;

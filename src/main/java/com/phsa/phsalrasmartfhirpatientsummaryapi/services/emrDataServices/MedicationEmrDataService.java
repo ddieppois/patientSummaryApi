@@ -5,6 +5,7 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirPropertie
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.MedicationData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.MedicationStatementData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ValueSetData;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -88,6 +89,13 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
                             }
                             medicationStatementData.setDisplay(coding.path("display").asText());
                         }
+                    }
+
+                    // Extract Route from dosage.route.coding[]
+                    JsonNode routeNode = resource.path("dosage").get(0).path("route").path("coding");
+                    if (routeNode.isArray() && !routeNode.isEmpty()) {
+                        JsonNode routeCoding = routeNode.get(0);
+                        medicationStatementData.setRoute(routeCoding.path("display").asText());
                     }
 
                     // Map dose and unit

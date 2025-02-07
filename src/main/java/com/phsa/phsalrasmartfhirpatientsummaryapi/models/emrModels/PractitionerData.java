@@ -19,4 +19,5 @@ public class PractitionerData {
     private String postalCode;
     private String country;
     private String fax;
+    private String notes;
 }

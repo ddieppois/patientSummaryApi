@@ -23,7 +23,7 @@ public class TestDataHelper {
         summary.setProcedureData(Collections.singletonList(createProcedureData()));
         summary.setMedicationData(createMedicationData());
         summary.setAllergiesIntoleranceData(Collections.singletonList(createAllergiesIntoleranceData()));
-        summary.setImmunizationData(Collections.singletonList(createImmunizationData()));
+        summary.setImmunizationData(createImmunizationData());
 
         return summary;
     }
@@ -157,12 +157,15 @@ public class TestDataHelper {
         return data;
     }
 
-    private static ImmunizationData createImmunizationData() {
+    private static ImmunizationDataList createImmunizationData() {
+        ImmunizationDataList immunizationDataList = new ImmunizationDataList();
         ImmunizationData data = new ImmunizationData();
         data.setImmunizationId("404");
         data.setAgent("Influenza Vaccine");
         data.setDateAdministered(LocalDate.of(2023, 10, 15));
-        return data;
+        immunizationDataList.setImmunizationDataList(Collections.singletonList(data));
+        immunizationDataList.setNote("Patient received flu shot.");
+        return immunizationDataList;
     }
 
     private static Bundle.BundleEntryComponent createPatientEntry() {
