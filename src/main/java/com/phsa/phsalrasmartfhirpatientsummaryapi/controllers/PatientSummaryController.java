@@ -3,8 +3,10 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.controllers;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PDFFormatEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PHSAPatient;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.OscarPSResponseProcessor;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.phsa.ImmunizationPhsaDataService;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.phsa.PatientPhsaEmrDataService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryLandscapePdfGeneratorService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.pdfGeneratorServices.PatientSummaryPortraitPdfGeneratorService;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,7 @@ public class PatientSummaryController {
 
     private final OscarPSResponseProcessor oscarPSResponseProcessor;
     private final ImmunizationPhsaDataService immunizationPhsaDataService;
+    private final PatientPhsaEmrDataService patientPhsaEmrDataService;
     private final PatientSummaryPortraitPdfGeneratorService patientSummaryPortraitPdfGenerator;
     private final PatientSummaryLandscapePdfGeneratorService patientSummaryLandscapePdfGeneratorService;
 
@@ -126,6 +129,20 @@ public class PatientSummaryController {
         return ResponseEntity.ok()
                 .headers(headers)
                 .body(pdfBytes);
+    }
+
+    /**
+     * Get patient demographic data (last name and date of birth) for the given patient PHN
+     */
+    @GetMapping("/{patientPhn:[0-9]+}/phsa/demographics")
+    public ResponseEntity<PHSAPatient> getPhsaPatientDemographics(@PathVariable String patientPhn,
+                                                                  @RequestHeader("Authorization") String authorizationHeader) {
+        log.info("Received request for PHSA Patient Demographics for patientPHN: {}", patientPhn);
+        PHSAPatient patient = patientPhsaEmrDataService.retrievePatientData(patientPhn, authorizationHeader);
+        if (patient == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.ok(patient);
     }
 
 }

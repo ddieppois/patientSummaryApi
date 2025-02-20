@@ -5,25 +5,33 @@ import ca.uhn.fhir.validation.FhirValidator;
 import ca.uhn.fhir.validation.ValidationOptions;
 import ca.uhn.fhir.validation.ValidationResult;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.AdditionalNoteBundleSection;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.BundleTypeEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.generators.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
-import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.*;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.BUNDLE_IDENTIFIER_SYSTEM;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.BUNDLE_PROFILE;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class BundleGeneratorService {
+
+    @Value("${phsa.fhir.endpoint.communicationRequest}")
+    private String communicationRequestEndpoint;
 
     private final FhirContext fhirContext;
     private final AllergyIntoleranceBundleGenerator allergyIntoleranceBundleProcessor;
@@ -38,28 +46,62 @@ public class BundleGeneratorService {
     private final ImmunizationLocalBundleGenerator immunizationBundleProcessor;
     private final BinaryBundleGenerator binaryBundleProcessor;
 
-    public String generateFhirBundle(PatientSummaryResponse response, BundleTypeEnum type) {
+    public String generateFhirBundle(PatientSummaryResponse response) {
         // Generate the FHIR Bundle
-        Bundle bundle = createFhirBundle(response, type);
+        Bundle bundle = createFhirBundle(response);
 
-        // Placeholder for bundle validation
         validateBundle(bundle);
 
-        switch (type) {
-            case COMMUNICATION_REQUEST:
-                // Create a CommunicationRequest resource and embed both the Bundle and Binary
-                Binary binary = binaryBundleProcessor.processBundleResource(response);
-                Communication communication = createCommunicationWithEmbeddedResources(bundle, binary);
-                return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(communication);
-            case TRANSACTION_BUNDLE:
-//                return generateTransactionBundle(bundle, binary);
-                return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
-            default:
-                return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
+        //Return Bundle as Json object
+        return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
+    }
+
+    public String processCommunication(PatientSummaryResponse response, String token) {
+        // Generate the FHIR Bundle
+        Bundle bundle = createFhirBundle(response);
+        validateBundle(bundle);
+
+        // Create a CommunicationRequest resource and embed both the Bundle and Binary
+        Binary binary = binaryBundleProcessor.processBundleResource(response);
+        Communication communication = createCommunicationWithEmbeddedResources(bundle, binary, response);
+        postCommunicationRequest(fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(communication), token);
+        return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
+    }
+
+    public void postCommunicationRequest(String communicationRequest, String token) {
+        RestTemplate restTemplate = new RestTemplate();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        String cleanedToken = token.startsWith("Bearer ") ? token.substring(7) : token;
+
+        headers.setBearerAuth(cleanedToken);
+
+        HttpEntity<String> requestEntity = new HttpEntity<>(communicationRequest, headers);
+
+        try {
+            ResponseEntity<String> response = restTemplate.exchange(
+                    communicationRequestEndpoint,
+                    HttpMethod.POST,
+                    requestEntity,
+                    String.class
+            );
+
+            if (response.getStatusCode().is2xxSuccessful()) {
+                log.info("Successfully posted Communication request. Response: {}", response.getBody());
+            } else {
+                log.error("Failed to post Communication request. Status: {}, Response: {}",
+                        response.getStatusCode(), response.getBody());
+            }
+        } catch (HttpClientErrorException e) {
+            log.error("HTTP error while posting Communication request: {}", e.getResponseBodyAsString(), e);
+        } catch (RestClientException e) {
+            log.error("Error while posting Communication request: {}", e.getMessage(), e);
         }
     }
 
-    private Communication createCommunicationWithEmbeddedResources(Bundle bundle, Binary binary) {
+    private Communication createCommunicationWithEmbeddedResources(Bundle bundle, Binary binary, PatientSummaryResponse response) {
         Communication communication = new Communication();
 
         communication.setId("urn:uuid:" + UUID.randomUUID());
@@ -70,7 +112,7 @@ public class BundleGeneratorService {
         communication.setSubject(new Reference("Patient/" + bundle.getIdentifier().getValue()));
 
         // Create and embed sender and recipient Practitioners
-        Practitioner senderPractitioner = createPractitioner("sender", "001111");
+        Practitioner senderPractitioner = createPractitioner("sender", response.getPractitionerId());
         Practitioner recipientPractitioner = createPractitioner("recipient", "002222");
 
         communication.addContained(bundle);
@@ -106,15 +148,11 @@ public class BundleGeneratorService {
         return practitioner;
     }
 
-    private Bundle createFhirBundle(PatientSummaryResponse response, BundleTypeEnum type) {
+    private Bundle createFhirBundle(PatientSummaryResponse response) {
         // Create the Bundle resource
         Bundle bundle = new Bundle();
         bundle.setId(String.valueOf(UUID.randomUUID()));
-        bundle.setType(
-                type == BundleTypeEnum.TRANSACTION_BUNDLE
-                        ? Bundle.BundleType.TRANSACTION
-                        : Bundle.BundleType.DOCUMENT
-        );
+        bundle.setType(Bundle.BundleType.DOCUMENT);
         bundle.setTimestamp(new Date());
         bundle.getMeta().addProfile(BUNDLE_PROFILE);
 
@@ -128,7 +166,7 @@ public class BundleGeneratorService {
         List<Bundle.BundleEntryComponent> bundleEntries = new ArrayList<>();
         bundleEntries.addAll(patientBundleProcessor.processBundleResource(response));
         bundleEntries.addAll(practitionerBundleProcessor.processBundleResource(response));
-        bundleEntries.addAll(organizationBundleProcessor.processBundleResource(response));
+//        bundleEntries.addAll(organizationBundleProcessor.processBundleResource(response));
         bundleEntries.addAll(observationBundleProcessor.processBundleResource(response));
         bundleEntries.addAll(conditionsBundleProcessor.processBundleResource(response));
         bundleEntries.addAll(proceduresBundleProcessor.processBundleResource(response));

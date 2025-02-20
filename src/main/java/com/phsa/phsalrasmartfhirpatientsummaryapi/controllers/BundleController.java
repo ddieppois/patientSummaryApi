@@ -1,6 +1,5 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.controllers;
 
-import com.phsa.phsalrasmartfhirpatientsummaryapi.models.BundleTypeEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleDecoderService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleGeneratorService;
@@ -44,9 +43,26 @@ public class BundleController {
         }
     }
 
+    @PostMapping("/communication")
+    public ResponseEntity<String> processCommunication(@RequestBody PatientSummaryResponse summaryResponse,
+                                                       @RequestHeader("Authorization") String authorizationHeader) {
+
+        if (summaryResponse == null) {
+            log.error("Received null PatientSummaryResponse for FHIR bundle generation");
+            return ResponseEntity.badRequest().build();
+        }
+
+        log.info("Received request to process FHIR communication for patientId: {}", summaryResponse.getPatientId());
+
+        String bundleResponse = bundleGeneratorService.processCommunication(summaryResponse, authorizationHeader);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        return ResponseEntity.ok().headers(headers).body(bundleResponse);
+    }
+
     @PostMapping("/bundle")
-    public ResponseEntity<String> generateFhirBundle(@RequestBody PatientSummaryResponse summaryResponse,
-                                                     @RequestParam("type") BundleTypeEnum type) {
+    public ResponseEntity<String> generateFhirBundle(@RequestBody PatientSummaryResponse summaryResponse) {
 
         if (summaryResponse == null) {
             log.error("Received null PatientSummaryResponse for FHIR bundle generation");
@@ -55,7 +71,7 @@ public class BundleController {
 
         log.info("Received request to generate FHIR bundle for patientId: {}", summaryResponse.getPatientId());
 
-        String fhirBundleJson = bundleGeneratorService.generateFhirBundle(summaryResponse, type);
+        String fhirBundleJson = bundleGeneratorService.generateFhirBundle(summaryResponse);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
