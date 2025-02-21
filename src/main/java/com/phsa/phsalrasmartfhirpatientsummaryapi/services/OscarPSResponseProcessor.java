@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 public class OscarPSResponseProcessor {
 
     private final PatientEmrDataService patientEmrDataService;
-    private final PractitionerEmrDataService practitionerEmrDataService;
+//    private final PractitionerEmrDataService practitionerEmrDataService;
 //    private final OrganizationLocalEmrDataService organizationLocalEmrDataService;
 //    private final AllergiesIntoleranceLocalEmrDataService allergiesIntoleranceEmrDataService;
     private final AllergiesIntoleranceEmrDataService allergiesIntoleranceEmrDataService;
@@ -27,7 +27,7 @@ public class OscarPSResponseProcessor {
     public PatientSummaryResponse processPatientSummaryResponse(String patientId, String authorizationHeader) {
         PatientSummaryResponse patientSummaryResponse = new PatientSummaryResponse(patientId);
         patientEmrDataService.processData(patientSummaryResponse, authorizationHeader);
-        practitionerEmrDataService.processData(patientSummaryResponse, authorizationHeader);
+//        practitionerEmrDataService.processData(patientSummaryResponse, authorizationHeader);
 //        organizationLocalEmrDataService.processData(patientSummaryResponse, authorizationHeader);
         allergiesIntoleranceEmrDataService.processData(patientSummaryResponse, authorizationHeader);
         procedureErmDataService.processData(patientSummaryResponse, authorizationHeader);
