@@ -5,6 +5,7 @@ import ca.uhn.fhir.validation.FhirValidator;
 import ca.uhn.fhir.validation.ValidationOptions;
 import ca.uhn.fhir.validation.ValidationResult;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.AdditionalNoteBundleSection;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.models.FhirRecipient;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.generators.*;
 import lombok.RequiredArgsConstructor;
@@ -17,10 +18,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.BUNDLE_IDENTIFIER_SYSTEM;
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.BUNDLE_PROFILE;
@@ -64,6 +62,10 @@ public class BundleGeneratorService {
         // Create a CommunicationRequest resource and embed both the Bundle and Binary
         Binary binary = binaryBundleProcessor.processBundleResource(response);
         Communication communication = createCommunicationWithEmbeddedResources(bundle, binary, response);
+        String communicationJson = fhirContext.newJsonParser()
+                .setPrettyPrint(true)
+                .encodeResourceToString(communication);
+        log.info("Full Communication object: {}", communicationJson);
         postCommunicationRequest(fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(communication), token);
         return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
     }
@@ -102,6 +104,12 @@ public class BundleGeneratorService {
     }
 
     private Communication createCommunicationWithEmbeddedResources(Bundle bundle, Binary binary, PatientSummaryResponse response) {
+        FhirRecipient fhirRecipient = FhirRecipient.fromName(response.getFhirRecipient());
+
+        if (fhirRecipient == null) {
+            throw new NoSuchElementException("FhirRecipient value not found.");
+        }
+
         Communication communication = new Communication();
 
         communication.setId("urn:uuid:" + UUID.randomUUID());
@@ -112,8 +120,8 @@ public class BundleGeneratorService {
         communication.setSubject(new Reference("Patient/" + bundle.getIdentifier().getValue()));
 
         // Create and embed sender and recipient Practitioners
-        Practitioner senderPractitioner = createPractitioner("sender", response.getPractitionerId());
-        Practitioner recipientPractitioner = createPractitioner("recipient", "002222");
+        Practitioner senderPractitioner = createPractitioner("sender", "https://fhir.infoway-inforoute.ca/NamingSystem/ca-bc-license-physician", response.getPractitionerId());
+        Practitioner recipientPractitioner = createPractitionerFromFhirRecipient("recipient", fhirRecipient);
 
         communication.addContained(bundle);
         communication.addContained(binary);
@@ -136,13 +144,25 @@ public class BundleGeneratorService {
         return communication;
     }
 
-    private Practitioner createPractitioner(String id, String licenseNumber) {
+    private Practitioner createPractitionerFromFhirRecipient(String id, FhirRecipient fhirRecipient) {
         Practitioner practitioner = new Practitioner();
         practitioner.setId(id);
 
         Identifier identifier = new Identifier();
-        identifier.setSystem("https://fhir.infoway-inforoute.ca/NamingSystem/ca-bc-license-physician");
-        identifier.setValue(licenseNumber);
+        identifier.setSystem(fhirRecipient.getSystem());
+        identifier.setValue(fhirRecipient.getValue());
+
+        practitioner.addIdentifier(identifier);
+        return practitioner;
+    }
+
+    private Practitioner createPractitioner(String id, String system, String value) {
+        Practitioner practitioner = new Practitioner();
+        practitioner.setId(id);
+
+        Identifier identifier = new Identifier();
+        identifier.setSystem(system);
+        identifier.setValue(value);
 
         practitioner.addIdentifier(identifier);
         return practitioner;

@@ -15,6 +15,7 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.*;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -36,8 +37,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         document.add(createMainSectionHeader());
         document.add(new Paragraph("\n"));
         generatePatientSection(summary, document);
-        generatePractitionerSection(summary, document);
-        generateOrganizationSection(summary, document);
+//        generateOrganizationSection(summary, document);
         generateCurrentClinicalStatusSection(summary, document);
         generateAdvancedDirectivesSection(summary, document);
         generateProblemsSection(summary, document);
@@ -47,6 +47,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         generateSocialHistorySection(summary, document);
         generateFamilyHistorySection(summary, document);
         generateImmunizationSection(summary, document);
+        generatePractitionerSection(summary, document);
 
         document.close();
         return byteArrayOutputStream.toByteArray();
@@ -57,14 +58,16 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         if (immunizations != null && !immunizations.isEmpty()) {
             document.add(createSectionHeader("Immunizations"));
 
-            Table immunizationTable = createTable(2);
+            Table immunizationTable = createTable(3);
 
             immunizationTable.addCell(createCell("Agent", true));
             immunizationTable.addCell(createCell("Date Administered", true));
+            immunizationTable.addCell(createCell("Source", true));
 
             for (ImmunizationData immunization : immunizations) {
                 immunizationTable.addCell(createCell(immunization.getAgent(), false));
                 immunizationTable.addCell(createCell(immunization.getDateAdministered() != null ? immunization.getDateAdministered().toString() : "N/A", false));
+                immunizationTable.addCell(createCell(StringUtils.isEmpty(immunization.getImmunizationId()) ? "Provider" : "Panorama", false));
             }
 
             document.add(immunizationTable);
@@ -108,11 +111,12 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             });
 
             // Create the table
-            Table medicationTable = createTable(8);
+            Table medicationTable = createTable(9);
 
             medicationTable.addCell(createCell("Medication", true));
             medicationTable.addCell(createCell("Dose", true));
             medicationTable.addCell(createCell("Unit", true));
+            medicationTable.addCell(createCell("Route", true));
             medicationTable.addCell(createCell("Frequency", true));
             medicationTable.addCell(createCell("PRN?", true));
             medicationTable.addCell(createCell("Indication", true));
@@ -124,6 +128,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
                 medicationTable.addCell(createCell(medication.getMedication(), false));
                 medicationTable.addCell(createCell(String.valueOf(medication.getDose()), false));
                 medicationTable.addCell(createCell(medication.getUnit(), false));
+                medicationTable.addCell(createCell(medication.getRoute(), false));
                 medicationTable.addCell(createCell(medication.getFrequency(), false));
                 medicationTable.addCell(createCell(medication.isPrn() ? "Yes" : "", false));
                 medicationTable.addCell(createCell(medication.getIndication(), false));
@@ -132,8 +137,8 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             }
 
             // Add notes
-            medicationTable.addCell(createEmptyCell(1, 8, true).add(new Paragraph("Notes")));
-            medicationTable.addCell(createEmptyCell(1, 8, false).add(safeParagraph(medicationData.getNote())).setBackgroundColor(LIGHT_GRAY_COLOR));
+            medicationTable.addCell(createEmptyCell(1, 9, true).add(new Paragraph("Notes")));
+            medicationTable.addCell(createEmptyCell(1, 9, false).add(safeParagraph(medicationData.getNote())).setBackgroundColor(LIGHT_GRAY_COLOR));
 
             // Add the table to the document
             document.add(medicationTable);

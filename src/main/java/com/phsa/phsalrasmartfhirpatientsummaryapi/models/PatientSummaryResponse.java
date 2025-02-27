@@ -25,6 +25,7 @@ public class PatientSummaryResponse {
     private String familyHistoryData;
     private String advancedDirectivesData;
     private List<CurrentClinicalStatusData> currentClinicalStatusData;
+    private String fhirRecipient;
 
     public PatientSummaryResponse(String patientId) {
         this.patientId = patientId;
