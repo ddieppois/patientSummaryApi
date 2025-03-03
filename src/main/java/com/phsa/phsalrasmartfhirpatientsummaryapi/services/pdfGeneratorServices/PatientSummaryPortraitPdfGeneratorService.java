@@ -147,7 +147,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
         // 1) FUTURE Medications (header remains normal)
         if (!futureMeds.isEmpty()) {
-            document.add(createSubSectionHeader("Future Medications"));
+            document.add(createSubSectionHeader("Current Medications"));
             Table futureTable = createMedicationTableWithHeader(false);
             for (MedicationStatementData med : futureMeds) {
                 addMedicationRow(futureTable, med, false);
@@ -434,7 +434,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
                 Paragraph socialHistoryParagraph = new Paragraph();
 
                 // Add the type display in bold, followed by text and note
-                socialHistoryParagraph.add(createBoldText(data.getSocialHistoryType().getDisplay() + ": "))
+                socialHistoryParagraph.add(createBoldText(data.getSocialHistoryType().getDisplay() + ": \n"))
                         .add(safeValue(data.getText()) + "\n")
                         .add(safeValue(data.getNote()) + "\n");
 
@@ -478,12 +478,11 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
     // Current Clinical Status Section
     private void generateCurrentClinicalStatusSection(PatientSummaryResponse summary, Document document) {
         List<CurrentClinicalStatusData> clinicalStatusData = summary.getCurrentClinicalStatusData();
+        document.add(createSectionHeader("Current Clinical Status"));
+        document.add(createSectionDescription(
+                "Overview of current condition, recent changes, treatments, and care provided. Provides the 'why' a patient summary is needed."
+        ));
         if (clinicalStatusData != null && !clinicalStatusData.isEmpty()) {
-            document.add(createSectionHeader("Current Clinical Status"));
-            document.add(createSectionDescription(
-                    "Overview of current condition, recent changes, treatments, and care provided. Provides the 'why' a patient summary is needed."
-            ));
-
             Paragraph clinicalStatusParagraph = new Paragraph();
             for (CurrentClinicalStatusData data : clinicalStatusData) {
                 clinicalStatusParagraph.add(safeValue(data.getNote()) + "\n");

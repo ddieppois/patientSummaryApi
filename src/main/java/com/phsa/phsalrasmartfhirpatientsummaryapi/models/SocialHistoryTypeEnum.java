@@ -6,8 +6,8 @@ import java.util.Optional;
 
 @Getter
 public enum SocialHistoryTypeEnum {
-    SMOKING_STATUS("72166-2", "Tobacco smoking status"),
-    ALCOHOL_USE("74013-4", "Alcoholic drinks per day"),
+    SMOKING_STATUS("72166-2", "Tobacco use"),
+    ALCOHOL_USE("74013-4", "Alcoholic use"),
     RISK_NOTES("N/A", "Social Risks");
 
     private final String code;

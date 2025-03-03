@@ -154,9 +154,9 @@
       },
       {
         "medicationId": "20",
-        "medication": "METAMORPHIN",
+        "medication": "METFORMIN",
         "din": "02352729",
-        "display": "METAMORPHIN",
+        "display": "METFORMIN",
         "dose": 500,
         "route": "ORAL",
         "unit": "MG",
