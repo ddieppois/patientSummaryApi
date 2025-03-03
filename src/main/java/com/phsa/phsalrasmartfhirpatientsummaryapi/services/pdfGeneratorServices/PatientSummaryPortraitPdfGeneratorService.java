@@ -126,14 +126,14 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         // Main Section Header
         document.add(createSectionHeader("Prescribed Medications (from EMR), please validate with patient"));
 
-        // Separate meds into "future" (ongoing) vs. "past" (ended)
+        // Separate medications into current/future and past based on endDate compared to today
         LocalDate today = LocalDate.now();
         List<MedicationStatementData> futureMeds = new ArrayList<>();
         List<MedicationStatementData> pastMeds = new ArrayList<>();
 
         for (MedicationStatementData med : medicationData.getMedicationStatementList()) {
             LocalDate endDate = med.getEndDate();
-            // If endDate is null or >= today => FUTURE / ONGOING; otherwise, it's PAST.
+            // Current if no end date or endDate is today or later; Past if endDate is before today.
             if (endDate == null || !endDate.isBefore(today)) {
                 futureMeds.add(med);
             } else {
@@ -145,29 +145,42 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         futureMeds.sort(this::compareByStartDateDesc);
         pastMeds.sort(this::compareByStartDateDesc);
 
-        // 1) FUTURE Medications (header remains normal)
+        // 1) Current Medications Section
         if (!futureMeds.isEmpty()) {
             document.add(createSubSectionHeader("Current Medications"));
             Table futureTable = createMedicationTableWithHeader(false);
             for (MedicationStatementData med : futureMeds) {
                 addMedicationRow(futureTable, med, false);
             }
-            // Add a "Notes" row after listing them (no grey-out for future meds)
-            addMedicationNotesRow(futureTable, medicationData.getNote(), false);
             document.add(futureTable);
+            if (medicationData.isBlisterPack()) {
+                Paragraph blisterParagraph = new Paragraph()
+                        .add(createBoldText("Blister Pack: "))
+                        .add("Yes");
+                document.add(blisterParagraph);
+            }
         }
 
-        // 2) PAST Medications (greyed out, including header)
+        // 2) Past Medications Section (greyed out)
         if (!pastMeds.isEmpty()) {
             document.add(createSubSectionHeader("Past Medications"));
             Table pastTable = createMedicationTableWithHeader(true);
             for (MedicationStatementData med : pastMeds) {
                 addMedicationRow(pastTable, med, true);
             }
-            // Add a "Notes" row after listing them (greyed out)
-            addMedicationNotesRow(pastTable, medicationData.getNote(), true);
             document.add(pastTable);
         }
+
+        // 3) Single Note Field at the end of the medication section
+        // Create a simple table with two columns: Label and Note.
+        Table noteTable = createTable(2);
+        Cell noteLabelCell = createCell("Notes", true);
+        Cell noteValueCell = createEmptyCell(1, 1, false)
+                .add(safeParagraph(medicationData.getNote()))
+                .setBackgroundColor(LIGHT_GRAY_COLOR);
+        noteTable.addCell(noteLabelCell);
+        noteTable.addCell(noteValueCell);
+        document.add(noteTable);
     }
 
     private void generateProcedureSection(PatientSummaryResponse summary, Document document) {
@@ -435,8 +448,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
                 // Add the type display in bold, followed by text and note
                 socialHistoryParagraph.add(createBoldText(data.getSocialHistoryType().getDisplay() + ": \n"))
-                        .add(safeValue(data.getText()) + "\n")
-                        .add(safeValue(data.getNote()) + "\n");
+                        .add(safeValue(data.getText()) + "\n");
 
                 document.add(socialHistoryParagraph);
             }
@@ -459,19 +471,20 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
     // Advanced Directives Section
     private void generateAdvancedDirectivesSection(PatientSummaryResponse summary, Document document) {
+        // Add Advanced Directives header
+        document.add(createSectionHeader("Advanced Directives"));
+        document.add(createSectionDescription(
+                "List of clinical conditions, problems, diagnoses or other events, situations, issues, or clinical concepts that have/had risen to a level of concern. Can include the name of other clinicians (e.g., specialists) involved in addressing problems in the free text section."
+        ));
         if (summary.getAdvancedDirectivesData() != null) {
-            // Add Advanced Directives header
-            document.add(createSectionHeader("Advanced Directives"));
-            document.add(createSectionDescription(
-                    "List of clinical conditions, problems, diagnoses or other events, situations, issues, or clinical concepts that have/had risen to a level of concern. Can include the name of other clinicians (e.g., specialists) involved in addressing problems in the free text section."
-            ));
-
             // Add Advanced Directives content
             Paragraph advancedDirectivesParagraph = new Paragraph();
             advancedDirectivesParagraph
                     .add(safeValue(summary.getAdvancedDirectivesData()) + "\n");
 
             document.add(advancedDirectivesParagraph);
+        } else {
+            document.add(new Paragraph("No values"));
         }
     }
 
@@ -489,6 +502,8 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             }
 
             document.add(clinicalStatusParagraph);
+        } else {
+            document.add(new Paragraph("No values"));
         }
     }
 
@@ -516,39 +531,57 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         Cell cell;
 
         cell = createCell("Medication", true);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         medicationTable.addCell(cell);
 
         cell = createCell("Dose", true);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         medicationTable.addCell(cell);
 
         cell = createCell("Unit", true);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         medicationTable.addCell(cell);
 
         cell = createCell("Route", true);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         medicationTable.addCell(cell);
 
         cell = createCell("Frequency", true);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         medicationTable.addCell(cell);
 
         cell = createCell("PRN?", true);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         medicationTable.addCell(cell);
 
         cell = createCell("Indication", true);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         medicationTable.addCell(cell);
 
         cell = createCell("Start Date", true);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         medicationTable.addCell(cell);
 
         cell = createCell("End Date", true);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         medicationTable.addCell(cell);
 
         return medicationTable;
@@ -561,39 +594,57 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         Cell cell;
 
         cell = createCell(safeValue(med.getMedication()), false);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         table.addCell(cell);
 
         cell = createCell(safeValue(med.getDose()), false);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         table.addCell(cell);
 
         cell = createCell(safeValue(med.getUnit()), false);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         table.addCell(cell);
 
         cell = createCell(safeValue(med.getRoute()), false);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         table.addCell(cell);
 
         cell = createCell(safeValue(med.getFrequency()), false);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         table.addCell(cell);
 
         cell = createCell(med.isPrn() ? "Yes" : "", false);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         table.addCell(cell);
 
         cell = createCell(safeValue(med.getIndication()), false);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         table.addCell(cell);
 
         cell = createCell(med.getStartDate() != null ? med.getStartDate().toString() : "", false);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         table.addCell(cell);
 
         cell = createCell(med.getEndDate() != null ? med.getEndDate().toString() : "", false);
-        if (greyOut) { cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            cell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         table.addCell(cell);
     }
 
@@ -603,14 +654,18 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
     private void addMedicationNotesRow(Table table, String note, boolean greyOut) {
         // Header cell for "Notes"
         Cell headerCell = createEmptyCell(1, 9, true).add(new Paragraph("Notes"));
-        if (greyOut) { headerCell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            headerCell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         table.addCell(headerCell);
 
         // Content cell for the actual notes
         Cell noteCell = createEmptyCell(1, 9, false)
                 .add(safeParagraph(note))
                 .setBackgroundColor(PdfGeneratorHelper.LIGHT_GRAY_COLOR);
-        if (greyOut) { noteCell.setFontColor(PdfGeneratorHelper.GRAY_COLOR); }
+        if (greyOut) {
+            noteCell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+        }
         table.addCell(noteCell);
     }
 
