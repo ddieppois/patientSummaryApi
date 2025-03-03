@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,18 +57,38 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
     private void generateImmunizationSection(PatientSummaryResponse summary, Document document) {
         List<ImmunizationData> immunizations = summary.getImmunizationData().getImmunizationDataList();
         if (immunizations != null && !immunizations.isEmpty()) {
+            // Sort immunizations by dateAdministered in reverse chronological order
+            immunizations.sort((i1, i2) -> {
+                if (i1.getDateAdministered() == null && i2.getDateAdministered() == null) return 0;
+                if (i1.getDateAdministered() == null) return 1;
+                if (i2.getDateAdministered() == null) return -1;
+                return i2.getDateAdministered().compareTo(i1.getDateAdministered());
+            });
+
             document.add(createSectionHeader("Immunizations"));
 
             Table immunizationTable = createTable(3);
-
             immunizationTable.addCell(createCell("Agent", true));
             immunizationTable.addCell(createCell("Date Administered", true));
             immunizationTable.addCell(createCell("Source", true));
 
             for (ImmunizationData immunization : immunizations) {
                 immunizationTable.addCell(createCell(immunization.getAgent(), false));
-                immunizationTable.addCell(createCell(immunization.getDateAdministered() != null ? immunization.getDateAdministered().toString() : "N/A", false));
-                immunizationTable.addCell(createCell(StringUtils.isEmpty(immunization.getImmunizationId()) ? "Provider" : "Panorama", false));
+                immunizationTable.addCell(
+                        createCell(
+                                immunization.getDateAdministered() != null
+                                        ? immunization.getDateAdministered().toString()
+                                        : "N/A",
+                                false
+                        )
+                );
+                // "Source" logic unchanged
+                immunizationTable.addCell(
+                        createCell(
+                                StringUtils.isEmpty(immunization.getImmunizationId()) ? "Provider" : "Panorama",
+                                false
+                        )
+                );
             }
 
             document.add(immunizationTable);
@@ -96,52 +117,55 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
     }
 
     private void generateMedicationSection(PatientSummaryResponse summary, Document document) {
-        // Medications
         MedicationData medicationData = summary.getMedicationData();
-        if (medicationData != null && medicationData.getMedicationStatementList() != null && !medicationData.getMedicationStatementList().isEmpty()) {
-            document.add(createSectionHeader("Prescribed Medications (from EMR), please validate with patient"));
+        if (medicationData == null || medicationData.getMedicationStatementList() == null || medicationData.getMedicationStatementList().isEmpty()) {
+            return;
+        }
 
-            // Sort medications by Start Date in reverse chronological order
-            List<MedicationStatementData> sortedMedications = new ArrayList<>(medicationData.getMedicationStatementList());
-            sortedMedications.sort((m1, m2) -> {
-                if (m1.getStartDate() == null && m2.getStartDate() == null) return 0;
-                if (m1.getStartDate() == null) return 1;
-                if (m2.getStartDate() == null) return -1;
-                return m2.getStartDate().compareTo(m1.getStartDate()); // Reverse order
-            });
+        // Main Section Header
+        document.add(createSectionHeader("Prescribed Medications (from EMR), please validate with patient"));
 
-            // Create the table
-            Table medicationTable = createTable(9);
+        // Separate meds into "future" (ongoing) vs. "past" (ended)
+        LocalDate today = LocalDate.now();
+        List<MedicationStatementData> futureMeds = new ArrayList<>();
+        List<MedicationStatementData> pastMeds = new ArrayList<>();
 
-            medicationTable.addCell(createCell("Medication", true));
-            medicationTable.addCell(createCell("Dose", true));
-            medicationTable.addCell(createCell("Unit", true));
-            medicationTable.addCell(createCell("Route", true));
-            medicationTable.addCell(createCell("Frequency", true));
-            medicationTable.addCell(createCell("PRN?", true));
-            medicationTable.addCell(createCell("Indication", true));
-            medicationTable.addCell(createCell("Start Date", true));
-            medicationTable.addCell(createCell("End Date", true));
-
-            // Add sorted medications to the table
-            for (MedicationStatementData medication : sortedMedications) {
-                medicationTable.addCell(createCell(medication.getMedication(), false));
-                medicationTable.addCell(createCell(String.valueOf(medication.getDose()), false));
-                medicationTable.addCell(createCell(medication.getUnit(), false));
-                medicationTable.addCell(createCell(medication.getRoute(), false));
-                medicationTable.addCell(createCell(medication.getFrequency(), false));
-                medicationTable.addCell(createCell(medication.isPrn() ? "Yes" : "", false));
-                medicationTable.addCell(createCell(medication.getIndication(), false));
-                medicationTable.addCell(createCell(medication.getStartDate() != null ? medication.getStartDate().toString() : "", false));
-                medicationTable.addCell(createCell(medication.getEndDate() != null ? medication.getEndDate().toString() : "", false));
+        for (MedicationStatementData med : medicationData.getMedicationStatementList()) {
+            LocalDate endDate = med.getEndDate();
+            // If endDate is null or >= today => FUTURE / ONGOING
+            if (endDate == null || !endDate.isBefore(today)) {
+                futureMeds.add(med);
+            } else {
+                pastMeds.add(med);
             }
+        }
 
-            // Add notes
-            medicationTable.addCell(createEmptyCell(1, 9, true).add(new Paragraph("Notes")));
-            medicationTable.addCell(createEmptyCell(1, 9, false).add(safeParagraph(medicationData.getNote())).setBackgroundColor(LIGHT_GRAY_COLOR));
+        // Sort each group by Start Date in reverse chronological order
+        futureMeds.sort(this::compareByStartDateDesc);
+        pastMeds.sort(this::compareByStartDateDesc);
 
-            // Add the table to the document
-            document.add(medicationTable);
+        // 1) FUTURE Medications
+        if (!futureMeds.isEmpty()) {
+            document.add(createSubSectionHeader("Future Medications"));
+            Table futureTable = createMedicationTableWithHeader();
+            for (MedicationStatementData med : futureMeds) {
+                addMedicationRow(futureTable, med);
+            }
+            // Add one "Notes" row after listing them
+            addMedicationNotesRow(futureTable, medicationData.getNote());
+            document.add(futureTable);
+        }
+
+        // 2) PAST Medications
+        if (!pastMeds.isEmpty()) {
+            document.add(createSubSectionHeader("Past Medications"));
+            Table pastTable = createMedicationTableWithHeader();
+            for (MedicationStatementData med : pastMeds) {
+                addMedicationRow(pastTable, med);
+            }
+            // Add one "Notes" row after listing them
+            addMedicationNotesRow(pastTable, medicationData.getNote());
+            document.add(pastTable);
         }
     }
 
@@ -471,4 +495,75 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
     private String safeValue(Object value) {
         return value != null ? value.toString() : "";
     }
+
+    /**
+     * Compare two MedicationStatementData objects by startDate, descending.
+     * Null dates are pushed to the bottom.
+     */
+    private int compareByStartDateDesc(MedicationStatementData m1, MedicationStatementData m2) {
+        if (m1.getStartDate() == null && m2.getStartDate() == null) return 0;
+        if (m1.getStartDate() == null) return 1;
+        if (m2.getStartDate() == null) return -1;
+        // Reverse order => compareTo(m2, m1)
+        return m2.getStartDate().compareTo(m1.getStartDate());
+    }
+
+    /**
+     * Create the medication table with the 9-column header row.
+     */
+    private Table createMedicationTableWithHeader() {
+        Table medicationTable = createTable(9);
+
+        medicationTable.addCell(createCell("Medication", true));
+        medicationTable.addCell(createCell("Dose", true));
+        medicationTable.addCell(createCell("Unit", true));
+        medicationTable.addCell(createCell("Route", true));
+        medicationTable.addCell(createCell("Frequency", true));
+        medicationTable.addCell(createCell("PRN?", true));
+        medicationTable.addCell(createCell("Indication", true));
+        medicationTable.addCell(createCell("Start Date", true));
+        medicationTable.addCell(createCell("End Date", true));
+
+        return medicationTable;
+    }
+
+    /**
+     * Add a single medication row to the table.
+     */
+    private void addMedicationRow(Table table, MedicationStatementData med) {
+        table.addCell(createCell(safeValue(med.getMedication()), false));
+        table.addCell(createCell(safeValue(med.getDose()), false));
+        table.addCell(createCell(safeValue(med.getUnit()), false));
+        table.addCell(createCell(safeValue(med.getRoute()), false));
+        table.addCell(createCell(safeValue(med.getFrequency()), false));
+        table.addCell(createCell(med.isPrn() ? "Yes" : "", false));
+        table.addCell(createCell(safeValue(med.getIndication()), false));
+        table.addCell(createCell(
+                med.getStartDate() != null ? med.getStartDate().toString() : "",
+                false
+        ));
+        table.addCell(createCell(
+                med.getEndDate() != null ? med.getEndDate().toString() : "",
+                false
+        ));
+    }
+
+    /**
+     * Add a "Notes" row spanning all columns, matching the original style.
+     */
+    private void addMedicationNotesRow(Table table, String note) {
+        // Header cell
+        table.addCell(
+                createEmptyCell(1, 9, true)
+                        .add(new Paragraph("Notes"))
+        );
+
+        // Content cell
+        table.addCell(
+                createEmptyCell(1, 9, false)
+                        .add(safeParagraph(note))
+                        .setBackgroundColor(LIGHT_GRAY_COLOR)
+        );
+    }
+
 }

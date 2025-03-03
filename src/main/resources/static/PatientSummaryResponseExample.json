@@ -36,8 +36,8 @@
     "msp": null,
     "qualification": {
       "system": "http://terminology.hl7.org/ValueSet/v2-2.3.1-0360",
-      "code": "CMA",
-      "display": "Certified Medical Assistant"
+      "code": "MD",
+      "display": "Doctor of Medicine"
     },
     "phone": "(604) 858 3691",
     "alternatePhone": null,
@@ -98,50 +98,113 @@
     "medicationStatementList": [
       {
         "medicationId": "19",
-        "medication": "Prednisone",
+        "medication": "ATACAND 16 MG TABLET",
         "din": "00312770",
-        "display": "Prednisone",
-        "dose": 5,
-        "route": "Oral route",
-        "unit": "mg",
-        "frequency": "2D for 1.0 M",
+        "display": "ATACAND 16 MG TABLET",
+        "dose": 90,
+        "route": "Oral",
+        "unit": "MG",
+        "frequency": "1D for 3.0 M",
         "prn": false,
         "indication": null,
-        "startDate": "2019-11-19",
-        "endDate": "2020-01-15"
+        "startDate": "2024-08-26",
+        "endDate": "2025-08-01"
       },
       {
         "medicationId": "20",
-        "medication": "Amoxicillin",
+        "medication": "APO-MOXIFLOXACIN 400 MG TABLET",
         "din": "02352729",
-        "display": "AMOXICILLIN (AMOXICILLIN TRIHYDRATE)",
-        "dose": 500,
-        "route": "Oral route",
-        "unit": "mg",
-        "frequency": "1D for 1.0 M",
+        "display": "APO-MOXIFLOXACIN 400 MG TABLET",
+        "dose": 5,
+        "route": "Oral",
+        "unit": "MG",
+        "frequency": "1D for 5.0 D",
         "prn": false,
         "indication": null,
-        "startDate": "2020-01-15",
-        "endDate": "2020-02-15"
+        "startDate": "2019-06-15",
+        "endDate": "2019-06-21"
+      },
+      {
+        "medicationId": "20",
+        "medication": "JARDIANCE 10 MG TABLET",
+        "din": "02352729",
+        "display": "JARDIANCE 10 MG TABLET",
+        "dose": 90,
+        "route": "Oral",
+        "unit": "MG",
+        "frequency": "DAILY",
+        "prn": false,
+        "indication": null,
+        "startDate": "2024-08-06",
+        "endDate": "2025-09-22"
+      },
+      {
+        "medicationId": "20",
+        "medication": "SALBUMOL",
+        "din": "02352729",
+        "display": "SALBUMOL",
+        "dose": 1,
+        "route": "INHALATION",
+        "unit": "PUFF",
+        "frequency": "BID",
+        "prn": true,
+        "indication": null,
+        "startDate": "2021-08-21",
+        "endDate": "2025-09-21"
+      },
+      {
+        "medicationId": "20",
+        "medication": "METAMORPHIN",
+        "din": "02352729",
+        "display": "METAMORPHIN",
+        "dose": 500,
+        "route": "ORAL",
+        "unit": "MG",
+        "frequency": "BID",
+        "prn": false,
+        "indication": null,
+        "startDate": "2021-05-29",
+        "endDate": "2024-08-04"
       }
     ],
-    "note": "For pneumonia treatment.\nPrescribed for bacterial infection.",
+    "note": "",
     "blisterPack": true
   },
   "problemData": [
     {
+      "conditionId": "8",
+      "problem": "ASTHMA",
+      "onsetDate": "2024-09-11",
+      "note": "",
+      "active": true
+    },
+    {
       "conditionId": "7",
-      "problem": "Osteoarthritis",
-      "onsetDate": "2015-10-19",
-      "note": "Patient has moderate pain and stiffness in the right knee.",
+      "problem": "ESSENTIAL HYPERTENSION",
+      "onsetDate": "2024-08-28",
+      "note": "",
       "active": true
     },
     {
       "conditionId": "8",
-      "problem": "Asthma",
-      "onsetDate": "2018-03-15",
-      "note": "Patient reports occasional shortness of breath, especially in cold weather.",
+      "problem": "DIABETES MELLITUS",
+      "onsetDate": "2021-05-30",
+      "note": "",
       "active": true
+    },
+    {
+      "conditionId": "8",
+      "problem": "BACTERIAL PNEUMONIA",
+      "onsetDate": "2019-06-16",
+      "note": "",
+      "active": false
+    },
+    {
+      "conditionId": "8",
+      "problem": "UTERINE FIBROIDS",
+      "onsetDate": "2001-03-15",
+      "note": "",
+      "active": false
     }
   ],
   "organizationData": {
@@ -173,14 +236,5 @@
   ],
   "familyHistoryData": "Father diagnosed with Type 2 Diabetes at age 50. Mother diagnosed with breast cancer at age 45.",
   "advancedDirectivesData": null,
-  "currentClinicalStatusData": [
-    {
-      "observationId": "31",
-      "note": "Patient shows improvement in mobility after surgery."
-    },
-    {
-      "observationId": "32",
-      "note": "Delayed wound healing observed due to infection."
-    }
-  ]
+  "currentClinicalStatusData": []
 }

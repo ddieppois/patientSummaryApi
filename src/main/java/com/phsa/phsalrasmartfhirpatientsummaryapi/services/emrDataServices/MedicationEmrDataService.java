@@ -123,11 +123,11 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
                         medicationStatementData.setEndDate(LocalDate.parse(endDate, DATE_FORMATTER));
                     }
 
-                    // Collect notes
-                    if (resource.path("note").isArray() && !resource.path("note").isEmpty()) {
-                        String note = resource.path("note").get(0).path("text").asText();
-                        notesBuilder.append(note).append("\n");
-                    }
+//                    // Collect notes
+//                    if (resource.path("note").isArray() && !resource.path("note").isEmpty()) {
+//                        String note = resource.path("note").get(0).path("text").asText();
+//                        notesBuilder.append(note).append("\n");
+//                    }
 
                     medicationStatementList.add(medicationStatementData);
                 }
@@ -135,7 +135,7 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
 
             // Set notes and medication statements
             medicationData.setMedicationStatementList(medicationStatementList);
-            medicationData.setNote(notesBuilder.toString().trim());
+//            medicationData.setNote(notesBuilder.toString().trim());
 
         } catch (Exception e) {
             throw new RuntimeException(e);
