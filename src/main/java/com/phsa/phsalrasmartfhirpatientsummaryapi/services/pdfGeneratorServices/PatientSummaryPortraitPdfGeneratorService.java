@@ -476,7 +476,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         document.add(createSectionDescription(
                 "List of clinical conditions, problems, diagnoses or other events, situations, issues, or clinical concepts that have/had risen to a level of concern. Can include the name of other clinicians (e.g., specialists) involved in addressing problems in the free text section."
         ));
-        if (summary.getAdvancedDirectivesData() != null) {
+        if (summary.getAdvancedDirectivesData() != null && !summary.getAdvancedDirectivesData().isEmpty()) {
             // Add Advanced Directives content
             Paragraph advancedDirectivesParagraph = new Paragraph();
             advancedDirectivesParagraph
