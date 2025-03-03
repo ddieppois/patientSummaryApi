@@ -171,16 +171,14 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             document.add(pastTable);
         }
 
-        // 3) Single Note Field at the end of the medication section
-        // Create a simple table with two columns: Label and Note.
-        Table noteTable = createTable(2);
-        Cell noteLabelCell = createCell("Notes", true);
-        Cell noteValueCell = createEmptyCell(1, 1, false)
+        Table noteTable = createTable(9);
+        noteTable.addCell(createEmptyCell(1, 9, true)
+                .add(new Paragraph("Notes")));
+        noteTable.addCell(createEmptyCell(1, 9, false)
                 .add(safeParagraph(medicationData.getNote()))
-                .setBackgroundColor(LIGHT_GRAY_COLOR);
-        noteTable.addCell(noteLabelCell);
-        noteTable.addCell(noteValueCell);
+                .setBackgroundColor(LIGHT_GRAY_COLOR));
         document.add(noteTable);
+
     }
 
     private void generateProcedureSection(PatientSummaryResponse summary, Document document) {
