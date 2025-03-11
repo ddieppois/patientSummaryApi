@@ -30,7 +30,6 @@ public class PractitionerEmrDataService extends AbstractEmrDataService implement
         if (!StringUtils.isEmpty(patientSummaryResponse.getPractitionerId())) {
             String fullUrl = emrFhirProperties.getServerBaseUrl()
                     + emrFhirProperties.getPractitionerEndpoint() + "/" + patientSummaryResponse.getPractitionerId();
-            log.info("Requesting practitioner data from URL: {}", fullUrl);
 
             HttpHeaders headers = new HttpHeaders();
             headers.set("Authorization", authorizationHeader);

@@ -59,7 +59,6 @@ public class CompositionBundleDecoder implements BundleDecoder {
             }
         });
 
-        log.info("Successfully extracted Family History and Advanced Directives from Composition.");
         return patientSummaryResponse;
     }
 

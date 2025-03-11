@@ -30,7 +30,6 @@ public class PatientPhsaEmrDataService {
 
     public PHSAPatient retrievePatientData(String phn, String authorizationHeader) {
         String fullUrl = serverBaseUrl + patientEndpoint + "?identifier=https://fhir.infoway-inforoute.ca/NamingSystem/ca-bc-patient-healthcare-id|" + phn;
-        log.info("Requesting patient data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", authorizationHeader);

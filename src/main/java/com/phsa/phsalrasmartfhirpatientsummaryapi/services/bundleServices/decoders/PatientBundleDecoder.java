@@ -146,7 +146,6 @@ public class PatientBundleDecoder implements BundleDecoder {
 
         // Assign demographic data to PatientSummaryResponse
         patientSummaryResponse.setPatientDemographicData(demographicData);
-        log.info("Decoded patient demographic data from Bundle for Patient ID: {}", patientId);
 
         return patientSummaryResponse;
     }

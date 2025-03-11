@@ -37,7 +37,6 @@ public class AllergiesIntoleranceLocalEmrDataService extends AbstractEmrDataServ
         String fullUrl = emrFhirProperties.getServerBaseUrl()
                 + emrFhirProperties.getAllergyIntoleranceEndpoint()
                 + "?" + emrFhirProperties.getPatientParameter() + "=" + patientSummaryResponse.getPatientId();
-        log.info("Requesting allergies and intolerances data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", authorizationHeader);

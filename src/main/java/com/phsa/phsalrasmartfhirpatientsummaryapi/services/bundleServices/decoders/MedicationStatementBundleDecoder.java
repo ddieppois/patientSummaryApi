@@ -94,7 +94,6 @@ public class MedicationStatementBundleDecoder implements BundleDecoder {
         MedicationData medicationData = new MedicationData();
         medicationData.setMedicationStatementList(medicationStatements);
         patientSummaryResponse.setMedicationData(medicationData);
-        log.info("Successfully extracted {} medications.", medicationStatements.size());
 
         return patientSummaryResponse;
     }

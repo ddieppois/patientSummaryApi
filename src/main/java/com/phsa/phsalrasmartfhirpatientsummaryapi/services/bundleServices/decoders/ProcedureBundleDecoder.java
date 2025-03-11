@@ -69,7 +69,6 @@ public class ProcedureBundleDecoder implements BundleDecoder {
 
         // Assign extracted procedures to PatientSummaryResponse
         patientSummaryResponse.setProcedureData(procedureDataList);
-        log.info("Successfully extracted {} procedures.", procedureDataList.size());
 
         return patientSummaryResponse;
     }

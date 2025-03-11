@@ -35,7 +35,6 @@ public class ProblemEmrDataService extends AbstractEmrDataService implements Emr
         String fullUrl = emrFhirProperties.getServerBaseUrl()
                 + emrFhirProperties.getConditionEndpoint()
                 + "?" + emrFhirProperties.getPatientParameter() + "=" + patientSummaryResponse.getPatientId();
-        log.info("Requesting problems data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", authorizationHeader);

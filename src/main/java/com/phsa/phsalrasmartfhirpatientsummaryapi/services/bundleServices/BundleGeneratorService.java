@@ -65,7 +65,6 @@ public class BundleGeneratorService {
         String communicationJson = fhirContext.newJsonParser()
                 .setPrettyPrint(true)
                 .encodeResourceToString(communication);
-        log.info("Full Communication object: {}", communicationJson);
         postCommunicationRequest(fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(communication), token);
         return fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(bundle);
     }

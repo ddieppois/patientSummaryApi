@@ -39,7 +39,6 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
         String fullUrl = emrFhirProperties.getServerBaseUrl()
                 + emrFhirProperties.getMedicationStatementEndpoint()
                 + "?" + emrFhirProperties.getPatientParameter() + "=" + patientSummaryResponse.getPatientId();
-        log.info("Requesting medication data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", authorizationHeader);

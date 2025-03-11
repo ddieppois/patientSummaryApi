@@ -140,9 +140,9 @@
       },
       {
         "medicationId": "20",
-        "medication": "SALBUMOL",
+        "medication": "SALBUTAMOL",
         "din": "02352729",
-        "display": "SALBUMOL",
+        "display": "SALBUTAMOL",
         "dose": 1,
         "route": "INHALATION",
         "unit": "PUFF",

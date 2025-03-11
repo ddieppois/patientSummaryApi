@@ -10,6 +10,7 @@ import com.itextpdf.layout.element.*;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
@@ -102,8 +103,8 @@ public class PdfGeneratorHelper {
                 .setFontSize(14)
                 .setBold()
                 .setTextAlignment(TextAlignment.LEFT)
-                .setPaddingTop(5)
-                .setPaddingBottom(5);
+                .setPaddingTop(5);
+//                .setPaddingBottom(5);
     }
 
     public static Paragraph createSubSectionHeader(String title) {
@@ -120,10 +121,16 @@ public class PdfGeneratorHelper {
 
     // Add a description or note under section header
     public static Paragraph createSectionDescription(String description) {
+        PdfFont italicFont = null;
+        try {
+            italicFont = PdfFontFactory.createFont(StandardFonts.HELVETICA_OBLIQUE);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
         return new Paragraph(description)
+                .setFont(italicFont)
                 .setFontSize(10)
-                .setBackgroundColor(LIGHT_GRAY_COLOR)
-                .setPadding(5)
+//                .setPadding(5)
                 .setBorder(Border.NO_BORDER)
                 .setTextAlignment(TextAlignment.LEFT);
     }

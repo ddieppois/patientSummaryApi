@@ -32,7 +32,6 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         String fullUrl = emrFhirProperties.getServerBaseUrl()
                 + emrFhirProperties.getPatientEndpoint() + "/" + patientSummaryResponse.getPatientId();
-        log.info("Requesting patient data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", authorizationHeader);

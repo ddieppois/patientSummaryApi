@@ -73,7 +73,6 @@ public class AllergyIntoleranceBundleDecoder implements BundleDecoder {
 
         // Assign extracted allergies to PatientSummaryResponse
         patientSummaryResponse.setAllergiesIntoleranceData(allergyDataList);
-        log.info("Successfully extracted {} allergies/intolerances.", allergyDataList.size());
 
         return patientSummaryResponse;
     }

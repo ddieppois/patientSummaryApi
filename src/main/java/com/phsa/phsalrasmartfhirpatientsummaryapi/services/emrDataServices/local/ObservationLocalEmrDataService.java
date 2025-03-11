@@ -36,7 +36,6 @@ public class ObservationLocalEmrDataService extends AbstractEmrDataService imple
         String fullUrl = emrFhirProperties.getServerBaseUrl()
                 + emrFhirProperties.getObservationEndpoint()
                 + "?" + emrFhirProperties.getPatientParameter() + "=" + patientSummaryResponse.getPatientId();
-        log.info("Requesting observation data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", authorizationHeader);

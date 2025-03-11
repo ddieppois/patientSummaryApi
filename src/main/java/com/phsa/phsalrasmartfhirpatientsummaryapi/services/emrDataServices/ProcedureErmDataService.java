@@ -35,7 +35,6 @@ public class ProcedureErmDataService extends AbstractEmrDataService implements E
         String fullUrl = emrFhirProperties.getServerBaseUrl()
                 + emrFhirProperties.getProcedureEndpoint()
                 + "?" + emrFhirProperties.getPatientParameter() + "=" + patientSummaryResponse.getPatientId();
-        log.info("Requesting procedures data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", authorizationHeader);

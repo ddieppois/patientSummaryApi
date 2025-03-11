@@ -1,5 +1,7 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.controllers;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PDFFormatEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationData;
@@ -22,7 +24,9 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/patient")
@@ -36,18 +40,54 @@ public class PatientSummaryController {
     private final PatientSummaryPortraitPdfGeneratorService patientSummaryPortraitPdfGenerator;
     private final PatientSummaryLandscapePdfGeneratorService patientSummaryLandscapePdfGeneratorService;
 
-    /**
-     * Get patient summary data for the given patientId
-     *
-     * @param patientId
-     * @param authorizationHeader
-     * @return
-     */
-    @GetMapping("/{patientId:[0-9]+}")
-    public ResponseEntity<PatientSummaryResponse> getPatientData(@PathVariable String patientId,
-                                                                 @RequestHeader("Authorization") String authorizationHeader) {
-        log.info("Received request for patient summary data for patientId: {}", patientId);
-        return ResponseEntity.ok(oscarPSResponseProcessor.processPatientSummaryResponse(patientId, authorizationHeader));
+    @GetMapping
+    public ResponseEntity<PatientSummaryResponse> getPatientData(
+            @RequestHeader("Authorization") String authorizationHeader) {
+
+        // Remove "Bearer " prefix if present
+        String token = authorizationHeader.startsWith("Bearer ")
+                ? authorizationHeader.substring(7)
+                : authorizationHeader;
+
+        // Decode the token payload and extract IDs
+        Map<String, Object> tokenPayload = decodeTokenPayload(token);
+        String patientId = "";
+        String practitionerId = "";
+
+        if (tokenPayload.containsKey("context")) {
+            Map<String, Object> context = (Map<String, Object>) tokenPayload.get("context");
+            if (context.containsKey("patient")) {
+                patientId = (String) context.get("patient");
+            }
+            if (context.containsKey("practitioner")) {
+                practitionerId = (String) context.get("practitioner");
+            }
+        }
+
+        // Check if the patient ID is present
+        if (patientId == null || patientId.trim().isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        log.info("Processing patient({}) summary data from practitioner({})", patientId, practitionerId);
+
+        return ResponseEntity.ok(
+                oscarPSResponseProcessor.processPatientSummaryResponse(patientId, authorizationHeader)
+        );
+    }
+
+    private Map<String, Object> decodeTokenPayload(String token) {
+        try {
+            String[] parts = token.split("\\.");
+            if (parts.length < 2) {
+                throw new IllegalArgumentException("Invalid JWT token format");
+            }
+            String payloadJson = new String(Base64.getUrlDecoder().decode(parts[1]));
+            ObjectMapper mapper = new ObjectMapper();
+            return mapper.readValue(payloadJson, new TypeReference<Map<String, Object>>() {});
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to decode token", e);
+        }
     }
 
     /**

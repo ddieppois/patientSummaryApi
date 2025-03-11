@@ -35,7 +35,6 @@ public class OrganizationLocalEmrDataService extends AbstractEmrDataService impl
 
         String fullUrl = emrFhirProperties.getServerBaseUrl()
                 + emrFhirProperties.getOrganizationEndpoint() + "/" + organizationId;
-        log.info("Requesting organization data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", authorizationHeader);

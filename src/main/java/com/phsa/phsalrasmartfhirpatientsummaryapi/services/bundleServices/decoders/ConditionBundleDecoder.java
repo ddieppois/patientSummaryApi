@@ -74,7 +74,6 @@ public class ConditionBundleDecoder implements BundleDecoder {
 
         // Assign extracted conditions to PatientSummaryResponse
         patientSummaryResponse.setProblemData(problemDataList);
-        log.info("Successfully extracted {} conditions.", problemDataList.size());
 
         return patientSummaryResponse;
     }

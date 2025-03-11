@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -341,6 +342,11 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             // Fax
             rightColumn.add(createBoldText("Fax: ")).add(safeValue(practitionerData.getFax()) + "\n");
 
+            // Add Notes if available
+            if (practitionerData.getNotes() != null && !practitionerData.getNotes().isEmpty()) {
+                rightColumn.add(createBoldText("Notes: ")).add(safeValue(practitionerData.getNotes()) + "\n");
+            }
+
             // Add right column to the table
             practitionerTable.addCell(new Cell().add(rightColumn).setBorder(Border.NO_BORDER).setTextAlignment(TextAlignment.LEFT));
 
@@ -362,8 +368,8 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             leftColumn.add(createBoldText("First Name: ")).add(safeValue(demographicData.getFirstName()) + "\n");
             leftColumn.add(createBoldText("Name Used: ")).add(safeValue(demographicData.getNameUsed()) + "\n");
             leftColumn.add(createBoldText("Date of Birth: ")).add(safeValue(demographicData.getDob()) + "\n");
-            leftColumn.add(createBoldText("Gender: ")).add(safeValue(demographicData.getGender()) + "\n");
-            leftColumn.add(createBoldText("Gender Identity: ")).add(safeValue(demographicData.getGenderIdentity()) + "\n");
+            leftColumn.add(createBoldText("Gender: ")).add(capitalize(safeValue(demographicData.getGender())) + "\n");
+            leftColumn.add(createBoldText("Gender Identity: ")).add(capitalize(safeValue(demographicData.getGenderIdentity())) + "\n");
             leftColumn.add(createBoldText("Personal Health Number: ")).add(safeValue(demographicData.getHealthNumber()) + "\n");
             leftColumn.add(createBoldText("Cell Phone: ")).add(safeValue(demographicData.getCellPhone()) + "\n");
             leftColumn.add(createBoldText("Home Phone: ")).add(safeValue(demographicData.getHomePhone()) + "\n");
@@ -442,7 +448,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
             // Add social history data
             for (SocialHistoryData data : socialHistoryData) {
-                Paragraph socialHistoryParagraph = new Paragraph();
+                Paragraph socialHistoryParagraph = new Paragraph().setBackgroundColor(LIGHT_GRAY_COLOR);
 
                 // Add the type display in bold, followed by text and note
                 socialHistoryParagraph.add(createBoldText(data.getSocialHistoryType().getDisplay() + ": \n"))
@@ -460,7 +466,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             document.add(createSectionHeader("Family History"));
 
             // Add Family History content
-            Paragraph familyHistoryParagraph = new Paragraph();
+            Paragraph familyHistoryParagraph = new Paragraph().setBackgroundColor(LIGHT_GRAY_COLOR);
             familyHistoryParagraph.add(safeValue(summary.getFamilyHistoryData()) + "\n");
 
             document.add(familyHistoryParagraph);
@@ -480,9 +486,9 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
             advancedDirectivesParagraph
                     .add(safeValue(summary.getAdvancedDirectivesData()) + "\n");
 
-            document.add(advancedDirectivesParagraph);
+            document.add(advancedDirectivesParagraph.setBackgroundColor(LIGHT_GRAY_COLOR));
         } else {
-            document.add(new Paragraph("No values"));
+            document.add(new Paragraph("No values").setBackgroundColor(LIGHT_GRAY_COLOR));
         }
     }
 
@@ -501,7 +507,7 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
 
             document.add(clinicalStatusParagraph);
         } else {
-            document.add(new Paragraph("No values"));
+            document.add(new Paragraph("No values").setBackgroundColor(LIGHT_GRAY_COLOR));
         }
     }
 
@@ -646,25 +652,11 @@ public class PatientSummaryPortraitPdfGeneratorService implements PdfGenerator {
         table.addCell(cell);
     }
 
-    /**
-     * Add a "Notes" row spanning all columns, matching the original style.
-     */
-    private void addMedicationNotesRow(Table table, String note, boolean greyOut) {
-        // Header cell for "Notes"
-        Cell headerCell = createEmptyCell(1, 9, true).add(new Paragraph("Notes"));
-        if (greyOut) {
-            headerCell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
+    private String capitalize(String s) {
+        if (s == null || s.isEmpty()) {
+            return s;
         }
-        table.addCell(headerCell);
-
-        // Content cell for the actual notes
-        Cell noteCell = createEmptyCell(1, 9, false)
-                .add(safeParagraph(note))
-                .setBackgroundColor(PdfGeneratorHelper.LIGHT_GRAY_COLOR);
-        if (greyOut) {
-            noteCell.setFontColor(PdfGeneratorHelper.GRAY_COLOR);
-        }
-        table.addCell(noteCell);
+        return s.substring(0, 1).toUpperCase() + s.substring(1).toLowerCase();
     }
 
 }

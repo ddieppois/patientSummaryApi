@@ -74,7 +74,6 @@ public class ObservationBundleDecoder implements BundleDecoder {
 
         // Assign the extracted observations to PatientSummaryResponse
         patientSummaryResponse.setSocialHistoryData(socialHistoryDataList);
-        log.info("Successfully extracted {} social history observations.", socialHistoryDataList.size());
 
         return patientSummaryResponse;
     }

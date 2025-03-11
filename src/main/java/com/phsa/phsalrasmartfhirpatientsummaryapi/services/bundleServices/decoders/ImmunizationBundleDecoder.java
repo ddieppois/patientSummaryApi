@@ -69,7 +69,6 @@ public class ImmunizationBundleDecoder implements BundleDecoder {
         immunizationData.setNote("");
 
         patientSummaryResponse.setImmunizationData(immunizationData);
-        log.info("Successfully extracted {} immunizations.", immunizationDataList.size());
 
         return patientSummaryResponse;
     }

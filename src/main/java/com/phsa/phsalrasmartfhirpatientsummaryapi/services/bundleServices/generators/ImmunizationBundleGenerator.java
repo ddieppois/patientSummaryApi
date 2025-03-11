@@ -110,7 +110,6 @@ public class ImmunizationBundleGenerator {
         }
 
         String fullUrl = serverBaseUrl + immunizationEndpoint + "?patient=" + patientPhn;
-        log.info("Requesting immunization data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", authorizationHeader);

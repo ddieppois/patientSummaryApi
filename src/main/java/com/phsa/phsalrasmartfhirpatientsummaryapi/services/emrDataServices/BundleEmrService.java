@@ -41,7 +41,6 @@ public class BundleEmrService {
                     .execute();
 
             String createdResourceId = outcome.getId().toUnqualified().getValue();
-            log.info("Bundle created at URL: {}", createdResourceId);
 
             return "Bundle created successfully at URL: " + createdResourceId;
 

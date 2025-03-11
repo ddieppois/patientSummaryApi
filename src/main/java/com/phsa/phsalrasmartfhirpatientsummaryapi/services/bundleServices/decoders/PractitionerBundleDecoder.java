@@ -107,7 +107,6 @@ public class PractitionerBundleDecoder implements BundleDecoder {
 
         // Set the extracted practitioner data in the PatientSummaryResponse
         patientSummaryResponse.setPractitionerData(practitionerData);
-        log.info("Successfully extracted Practitioner data for Practitioner ID: {}", practitionerId);
 
         return patientSummaryResponse;
     }

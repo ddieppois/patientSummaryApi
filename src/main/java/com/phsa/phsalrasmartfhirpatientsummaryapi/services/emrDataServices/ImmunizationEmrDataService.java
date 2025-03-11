@@ -36,7 +36,6 @@ public class ImmunizationEmrDataService extends AbstractEmrDataService implement
         String fullUrl = emrFhirProperties.getServerBaseUrl()
                 + emrFhirProperties.getImmunizationEndpoint()
                 + "?" + emrFhirProperties.getPatientParameter() + "=" + patientSummaryResponse.getPatientId();
-        log.info("Requesting immunization data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", authorizationHeader);

@@ -41,7 +41,6 @@ public class ImmunizationPhsaDataService {
     public List<ImmunizationData> retrieveImmunizationData(String patientPhn, String authorizationHeader) {
         String fullUrl = serverBaseUrl + immunizationEndpoint + "?patient="
                 + extractNumericId(patientPhn);
-        log.info("Requesting immunization data from URL: {}", fullUrl);
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", authorizationHeader);

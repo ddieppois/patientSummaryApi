@@ -86,7 +86,6 @@ public class OrganizationBundleDecoder implements BundleDecoder {
 
         // Assign the extracted organization data to PatientSummaryResponse
         patientSummaryResponse.setOrganizationData(organizationData);
-        log.info("Successfully extracted Organization data for Organization ID: {}", organizationId);
 
         return patientSummaryResponse;
     }
