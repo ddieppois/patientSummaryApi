@@ -108,9 +108,9 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
                     // Map frequency
                     JsonNode timing = resource.path("dosage").get(0).path("timing");
                     JsonNode repeat = timing.path("repeat");
-                    String boundsDuration = repeat.path("boundsDuration").path("value").asText() + " " + repeat.path("boundsDuration").path("unit").asText();
+//                    String boundsDuration = repeat.path("boundsDuration").path("value").asText() + " " + repeat.path("boundsDuration").path("unit").asText();
                     String frequency = timing.path("code").path("coding").get(0).path("display").asText();
-                    medicationStatementData.setFrequency(frequency + " for " + boundsDuration);
+                    medicationStatementData.setFrequency(frequency);
 
                     // Map start and end dates
                     String startDate = resource.path("effectivePeriod").path("start").asText();
