@@ -62,7 +62,6 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
     private MedicationData mapResponseToMedicationData(String response) {
         MedicationData medicationData = new MedicationData();
         List<MedicationStatementData> medicationStatementList = new ArrayList<>();
-        StringBuilder notesBuilder = new StringBuilder();
 
         try {
             JsonNode rootNode = objectMapper.readTree(response);
@@ -71,76 +70,83 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
             if (entries.isArray()) {
                 for (JsonNode entry : entries) {
                     JsonNode resource = entry.path("resource");
-                    MedicationStatementData medicationStatementData = new MedicationStatementData();
-                    medicationStatementData.setMedicationId(resource.path("id").asText());
+                    MedicationStatementData medData = new MedicationStatementData();
 
-                    // Map medication text
-                    JsonNode medicationCodeableConcept = resource.path("medicationCodeableConcept");
-                    medicationStatementData.setMedication(medicationCodeableConcept.path("text").asText());
+                    // Set basic ID and medication text
+                    medData.setMedicationId(resource.path("id").asText());
+                    JsonNode medConcept = resource.path("medicationCodeableConcept");
+                    medData.setMedication(medConcept.path("text").asText());
 
                     // Extract DIN and display from coding array
-                    JsonNode codingArray = medicationCodeableConcept.path("coding");
+                    JsonNode codingArray = medConcept.path("coding");
                     if (codingArray.isArray() && !codingArray.isEmpty()) {
                         for (JsonNode coding : codingArray) {
                             String system = coding.path("system").asText();
                             if (MEDICATION_STATEMENT_SYSTEM.equals(system)) {
-                                medicationStatementData.setDin(coding.path("code").asText());
+                                medData.setDin(coding.path("code").asText());
                             }
-                            medicationStatementData.setDisplay(coding.path("display").asText());
+                            // Optionally, set display if not already set
+                            if (medData.getDisplay() == null || medData.getDisplay().isEmpty()) {
+                                medData.setDisplay(coding.path("display").asText());
+                            }
                         }
                     }
 
-                    // Extract Route from dosage.route.coding[]
-                    JsonNode routeNode = resource.path("dosage").get(0).path("route").path("coding");
-                    if (routeNode.isArray() && !routeNode.isEmpty()) {
-                        JsonNode routeCoding = routeNode.get(0);
-                        medicationStatementData.setRoute(routeCoding.path("display").asText());
+                    // Safely extract dosage details (route, dose, unit, frequency)
+                    JsonNode dosageArray = resource.path("dosage");
+                    if (dosageArray.isArray() && !dosageArray.isEmpty()) {
+                        JsonNode dosageFirst = dosageArray.get(0);
+
+                        // Extract route from dosage.route.coding[0]
+                        JsonNode routeCodings = dosageFirst.path("route").path("coding");
+                        if (routeCodings.isArray() && !routeCodings.isEmpty()) {
+                            medData.setRoute(routeCodings.get(0).path("display").asText());
+                        }
+
+                        // Extract dose and unit from dosage.doseAndRate[0].rateQuantity
+                        JsonNode doseAndRateArray = dosageFirst.path("doseAndRate");
+                        if (doseAndRateArray.isArray() && !doseAndRateArray.isEmpty()) {
+                            JsonNode rateQuantity = doseAndRateArray.get(0).path("rateQuantity");
+                            if (!rateQuantity.isMissingNode()) {
+                                medData.setDose(rateQuantity.path("value").asDouble());
+                                medData.setUnit(rateQuantity.path("unit").asText());
+                            }
+                        }
                     }
 
-                    // Map dose and unit
-                    JsonNode doseAndRateArray = resource.path("dosage").get(0).path("doseAndRate");
-                    if (doseAndRateArray.isArray() && !doseAndRateArray.isEmpty()) {
-                        JsonNode rateQuantity = doseAndRateArray.get(0).path("rateQuantity");
-                        medicationStatementData.setDose(rateQuantity.path("value").asDouble());
-                        medicationStatementData.setUnit(rateQuantity.path("unit").asText());
-                    }
-
-                    // Map frequency
+                    // Extract frequency from dosage[0].timing.code.coding[0]
                     JsonNode timing = resource.path("dosage").get(0).path("timing");
-                    JsonNode repeat = timing.path("repeat");
-//                    String boundsDuration = repeat.path("boundsDuration").path("value").asText() + " " + repeat.path("boundsDuration").path("unit").asText();
-                    String frequency = timing.path("code").path("coding").get(0).path("display").asText();
-                    medicationStatementData.setFrequency(frequency);
-
-                    // Map start and end dates
-                    String startDate = resource.path("effectivePeriod").path("start").asText();
-                    String endDate = resource.path("effectivePeriod").path("end").asText();
-                    if (!startDate.isEmpty()) {
-                        medicationStatementData.setStartDate(LocalDate.parse(startDate, DATE_FORMATTER));
-                    }
-                    if (!endDate.isEmpty()) {
-                        medicationStatementData.setEndDate(LocalDate.parse(endDate, DATE_FORMATTER));
+                    if (timing != null && !timing.isMissingNode()) {
+                        JsonNode timingCodings = timing.path("code").path("coding");
+                        if (timingCodings.isArray() && !timingCodings.isEmpty()) {
+                            medData.setFrequency(timingCodings.get(0).path("display").asText());
+                        }
                     }
 
-//                    // Collect notes
-//                    if (resource.path("note").isArray() && !resource.path("note").isEmpty()) {
-//                        String note = resource.path("note").get(0).path("text").asText();
-//                        notesBuilder.append(note).append("\n");
-//                    }
+                    // Map start and end dates from effectivePeriod
+                    JsonNode effectivePeriod = resource.path("effectivePeriod");
+                    if (effectivePeriod != null && !effectivePeriod.isMissingNode()) {
+                        String startDate = effectivePeriod.path("start").asText();
+                        String endDate = effectivePeriod.path("end").asText();
+                        if (!startDate.isEmpty()) {
+                            medData.setStartDate(LocalDate.parse(startDate, DATE_FORMATTER));
+                        }
+                        if (!endDate.isEmpty()) {
+                            medData.setEndDate(LocalDate.parse(endDate, DATE_FORMATTER));
+                        }
+                    }
 
-                    medicationStatementList.add(medicationStatementData);
+                    medicationStatementList.add(medData);
                 }
             }
 
-            // Set notes and medication statements
             medicationData.setMedicationStatementList(medicationStatementList);
-//            medicationData.setNote(notesBuilder.toString().trim());
-
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
         return medicationData;
     }
+
 
 }

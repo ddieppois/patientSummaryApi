@@ -69,12 +69,33 @@ public class ImmunizationEmrDataService extends AbstractEmrDataService implement
                     JsonNode resource = entry.path("resource");
 
                     ImmunizationData immunizationData = new ImmunizationData();
-                    immunizationData.setAgent(resource.path("vaccineCode").path("text").asText());
+
+                    // Immunization ID
                     immunizationData.setImmunizationId(resource.path("id").asText());
 
+                    // Agent (prefer preventionName from extensions, fallback to vaccineCode.text)
+                    String agent = null;
+                    JsonNode extensions = resource.path("extension");
+                    if (extensions.isArray()) {
+                        for (JsonNode ext : extensions) {
+                            if ("preventionName".equals(ext.path("url").asText())) {
+                                agent = ext.path("valueString").asText();
+                                break;
+                            }
+                        }
+                    }
+
+                    // Fallback if preventionName not found
+                    if (agent == null || agent.isBlank()) {
+                        agent = resource.path("vaccineCode").path("text").asText();
+                    }
+
+                    immunizationData.setAgent(agent);
+
+                    // Date administered
                     String occurrenceDate = resource.path("occurrenceDateTime").asText();
                     if (!occurrenceDate.isEmpty()) {
-                        immunizationData.setDateAdministered(LocalDate.parse(occurrenceDate, DATE_FORMATTER));
+                        immunizationData.setDateAdministered(LocalDate.parse(occurrenceDate.substring(0, 10), DATE_FORMATTER));
                     }
 
                     immunizationDataEntries.add(immunizationData);
@@ -82,10 +103,10 @@ public class ImmunizationEmrDataService extends AbstractEmrDataService implement
             }
 
             immunizationDataList.setImmunizationDataList(immunizationDataEntries);
-            immunizationDataList.setNote("");
 
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            log.error("Failed to parse immunization data from response", e);
+            throw new RuntimeException("Failed to map immunization data", e);
         }
 
         return immunizationDataList;
