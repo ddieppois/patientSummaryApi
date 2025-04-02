@@ -2,6 +2,7 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.controllers;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.exceptions.InvalidEmrResourceRequestException;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PDFFormatEnum;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationData;
@@ -19,6 +20,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -27,6 +29,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/patient")
@@ -51,29 +54,31 @@ public class PatientSummaryController {
 
         // Decode the token payload and extract IDs
         Map<String, Object> tokenPayload = decodeTokenPayload(token);
-        String patientId = "";
-        String practitionerId = "";
+        String patientId = Optional.ofNullable(tokenPayload)
+                .map(payload -> (Map<String, Object>) payload.get("context"))
+                .map(context -> (String) context.get("patient"))
+                .orElse("");
 
-        if (tokenPayload.containsKey("context")) {
-            Map<String, Object> context = (Map<String, Object>) tokenPayload.get("context");
-            if (context.containsKey("patient")) {
-                patientId = (String) context.get("patient");
-            }
-            if (context.containsKey("practitioner")) {
-                practitionerId = (String) context.get("practitioner");
-            }
-        }
+        String practitionerId = Optional.ofNullable(tokenPayload)
+                .map(payload -> (Map<String, Object>) payload.get("context"))
+                .map(context -> (String) context.get("practitioner"))
+                .orElse("");
 
-        // Check if the patient ID is present
-        if (patientId == null || patientId.trim().isEmpty()) {
+        if (!StringUtils.hasText(patientId)) {
+            log.warn("Missing patient ID in token context");
             return ResponseEntity.badRequest().build();
         }
 
         log.info("Processing patient({}) summary data from practitioner({})", patientId, practitionerId);
 
-        return ResponseEntity.ok(
-                oscarPSResponseProcessor.processPatientSummaryResponse(patientId, authorizationHeader)
-        );
+        PatientSummaryResponse response = oscarPSResponseProcessor.processPatientSummaryResponse(patientId, authorizationHeader);
+
+        if (!StringUtils.hasText(response.getContextLaunchCode())) {
+            throw new InvalidEmrResourceRequestException("ContextLaunchCode is missing for patient(" + patientId + ")");
+        }
+
+        return ResponseEntity.ok(response);
+
     }
 
     private Map<String, Object> decodeTokenPayload(String token) {
@@ -84,7 +89,8 @@ public class PatientSummaryController {
             }
             String payloadJson = new String(Base64.getUrlDecoder().decode(parts[1]));
             ObjectMapper mapper = new ObjectMapper();
-            return mapper.readValue(payloadJson, new TypeReference<Map<String, Object>>() {});
+            return mapper.readValue(payloadJson, new TypeReference<Map<String, Object>>() {
+            });
         } catch (Exception e) {
             throw new RuntimeException("Failed to decode token", e);
         }

@@ -26,6 +26,7 @@ public class PatientSummaryResponse {
     private String advancedDirectivesData;
     private List<CurrentClinicalStatusData> currentClinicalStatusData;
     private String fhirRecipient;
+    private String contextLaunchCode;
 
     public PatientSummaryResponse(String patientId) {
         this.patientId = patientId;

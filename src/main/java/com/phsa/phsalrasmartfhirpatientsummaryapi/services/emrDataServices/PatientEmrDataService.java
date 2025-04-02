@@ -1,13 +1,17 @@
 package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices;
 
+import ca.uhn.fhir.context.FhirContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.exceptions.InvalidEmrResourceRequestException;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PatientDemographicData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PractitionerData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ValueSetData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.authentication.PHSAContextService;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.phsa.ImmunizationPhsaDataService;
 import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.r4.model.Patient;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -24,14 +28,25 @@ import java.time.LocalDate;
 @Slf4j
 public class PatientEmrDataService extends AbstractEmrDataService implements EmrDataService {
 
-    public PatientEmrDataService(EmrFhirProperties emrFhirProperties, RestTemplate restTemplate) {
+    private PHSAContextService phsaContextService;
+    private FhirContext fhirContext;
+
+    public PatientEmrDataService(EmrFhirProperties emrFhirProperties, RestTemplate restTemplate,
+                                 PHSAContextService phsaContextService,
+                                 FhirContext fhirContext) {
         super(emrFhirProperties, restTemplate);
+        this.phsaContextService = phsaContextService;
+        this.fhirContext = fhirContext;
     }
 
     @Override
     public void processData(PatientSummaryResponse patientSummaryResponse, String authorizationHeader) {
         String fullUrl = emrFhirProperties.getServerBaseUrl()
                 + emrFhirProperties.getPatientEndpoint() + "/" + patientSummaryResponse.getPatientId();
+
+        String authorizationToken = authorizationHeader.startsWith("Bearer ")
+                ? authorizationHeader.substring(7)
+                : authorizationHeader;
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", authorizationHeader);
@@ -43,6 +58,13 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
         try {
             ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
             String responseBody = response.getBody();
+
+            // Convert the JSON into a FHIR Patient resource using HAPI FHIR parser
+            Patient patient = fhirContext.newJsonParser().parseResource(Patient.class, responseBody);
+
+            // Call the context service to retrieve the launch code
+            patientSummaryResponse.setContextLaunchCode(phsaContextService.retrieveContextLaunchCode(patient, authorizationToken));
+
             JsonNode rootNode = objectMapper.readTree(responseBody);
 
             // Map patient demographic data
@@ -64,11 +86,18 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
             }
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
+            throw new InvalidEmrResourceRequestException("EMR server returned error", e);
         } catch (RestClientException e) {
             log.error("Error occurred while making REST call: {}", e.getMessage());
+            throw new InvalidEmrResourceRequestException("REST client error", e);
+        } catch (InvalidEmrResourceRequestException e) {
+            log.error("Invalid EMR request: {}", e.getMessage(), e);
+            throw e;
         } catch (Exception e) {
-            log.error("An unexpected error occurred: {}", e.getMessage());
+            log.error("Unexpected error occurred while processing patient data", e);
+            throw new InvalidEmrResourceRequestException("Unexpected error while processing patient data", e);
         }
+
 
         patientSummaryResponse.setPatientFullName(
                 patientDemographicData.getFirstName() + " " + patientDemographicData.getLastName()
