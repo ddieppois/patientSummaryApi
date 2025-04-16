@@ -3,7 +3,7 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.controllers;
 import ca.uhn.fhir.context.FhirContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.authentication.PHSAContextService;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.context.PHSAContextLaunchCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Patient;
@@ -25,7 +25,7 @@ import org.springframework.web.client.RestTemplate;
 @Slf4j
 public class TestController {
 
-    private final PHSAContextService phsaContextService;
+    private final PHSAContextLaunchCode phsaContextLaunchCode;
     private final EmrFhirProperties emrFhirProperties;
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
@@ -53,7 +53,7 @@ public class TestController {
             Patient patient = fhirContext.newJsonParser().parseResource(Patient.class, patientJson);
 
             // Call the context service to retrieve the launch code
-            String launchCode = phsaContextService.retrieveContextLaunchCode(patient, authorizationToken);
+            String launchCode = phsaContextLaunchCode.retrieveContextLaunchCode(patient, authorizationToken);
             return ResponseEntity.ok("Launch code: " + launchCode);
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());

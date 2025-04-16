@@ -2,6 +2,7 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.exceptions.InvalidEmrResourceRequestException;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PractitionerData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ValueSetData;
@@ -43,10 +44,16 @@ public class PractitionerEmrDataService extends AbstractEmrDataService implement
                 practitionerData = mapResponseToPractitionerData(response.getBody(), practitionerData);
             } catch (HttpClientErrorException | HttpServerErrorException e) {
                 log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
+                throw new InvalidEmrResourceRequestException("EMR server returned error", e);
             } catch (RestClientException e) {
                 log.error("Error occurred while making REST call: {}", e.getMessage());
+                throw new InvalidEmrResourceRequestException("REST client error", e);
+            } catch (InvalidEmrResourceRequestException e) {
+                log.error("Invalid EMR request: {}", e.getMessage(), e);
+                throw e;
             } catch (Exception e) {
-                log.error("An unexpected error occurred: {}", e.getMessage());
+                log.error("Unexpected error occurred while processing practitioner data", e);
+                throw new InvalidEmrResourceRequestException("Unexpected error while processing practitioner data", e);
             }
 
             patientSummaryResponse.setPractitionerData(practitionerData);
@@ -66,7 +73,7 @@ public class PractitionerEmrDataService extends AbstractEmrDataService implement
 
             return practitionerData;
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new InvalidEmrResourceRequestException("Failed to map practitioner data from EMR response", e);
         }
     }
 

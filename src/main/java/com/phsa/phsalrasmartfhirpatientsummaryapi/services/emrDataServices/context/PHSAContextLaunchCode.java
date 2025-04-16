@@ -1,4 +1,4 @@
-package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.authentication;
+package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.context;
 
 import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.parser.IParser;
@@ -22,7 +22,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class PHSAContextService {
+public class PHSAContextLaunchCode {
 
     @Value("${phsa.fhir.endpoint.context}")
     private String contextEndpoint;
@@ -43,7 +43,7 @@ public class PHSAContextService {
             Parameters params = createContextParameters(patient);
             String requestBody = jsonParser.encodeResourceToString(params);
 
-            HttpPost httpPost = new HttpPost(contextEndpoint);
+            HttpPost httpPost = new HttpPost(contextEndpoint + "/$set-context");
             httpPost.setHeader("Content-Type", "application/json");
             httpPost.setHeader("Authorization", "Bearer " + authorizationToken);
             httpPost.setEntity(new StringEntity(requestBody));

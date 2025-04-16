@@ -2,6 +2,7 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.exceptions.InvalidEmrResourceRequestException;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.AllergiesIntoleranceData;
 import lombok.extern.slf4j.Slf4j;
@@ -43,15 +44,20 @@ public class AllergiesIntoleranceEmrDataService extends AbstractEmrDataService i
         try {
             ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
             List<AllergiesIntoleranceData> allergiesIntoleranceDataList = mapResponseToAllergiesIntoleranceData(response.getBody());
-
             patientSummaryResponse.setAllergiesIntoleranceData(allergiesIntoleranceDataList);
 
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
+            throw new InvalidEmrResourceRequestException("EMR server returned error", e);
         } catch (RestClientException e) {
             log.error("Error occurred while making REST call: {}", e.getMessage());
+            throw new InvalidEmrResourceRequestException("REST client error", e);
+        } catch (InvalidEmrResourceRequestException e) {
+            log.error("Invalid EMR request: {}", e.getMessage(), e);
+            throw e;
         } catch (Exception e) {
-            log.error("An unexpected error occurred: {}", e.getMessage());
+            log.error("Unexpected error occurred while processing allergy data", e);
+            throw new InvalidEmrResourceRequestException("Unexpected error while processing allergy data", e);
         }
     }
 
@@ -96,7 +102,7 @@ public class AllergiesIntoleranceEmrDataService extends AbstractEmrDataService i
             return allergiesIntoleranceDataList;
 
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new InvalidEmrResourceRequestException("Failed to parse allergy data from EMR response", e);
         }
     }
 }

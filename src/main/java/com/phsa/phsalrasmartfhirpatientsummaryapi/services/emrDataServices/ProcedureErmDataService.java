@@ -2,13 +2,12 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.exceptions.InvalidEmrResourceRequestException;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ProcedureData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.context.PHSAContextTransform;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
@@ -24,10 +23,17 @@ import java.util.List;
 @Slf4j
 public class ProcedureErmDataService extends AbstractEmrDataService implements EmrDataService {
 
-    protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
-    public ProcedureErmDataService(EmrFhirProperties emrFhirProperties, RestTemplate restTemplate) {
+    private final PHSAContextTransform contextTransform;
+
+    public ProcedureErmDataService(
+            EmrFhirProperties emrFhirProperties,
+            RestTemplate restTemplate,
+            PHSAContextTransform contextTransform
+    ) {
         super(emrFhirProperties, restTemplate);
+        this.contextTransform = contextTransform;
     }
 
     @Override
@@ -42,16 +48,25 @@ public class ProcedureErmDataService extends AbstractEmrDataService implements E
 
         try {
             ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
-            List<ProcedureData> procedureDataList = mapResponseToProcedureData(response.getBody());
+            String rawEmrBundle = response.getBody();
 
+            String transformedBundleJson = contextTransform.transformData(rawEmrBundle, authorizationHeader);
+
+            List<ProcedureData> procedureDataList = mapResponseToProcedureData(transformedBundleJson);
             patientSummaryResponse.setProcedureData(procedureDataList);
 
         } catch (HttpClientErrorException | HttpServerErrorException e) {
-            log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
+            log.error("HTTP error occurred while fetching or transforming EMR procedures: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
+            throw new InvalidEmrResourceRequestException("EMR server returned error during procedure retrieval", e);
         } catch (RestClientException e) {
-            log.error("Error occurred while making REST call: {}", e.getMessage());
+            log.error("REST client error during EMR procedure retrieval: {}", e.getMessage());
+            throw new InvalidEmrResourceRequestException("REST client error during procedure retrieval", e);
+        } catch (InvalidEmrResourceRequestException e) {
+            log.error("Invalid EMR request during procedure processing: {}", e.getMessage(), e);
+            throw e;
         } catch (Exception e) {
-            log.error("An unexpected error occurred: {}", e.getMessage());
+            log.error("Unexpected error occurred while processing EMR procedure data", e);
+            throw new InvalidEmrResourceRequestException("Unexpected error while processing EMR procedure data", e);
         }
     }
 
@@ -65,24 +80,20 @@ public class ProcedureErmDataService extends AbstractEmrDataService implements E
             if (entries.isArray()) {
                 for (JsonNode entry : entries) {
                     JsonNode resource = entry.path("resource");
+
                     ProcedureData procedureData = new ProcedureData();
                     procedureData.setProcedureId(resource.path("id").asText());
 
-                    // Map procedure code or category to `procedure`
                     JsonNode codeNode = resource.path("code");
                     if (!codeNode.path("text").isMissingNode()) {
                         procedureData.setProcedure(codeNode.path("text").asText());
-                    } else if (!resource.path("category").path("text").isMissingNode()) {
-                        procedureData.setProcedure(resource.path("category").path("text").asText());
                     }
 
-                    // Map performedDateTime to `datePerformed`
                     String performedDateTime = resource.path("performedDateTime").asText();
                     if (!performedDateTime.isEmpty()) {
                         procedureData.setDatePerformed(LocalDate.parse(performedDateTime, DATE_FORMATTER));
                     }
 
-                    // Map note
                     JsonNode noteArray = resource.path("note");
                     if (noteArray.isArray() && !noteArray.isEmpty()) {
                         procedureData.setNote(noteArray.get(0).path("text").asText());
@@ -95,7 +106,7 @@ public class ProcedureErmDataService extends AbstractEmrDataService implements E
             return procedureDataList;
 
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new InvalidEmrResourceRequestException("Error parsing transformed procedure bundle", e);
         }
     }
 }

@@ -65,8 +65,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidEmrResourceRequestException.class)
     public ResponseEntity<Map<String, Object>> handleInvalidEmrResourceRequestException(InvalidEmrResourceRequestException ex) {
-        log.error("Invalid EMR Resource Request: {}", ex.getMessage(), ex);
-
         Map<String, Object> errorResponse = new HashMap<>();
         errorResponse.put("error", "Invalid EMR Resource Request");
         errorResponse.put("message", ex.getMessage());
@@ -75,7 +73,7 @@ public class GlobalExceptionHandler {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             String json = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(errorResponse);
-            log.error("Returning error response body: \n{}", json);
+            log.warn("Returning error response body: \n{}", json);
         } catch (Exception e) {
             log.warn("Failed to log error response as JSON", e);
         }

@@ -39,6 +39,7 @@ public class BundleUtils {
     // MedicationStatement resource-related constants
     public static final String MEDICATION_STATEMENT_PROFILE_URL = "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/medicationstatement-ca-ps";
     public static final String MEDICATION_STATEMENT_SYSTEM = "http://hl7.org/fhir/NamingSystem/ca-hc-din";
+    public static final String OSCAR_MEDICATION_STATEMENT_SYSTEM = "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/fact-sheets/drug-identification-number.html";
 
     // AllergyIntolerance resource-related constants
     public static final String ALLERGY_INTOLERANCE_PROFILE_URL = "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/allergyintolerance-ca-ps";

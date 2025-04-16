@@ -2,6 +2,7 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.exceptions.InvalidEmrResourceRequestException;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ImmunizationDataList;
@@ -43,16 +44,21 @@ public class ImmunizationEmrDataService extends AbstractEmrDataService implement
 
         try {
             ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
-
             ImmunizationDataList immunizationDataList = mapResponseToImmunizationDataList(response.getBody());
             patientSummaryResponse.setImmunizationData(immunizationDataList);
 
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
+            throw new InvalidEmrResourceRequestException("EMR server returned error", e);
         } catch (RestClientException e) {
             log.error("Error occurred while making REST call: {}", e.getMessage());
+            throw new InvalidEmrResourceRequestException("REST client error", e);
+        } catch (InvalidEmrResourceRequestException e) {
+            log.error("Invalid EMR request: {}", e.getMessage(), e);
+            throw e;
         } catch (Exception e) {
-            log.error("An unexpected error occurred: {}", e.getMessage());
+            log.error("Unexpected error occurred while processing immunization data", e);
+            throw new InvalidEmrResourceRequestException("Unexpected error while processing immunization data", e);
         }
     }
 
@@ -106,10 +112,9 @@ public class ImmunizationEmrDataService extends AbstractEmrDataService implement
 
         } catch (Exception e) {
             log.error("Failed to parse immunization data from response", e);
-            throw new RuntimeException("Failed to map immunization data", e);
+            throw new InvalidEmrResourceRequestException("Failed to map immunization data", e);
         }
 
         return immunizationDataList;
     }
-
 }

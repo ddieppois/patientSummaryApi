@@ -2,10 +2,12 @@ package com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.configuration.EmrFhirProperties;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.exceptions.InvalidEmrResourceRequestException;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.MedicationData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.MedicationStatementData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ValueSetData;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.context.PHSAContextTransform;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -23,15 +25,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.MEDICATION_STATEMENT_SYSTEM;
+import static com.phsa.phsalrasmartfhirpatientsummaryapi.services.bundleServices.BundleUtils.OSCAR_MEDICATION_STATEMENT_SYSTEM;
 
 @Service
 @Slf4j
 public class MedicationEmrDataService extends AbstractEmrDataService implements EmrDataService {
 
     protected static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
+    private final PHSAContextTransform contextTransform;
 
-    public MedicationEmrDataService(EmrFhirProperties emrFhirProperties, RestTemplate restTemplate) {
+    public MedicationEmrDataService(EmrFhirProperties emrFhirProperties,
+                                    RestTemplate restTemplate,
+                                    PHSAContextTransform contextTransform) {
         super(emrFhirProperties, restTemplate);
+        this.contextTransform = contextTransform;
     }
 
     @Override
@@ -46,16 +53,25 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
 
         try {
             ResponseEntity<String> response = restTemplate.exchange(fullUrl, HttpMethod.GET, entity, String.class);
-            MedicationData medicationData = mapResponseToMedicationData(response.getBody());
+            String rawEmrBundle = response.getBody();
 
+            String transformedBundleJson = contextTransform.transformData(rawEmrBundle, authorizationHeader);
+
+            MedicationData medicationData = mapResponseToMedicationData(transformedBundleJson);
             patientSummaryResponse.setMedicationData(medicationData);
 
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             log.error("HTTP error occurred: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
+            throw new InvalidEmrResourceRequestException("EMR server returned error", e);
         } catch (RestClientException e) {
             log.error("Error occurred while making REST call: {}", e.getMessage());
+            throw new InvalidEmrResourceRequestException("REST client error", e);
+        } catch (InvalidEmrResourceRequestException e) {
+            log.error("Invalid EMR request: {}", e.getMessage(), e);
+            throw e;
         } catch (Exception e) {
-            log.error("An unexpected error occurred: {}", e.getMessage());
+            log.error("Unexpected error occurred while processing medication data", e);
+            throw new InvalidEmrResourceRequestException("Unexpected error while processing medication data", e);
         }
     }
 
@@ -82,10 +98,9 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
                     if (codingArray.isArray() && !codingArray.isEmpty()) {
                         for (JsonNode coding : codingArray) {
                             String system = coding.path("system").asText();
-                            if (MEDICATION_STATEMENT_SYSTEM.equals(system)) {
+                            if (OSCAR_MEDICATION_STATEMENT_SYSTEM.equals(system)) {
                                 medData.setDin(coding.path("code").asText());
                             }
-                            // Optionally, set display if not already set
                             if (medData.getDisplay() == null || medData.getDisplay().isEmpty()) {
                                 medData.setDisplay(coding.path("display").asText());
                             }
@@ -142,11 +157,9 @@ public class MedicationEmrDataService extends AbstractEmrDataService implements 
 
             medicationData.setMedicationStatementList(medicationStatementList);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new InvalidEmrResourceRequestException("Failed to parse medication data from EMR response", e);
         }
 
         return medicationData;
     }
-
-
 }

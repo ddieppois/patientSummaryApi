@@ -8,7 +8,7 @@ import com.phsa.phsalrasmartfhirpatientsummaryapi.models.PatientSummaryResponse;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PatientDemographicData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.PractitionerData;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.models.emrModels.ValueSetData;
-import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.authentication.PHSAContextService;
+import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.context.PHSAContextLaunchCode;
 import com.phsa.phsalrasmartfhirpatientsummaryapi.services.emrDataServices.phsa.ImmunizationPhsaDataService;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.Patient;
@@ -28,14 +28,14 @@ import java.time.LocalDate;
 @Slf4j
 public class PatientEmrDataService extends AbstractEmrDataService implements EmrDataService {
 
-    private PHSAContextService phsaContextService;
+    private PHSAContextLaunchCode phsaContextLaunchCode;
     private FhirContext fhirContext;
 
     public PatientEmrDataService(EmrFhirProperties emrFhirProperties, RestTemplate restTemplate,
-                                 PHSAContextService phsaContextService,
+                                 PHSAContextLaunchCode phsaContextLaunchCode,
                                  FhirContext fhirContext) {
         super(emrFhirProperties, restTemplate);
-        this.phsaContextService = phsaContextService;
+        this.phsaContextLaunchCode = phsaContextLaunchCode;
         this.fhirContext = fhirContext;
     }
 
@@ -63,7 +63,7 @@ public class PatientEmrDataService extends AbstractEmrDataService implements Emr
             Patient patient = fhirContext.newJsonParser().parseResource(Patient.class, responseBody);
 
             // Call the context service to retrieve the launch code
-            patientSummaryResponse.setContextLaunchCode(phsaContextService.retrieveContextLaunchCode(patient, authorizationToken));
+            patientSummaryResponse.setContextLaunchCode(phsaContextLaunchCode.retrieveContextLaunchCode(patient, authorizationToken));
 
             JsonNode rootNode = objectMapper.readTree(responseBody);
 
