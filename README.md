@@ -1,8 +1,8 @@
 
-# PHSA-LRA-SmartFHIR-Patient-Summary-API
+# -SmartFHIR-Patient-Summary-API
 
 ## Overview
-The **PHSA-LRA-SmartFHIR-Patient-Summary-API** is a Java 17 Spring Boot application that supports the frontend **PHSA-LRA-SmartFHIR-Patient-Summary** app by providing RESTful endpoints for patient summary data management. The API is built using Maven and exposes endpoints for retrieving patient data, generating PDFs, and creating FHIR bundles based on patient summary responses.
+The **-SmartFHIR-Patient-Summary-API** is a Java 17 Spring Boot application that supports the frontend **-SmartFHIR-Patient-Summary** app by providing RESTful endpoints for patient summary data management. The API is built using Maven and exposes endpoints for retrieving patient data, generating PDFs, and creating FHIR bundles based on patient summary responses.
 
 ## Requirements
 To run the API locally, ensure the following:
@@ -14,8 +14,8 @@ Follow these steps to set up and run the API locally:
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/your-repo/phsa-lra-smartfhir-patient-summary-api.git
-   cd phsa-lra-smartfhir-patient-summary-api
+   git clone https://github.com/your-repo/-smartfhir-patient-summary-api.git
+   cd -smartfhir-patient-summary-api
    ```
 
 2. Build the application using Maven:
@@ -31,7 +31,7 @@ Follow these steps to set up and run the API locally:
 4. Alternatively, package the application and run the generated jar:
    ```bash
    mvn package
-   java -jar target/phsa-lra-smartfhir-patient-summary-api.jar
+   java -jar target/-smartfhir-patient-summary-api.jar
    ```
 
 ## API Endpoints

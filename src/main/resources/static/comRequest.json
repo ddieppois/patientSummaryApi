@@ -1,0 +1,1001 @@
+{
+  "resourceType": "Communication",
+  "contained": [
+    {
+      "resourceType": "Bundle",
+      "id": "9d789b92-61d3-4724-b253-90277e51b33e",
+      "meta": {
+        "profile": [
+          "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/bundle-ca-ps"
+        ]
+      },
+      "identifier": {
+        "system": "http://fictional-identifier-system-uri.com",
+        "value": "9d789b92-61d3-4724-b253-90277e51b33e"
+      },
+      "type": "document",
+      "timestamp": "2025-02-07T18:02:07.587-05:00",
+      "entry": [
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinicComposition/9d789b92-61d3-4724-b253-90277e51b33e",
+          "resource": {
+            "resourceType": "Composition",
+            "id": "9d789b92-61d3-4724-b253-90277e51b33e",
+            "meta": {
+              "profile": [
+                "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/composition-ca-ps"
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Patient Summary as of 2025-02-07</div>"
+            },
+            "identifier": {
+              "system": "http://example.org/NamingSystem/composition-identifier",
+              "value": "9d789b92-61d3-4724-b253-90277e51b33e"
+            },
+            "status": "final",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "60591-5",
+                  "display": "Patient summary Document"
+                }
+              ],
+              "text": "Patient summary Document"
+            },
+            "subject": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "5"
+            },
+            "date": "2025-02-07",
+            "author": [
+              {
+                "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Practitioner/3",
+                "display": "3"
+              }
+            ],
+            "title": "Patient Summary as of 2025-02-07",
+            "confidentiality": "N",
+            "custodian": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Organization/1",
+              "display": "1"
+            },
+            "section": [
+              {
+                "title": "Medications",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://loinc.org",
+                      "code": "10160-0"
+                    }
+                  ]
+                },
+                "text": {
+                  "status": "generated",
+                  "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Summary for Medications section.</div>"
+                },
+                "entry": [
+                  {
+                    "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/MedicationStatement/19"
+                  },
+                  {
+                    "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/MedicationStatement/20"
+                  }
+                ]
+              },
+              {
+                "title": "Allergies and Intolerances",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://loinc.org",
+                      "code": "48765-2"
+                    }
+                  ]
+                },
+                "text": {
+                  "status": "generated",
+                  "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Summary for Allergies and Intolerances section.</div>"
+                },
+                "entry": [
+                  {
+                    "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/AllergyIntolerance/23"
+                  },
+                  {
+                    "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/AllergyIntolerance/24"
+                  }
+                ]
+              },
+              {
+                "title": "Active Problems",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://loinc.org",
+                      "code": "11450-4"
+                    }
+                  ]
+                },
+                "text": {
+                  "status": "generated",
+                  "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Summary for Active Problems section.</div>"
+                },
+                "entry": [
+                  {
+                    "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Condition/7"
+                  },
+                  {
+                    "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Condition/8"
+                  }
+                ]
+              },
+              {
+                "title": "History of Procedures",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://loinc.org",
+                      "code": "47519-4"
+                    }
+                  ]
+                },
+                "text": {
+                  "status": "generated",
+                  "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Summary for History of Procedures section.</div>"
+                },
+                "entry": [
+                  {
+                    "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Procedure/11"
+                  },
+                  {
+                    "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Procedure/12"
+                  }
+                ]
+              },
+              {
+                "title": "Immunizations",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://loinc.org",
+                      "code": "11369-6"
+                    }
+                  ]
+                },
+                "text": {
+                  "status": "generated",
+                  "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Summary for Immunizations section.</div>"
+                },
+                "entry": [
+                  {
+                    "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Immunization/15"
+                  },
+                  {
+                    "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Immunization/16"
+                  }
+                ]
+              },
+              {
+                "title": "Social History",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://loinc.org",
+                      "code": "29762-2"
+                    }
+                  ]
+                },
+                "text": {
+                  "status": "generated",
+                  "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Summary for Social History section.</div>"
+                },
+                "entry": [
+                  {
+                    "reference": "urn:uuid:c3b145d1-9e9b-4908-893d-6267aff83324"
+                  },
+                  {
+                    "reference": "urn:uuid:4faa218f-982a-4292-b153-83dbec04f6bf"
+                  }
+                ]
+              },
+              {
+                "title": "Family History",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://loinc.org",
+                      "code": "10157-6"
+                    }
+                  ]
+                },
+                "text": {
+                  "status": "generated",
+                  "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Father diagnosed with Type 2 Diabetes at age 50. Mother diagnosed with breast cancer at age 45.</p></div>"
+                }
+              },
+              {
+                "title": "Advanced Directives",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://loinc.org",
+                      "code": "42348-3"
+                    }
+                  ]
+                },
+                "text": {
+                  "status": "generated",
+                  "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">No Advanced Directives information available.</div>"
+                },
+                "emptyReason": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                      "code": "unavailable",
+                      "display": "Unavailable"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+          "resource": {
+            "resourceType": "Patient",
+            "id": "5",
+            "meta": {
+              "profile": [
+                "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/patient-ca-ps"
+              ]
+            },
+            "identifier": [
+              {
+                "type": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                      "code": "JHN"
+                    }
+                  ]
+                },
+                "system": "https://fhir.infoway-inforoute.ca/NamingSystem/ca-bc-patient-healthcare-id",
+                "value": "50001340"
+              }
+            ],
+            "active": true,
+            "name": [
+              {
+                "use": "official",
+                "text": "Greta Wiebe",
+                "family": "Wiebe",
+                "given": [
+                  "Greta"
+                ]
+              },
+              {
+                "use": "nickname",
+                "given": [
+                  "Greta"
+                ]
+              }
+            ],
+            "telecom": [
+              {
+                "system": "phone",
+                "value": "(250) 597-1235",
+                "use": "home",
+                "rank": 2
+              },
+              {
+                "system": "phone",
+                "value": "(250) 597-1234",
+                "use": "mobile",
+                "rank": 1
+              },
+              {
+                "system": "email",
+                "value": "gretawiebe@test.com",
+                "use": "home"
+              }
+            ],
+            "gender": "female",
+            "birthDate": "1935-03-09",
+            "address": [
+              {
+                "line": [
+                  "2044 Martin Crescent"
+                ],
+                "city": "Duncan",
+                "state": "BC",
+                "postalCode": "V9L 3G5",
+                "country": "Canada"
+              }
+            ],
+            "contact": [
+              {
+                "name": {
+                  "use": "official",
+                  "family": "Toews",
+                  "given": [
+                    "Jennifer"
+                  ]
+                },
+                "telecom": [
+                  {
+                    "system": "phone",
+                    "value": "(604) 555-1234",
+                    "use": "mobile"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Practitioner/3",
+          "resource": {
+            "resourceType": "Practitioner",
+            "id": "3",
+            "meta": {
+              "profile": [
+                "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner"
+              ]
+            },
+            "identifier": [
+              {
+                "system": "https://health.gov.bc.ca/fhir/NamingSystem/ca-bc-ministry-practitioner-id",
+                "value": "3"
+              }
+            ],
+            "name": [
+              {
+                "use": "official",
+                "family": "Doe",
+                "given": [
+                  "Jane"
+                ]
+              }
+            ],
+            "telecom": [
+              {
+                "system": "phone",
+                "value": "(604) 858-3691",
+                "use": "work",
+                "rank": 1
+              },
+              {
+                "system": "fax",
+                "value": "(604) 858-3691",
+                "use": "work"
+              }
+            ],
+            "address": [
+              {
+                "line": [
+                  "101 Main Street"
+                ],
+                "city": "Duncan",
+                "state": "BC",
+                "postalCode": "V9L 3G5",
+                "country": "Canada"
+              }
+            ],
+            "qualification": [
+              {
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/v2-0360",
+                      "code": "CMA",
+                      "display": "Certified Medical Assistant"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Organization/1",
+          "resource": {
+            "resourceType": "Organization",
+            "id": "1",
+            "meta": {
+              "profile": [
+                "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization"
+              ]
+            },
+            "name": "Dr. Jane Doe Clinic",
+            "telecom": [
+              {
+                "system": "phone",
+                "value": "(604) 858-3691",
+                "use": "work"
+              },
+              {
+                "system": "email",
+                "value": "janedoe@ehealth.ab.org",
+                "use": "work"
+              }
+            ],
+            "address": [
+              {
+                "line": [
+                  "Duncan Family Practice, 201-2763 Beverly St"
+                ],
+                "city": "Duncan",
+                "state": "BC",
+                "postalCode": "V9L 6Y9",
+                "country": "Canada"
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "urn:uuid:c3b145d1-9e9b-4908-893d-6267aff83324",
+          "resource": {
+            "resourceType": "Observation",
+            "meta": {
+              "profile": [
+                "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/observation-tobaccouse-ca-ps"
+              ]
+            },
+            "text": {
+              "status": "additional",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Narrative goes here</div>"
+            },
+            "status": "final",
+            "category": [
+              {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                    "code": "social-history",
+                    "display": "Social History"
+                  }
+                ]
+              }
+            ],
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "72166-2",
+                  "display": "Tobacco smoking status"
+                }
+              ]
+            },
+            "subject": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "effectiveDateTime": "2025-02-07T18:02:07.618691-05:00",
+            "valueString": "Current smoker, 10 cigarettes per day.",
+            "note": [
+              {
+                "text": "Tobacco smoking status"
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "urn:uuid:4faa218f-982a-4292-b153-83dbec04f6bf",
+          "resource": {
+            "resourceType": "Observation",
+            "meta": {
+              "profile": [
+                "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/observation-alcoholuse-ca-ps"
+              ]
+            },
+            "text": {
+              "status": "additional",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Narrative goes here</div>"
+            },
+            "status": "final",
+            "category": [
+              {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                    "code": "social-history",
+                    "display": "Social History"
+                  }
+                ]
+              }
+            ],
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "74013-4",
+                  "display": "Alcoholic drinks per day"
+                }
+              ]
+            },
+            "subject": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "effectiveDateTime": "2025-02-07T18:02:07.629863-05:00",
+            "valueString": "Social drinker, occasional wine.",
+            "note": [
+              {
+                "text": "Alcohol use"
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Condition/7",
+          "resource": {
+            "resourceType": "Condition",
+            "id": "7",
+            "clinicalStatus": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                  "code": "active",
+                  "display": "active"
+                }
+              ]
+            },
+            "verificationStatus": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+                  "code": "confirmed",
+                  "display": "Confirmed"
+                }
+              ]
+            },
+            "category": [
+              {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                    "code": "problem-list-item",
+                    "display": "Problem List Item"
+                  }
+                ]
+              }
+            ],
+            "code": {
+              "text": "Osteoarthritis"
+            },
+            "subject": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "onsetDateTime": "2015-10-19",
+            "note": [
+              {
+                "text": "Patient has moderate pain and stiffness in the right knee."
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Condition/8",
+          "resource": {
+            "resourceType": "Condition",
+            "id": "8",
+            "clinicalStatus": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                  "code": "active",
+                  "display": "active"
+                }
+              ]
+            },
+            "verificationStatus": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+                  "code": "confirmed",
+                  "display": "Confirmed"
+                }
+              ]
+            },
+            "category": [
+              {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                    "code": "problem-list-item",
+                    "display": "Problem List Item"
+                  }
+                ]
+              }
+            ],
+            "code": {
+              "text": "Asthma"
+            },
+            "subject": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "onsetDateTime": "2018-03-15",
+            "note": [
+              {
+                "text": "Patient reports occasional shortness of breath, especially in cold weather."
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Procedure/11",
+          "resource": {
+            "resourceType": "Procedure",
+            "id": "11",
+            "meta": {
+              "profile": [
+                "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/procedure-ca-ps"
+              ]
+            },
+            "text": {
+              "status": "additional",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Additional Notes</div>"
+            },
+            "status": "completed",
+            "code": {
+              "text": "Left Knee Arthroplasty"
+            },
+            "subject": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "performedDateTime": "2018-11-17",
+            "note": [
+              {
+                "text": "No Complications"
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Procedure/12",
+          "resource": {
+            "resourceType": "Procedure",
+            "id": "12",
+            "meta": {
+              "profile": [
+                "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/procedure-ca-ps"
+              ]
+            },
+            "text": {
+              "status": "additional",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Additional Notes</div>"
+            },
+            "status": "completed",
+            "code": {
+              "text": "Appendectomy"
+            },
+            "subject": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "performedDateTime": "2016-11-17",
+            "note": [
+              {
+                "text": "Surgery completed successfully"
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/MedicationStatement/19",
+          "resource": {
+            "resourceType": "MedicationStatement",
+            "id": "19",
+            "meta": {
+              "profile": [
+                "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/medicationstatement-ca-ps"
+              ]
+            },
+            "status": "active",
+            "medicationCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://hl7.org/fhir/NamingSystem/ca-hc-din",
+                  "code": "00312770",
+                  "display": "Prednisone"
+                }
+              ],
+              "text": "Prednisone"
+            },
+            "subject": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "effectivePeriod": {
+              "start": "2019-11-19",
+              "end": "2020-01-15"
+            },
+            "dosage": [
+              {
+                "text": "5.0 mg 2D for 1.0 M",
+                "asNeededBoolean": false,
+                "doseAndRate": [
+                  {
+                    "doseQuantity": {
+                      "value": 5,
+                      "unit": "mg",
+                      "system": "http://unitsofmeasure.org",
+                      "code": "mg"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/MedicationStatement/20",
+          "resource": {
+            "resourceType": "MedicationStatement",
+            "id": "20",
+            "meta": {
+              "profile": [
+                "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/medicationstatement-ca-ps"
+              ]
+            },
+            "status": "active",
+            "medicationCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://hl7.org/fhir/NamingSystem/ca-hc-din",
+                  "code": "02352729",
+                  "display": "AMOXICILLIN (AMOXICILLIN TRIHYDRATE)"
+                }
+              ],
+              "text": "Amoxicillin"
+            },
+            "subject": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "effectivePeriod": {
+              "start": "2020-01-15",
+              "end": "2020-02-15"
+            },
+            "dosage": [
+              {
+                "text": "500.0 mg 1D for 1.0 M",
+                "asNeededBoolean": false,
+                "doseAndRate": [
+                  {
+                    "doseQuantity": {
+                      "value": 500,
+                      "unit": "mg",
+                      "system": "http://unitsofmeasure.org",
+                      "code": "mg"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/AllergyIntolerance/23",
+          "resource": {
+            "resourceType": "AllergyIntolerance",
+            "id": "23",
+            "meta": {
+              "profile": [
+                "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/allergyintolerance-ca-ps"
+              ]
+            },
+            "text": {
+              "status": "additional",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Additional Notes</div>"
+            },
+            "clinicalStatus": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+                  "code": "active",
+                  "display": "Active"
+                }
+              ]
+            },
+            "verificationStatus": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+                  "code": "confirmed",
+                  "display": "Confirmed"
+                }
+              ]
+            },
+            "type": "allergy",
+            "code": {
+              "text": "Penicillin"
+            },
+            "patient": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "onsetDateTime": "2022-04-22",
+            "asserter": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "reaction": [
+              {
+                "manifestation": [
+                  {
+                    "text": "Rash"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/AllergyIntolerance/24",
+          "resource": {
+            "resourceType": "AllergyIntolerance",
+            "id": "24",
+            "meta": {
+              "profile": [
+                "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/allergyintolerance-ca-ps"
+              ]
+            },
+            "text": {
+              "status": "additional",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Additional Notes</div>"
+            },
+            "clinicalStatus": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+                  "code": "active",
+                  "display": "Active"
+                }
+              ]
+            },
+            "verificationStatus": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+                  "code": "confirmed",
+                  "display": "Confirmed"
+                }
+              ]
+            },
+            "type": "allergy",
+            "code": {
+              "text": "Peanuts"
+            },
+            "patient": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "onsetDateTime": "2021-04-22",
+            "asserter": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "reaction": [
+              {
+                "manifestation": [
+                  {
+                    "text": "Hives"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Immunization/15",
+          "resource": {
+            "resourceType": "Immunization",
+            "id": "15",
+            "meta": {
+              "profile": [
+                "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/immunization-ca-ps"
+              ]
+            },
+            "text": {
+              "status": "additional",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Additional Notes</div>"
+            },
+            "status": "completed",
+            "vaccineCode": {
+              "text": "Influenza vaccine"
+            },
+            "patient": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "occurrenceDateTime": "2023-11-17"
+          }
+        },
+        {
+          "fullUrl": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Immunization/16",
+          "resource": {
+            "resourceType": "Immunization",
+            "id": "16",
+            "meta": {
+              "profile": [
+                "http://fhir.infoway-inforoute.ca/io/psca/StructureDefinition/immunization-ca-ps"
+              ]
+            },
+            "text": {
+              "status": "additional",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Additional Notes</div>"
+            },
+            "status": "completed",
+            "vaccineCode": {
+              "text": "Hepatitis B vaccine"
+            },
+            "patient": {
+              "reference": "https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/Patient/5",
+              "display": "Greta Wiebe"
+            },
+            "occurrenceDateTime": "2023-10-10"
+          }
+        }
+      ]
+    },
+    {
+      "resourceType": "Binary",
+      "id": "PatientSummary-PDF-5",
+      "contentType": "application/pdf",
+      "data": "SlZCRVJpMHhMamNLSmVMano5TUtOU0F3SUc5aWFnbzhQQzlHYVd4MFpYSXZSbXhoZEdWRVpXTnZaR1V2VEdWdVozUm9JREUyTVRjK1BuTjBjbVZoYlFwNG5KVlkyMjdiT0JCOTkxZndiVnNnWWNXcnBIMXFycjBneWFaSmRoY0w5SVdSYUp1RlRMbVVsTlIvdjBQSmp1ZzRrbDBFU0JSN1pzNlFQR2RtcUorVDA0ZkpoMHVDQ0VVUDB3a2xGRk9KNHBSZ3h0QkRQbmwzcTJxamJZM3VtOFZDdWRYN2h4K1RpNGZKdDhuUHpwR2kyUHVKaUdHWmdwL0VrclIrbC9yUk5lQ0E0aU5FSXlwZU8yNFFHYURKR0RQUmVxSFhaZ3lScURWTFVNd1pabkZyZHFXcUd0Mm9oZjV6eDJFVE4rVllidm44YS9Tajl0YTdJRHdBb1FMRG4zWUZ4dTFIRVRoT1E2ZFBUdGZxYlJRUm9FUXg1cTI5RDQvK3JuUStncEZnRVFjdUl4Q3loNUJKaWpsdEhjNVZyVkU1UmFmRzFmTmhIQkp4VEVqb1NGSW1qaU4ySEtWdnc4VUJYRXd3WCtlbmJhN2RNRTZjWW5nSUhLWjZvWXFCbzBrQ0NNRXdsd0VFK3BJRE0wMjlHbGtUaWIxUDRMcGptZ1lJVEdEZXNlVld1NnEwcWtDZnRTcnFPYnBwRm85aml5SXl3bFNFRVVRVVJZVHg2TzExQVdZUDY1Tk1XNmN6WFJUb2RsN2F2WndMbkw2L295TDYvaDZKTkQ0bWxQRUJSTklqaWpURm90UHA1eElJdUFlUlJBSlRGbnE5Z2hRRGtIUURHVVdoRkcrZG5tcm5kSTZ1bEowMWFqYUN6YU1JaXkwaFg5aFpZYXI1QUNRTElYdGRmckcxZGt0UUR0RG1SdXQ4VEhBTWRqaWlvZmROT1lER1E3UVhoVjRzbENsRzRqUGFWbzBYKzVsWDlMT3ZUeDlyWGRVNEt4Y0RlQ0xBQzRSNmt1ZE9WOVVJSkpldDZIb1hHb0g2cnBXcmpVVm40SnlCbEk3UWVXTXpaWS9RNmRuUlFBYWJnRDZCWHNML3BGZUlmUkpINkV4WmxROVVKeUxEN0h0SlhxcUZLVmJvckxTMXl1cVJSY1J4eS96ZTg2dTIxZ0NWMEVPcG42c0IxRGhFN2ZWNXB3dG9iYVd0NW1ZNWdpbTdqZXY5TGhiYXpiVE5WaWpyRWtiTHRsWU1vQ2NoZXEvWjlacjNDSS9CRGdPanQ3UXVJKzZGSjhTWTF0TUFOWkR0VFFuOEdpTW13MGthT29TbUVmSS9kNThtTkkyeFFMRkljTVRSWXYydmdKR0JvbUp5djIwTDdkMS9FN2QyeWZwNXh3cEN2SmdKa2I0eTIrVEkxL09DZ0htaFl6SDhjcE1JMkNCbGpKNTlZU21mREhTR0QvZGw0ektOdnRocDZSYnRNZThNTGtFQkZneFdJSDV2c2doOHpzdUI1a1hEa2t0UzM4Wi9iN0FJbkw0cU80UkNBNVNJK0dycEhhN3ZiNGZEU3dpL1piMGJOWmk4ZUFMVFhXdjJyVkdGbVpxczNkTHhVVUtHZm1jYUNzM1VRTVcvMWptNEYraWtxa3hWSzFzUExDcVl5VGhrSzd1cXRVY3ZNY0RHb2YxR0xvbElqcGxNeVFCWU1KcHhIbVBaRmJXVEFycUY5Y1BUdnY1SUkzOWFnZXN1eEtiMlVTK3VrRDNYSlpEaFRsZExLRVhtc1FDd05ZbjNNSVJMamdVUEkrMkN4dHVnUFpzT2FCanRIZ1l1SkNMUUw2QmIzTmRPNjYxZWdUYmxmN3huckxQb1NUZldMR2l5bFh0UHBVdjFheVJ0U25IQ0ErdkRDQkFVRjA3a2VqOWZGNWYxSkhpbnM5TGw4RjFUMVhxOHhMeFVZWWxZMGlwaU0vS1BLRFBGaklmbTV3NGpMMzRFWlFhZEZjYWE3TzFGc0NpQWc3YlZIZHZEYWptR0JtMU5CTmE3UVVrUWxDYzRKZ2Zwa0hvZEJ2YUhIUU9qQVJnRFRiRkR4aW1aZVBFRjlqOWd0L0pTZjlUejlzU3dlc1NsbXcxQXNnQVNMcit4T0V3ZkNmVmpRZURScVFGdCtycUR3Y0JrMnQ5OXlUR05KVU9uK2trNytPcCtlOHhxdFNQL1M4ZEhKOGI3TkNrMG9EZytwSjhEbDZDZEIvWmp4S2VTK0VON2cvaG5EY3pxdGw2VEQycjNmYTNxcGdwSEE1eHlBcVBPNjc5dTFrYU9xSjhuQkxRVWxtSm85VTVQcGxzNXRFdmpCRkVxY2RwVjdyOWd0NTZNZnZZWDEyeWRBQXhjdWZGS080SVFXZnZKSEM0UXVqcENVSk5VdllDUDRGblpIR1hLYWJUc0ttbU9OelcxUXZWY296K2U1NnMva0VMTDlhdU5xbisxOGVZT3ZXUkhDRTQ3aXBrSzJmWVdnVWZlYTVDRStHSVV2a1dwNXVWemhjekNaNlo5dWdnSzZxSjhOQVZjWTVHYSt1dEoxY0I4NlZaNHp3QU84U1dNYTJ2MndUQzdndTc2WERhd2VNOTdZMmVvZkt4Z0UrSGp2TkdvTGdGcnFqTy9mOE94TjJ3Z1hrN3lMVGFjNUUvS1poRDAzRGdmN1VrZnpnVFJ2aDd5UkJBY3AzS1lDS25FVVZjNXJtQkthRG13SWQ4TENlQ2tZUnVoWXk3Z0tUZHFac3NLVHJoMHFJUlRkZ2owMXRLaE1uV2oxZzZtcWhwUEZ6QUtBMlo2V1h0dXFCck4xWlArTUZmNVhqYkE0VVlkVloycHRQWDdxMUFCb0VXYnJnL3FMUGFxaG4zUGlpYlhMZm1zZitFREJsMk9YUkpHMlFwOWY2ZnhERU82U3cwZndBMjNycUJnR3Z0VUZ2NElnU2VxSzBwd3NudVRnNEllZGN6YmJKRVA0UEduMEx4UnJYOEJGd011dEdIK0IzaTI2TjhLWlc1a2MzUnlaV0Z0Q21WdVpHOWlhZ28wSURBZ2IySnFDanc4TDBOdmJuUmxiblJ6SURVZ01DQlNMMDFsWkdsaFFtOTRXekFnTUNBMU9UVWdPRFF5WFM5UVlYSmxiblFnTWlBd0lGSXZVbVZ6YjNWeVkyVnpQRHd2Um05dWREdzhMMFl4SURZZ01DQlNMMFl4TUNBeE5TQXdJRkl2UmpFeElERTJJREFnVWk5R01USWdNVGNnTUNCU0wwWXhNeUF4T0NBd0lGSXZSakUwSURFNUlEQWdVaTlHTVRVZ01qQWdNQ0JTTDBZeE5pQXlNU0F3SUZJdlJqRTNJREl5SURBZ1VpOUdNVGdnTWpNZ01DQlNMMFl4T1NBeU5DQXdJRkl2UmpJZ055QXdJRkl2UmpJd0lESTFJREFnVWk5R01qRWdNallnTUNCU0wwWXlNaUF5TnlBd0lGSXZSakl6SURJNElEQWdVaTlHTWpRZ01qa2dNQ0JTTDBZeU5TQXpNQ0F3SUZJdlJqSTJJRE14SURBZ1VpOUdNamNnTXpJZ01DQlNMMFl5T0NBek15QXdJRkl2UmpJNUlETTBJREFnVWk5R015QTRJREFnVWk5R016QWdNelVnTUNCU0wwWXpNU0F6TmlBd0lGSXZSak15SURNM0lEQWdVaTlHTXpNZ016Z2dNQ0JTTDBZek5DQXpPU0F3SUZJdlJqUWdPU0F3SUZJdlJqVWdNVEFnTUNCU0wwWTJJREV4SURBZ1VpOUdOeUF4TWlBd0lGSXZSamdnTVRNZ01DQlNMMFk1SURFMElEQWdVajQrUGo0dlZISnBiVUp2ZUZzd0lEQWdOVGsxSURnME1sMHZWSGx3WlM5UVlXZGxQajRLWlc1a2IySnFDalF4SURBZ2IySnFDanc4TDBacGJIUmxjaTlHYkdGMFpVUmxZMjlrWlM5TVpXNW5kR2dnTVRrM05UNCtjM1J5WldGdENuaWNsWmxOYzl3MkVvYnY4eXR3aTExbElRQklnT1FwcGNSMktwVTQ2N1cxTjEvb0dZeUd1elBrbU9USThiL2ZibndSWTR1QVZENVlrUHNCbXYwMnV4djBsODJ2ZDV1ZjMzTENCYm5iYndwRnFycWhSVUh1ZHBzWDVPWGRmemR2N2piLzNud0pacVUzazRxS0VzMEFIRGVNbGtxcGluemR2SGcvRHArUCtqUkZNS05OeVhsTnZ2OTd2TWV0VkMwb3E0a1VCWkVsYlNRWjlXWi9kU2pEUTB0T0tzRnBXUnZmL3VxbW1ReDdzajEyZmJkdGoyUTc5THR1N29aK2VrWE96b1ZYWk5lMTkvMHdhZmh4R01rd0gvUkk5SVB1Wi9qRjFNMlgxaEhkTkYyY1ViempWcC9uaWN5SGRpYUg5a0gvZkdoMytGaVBSaVk0eVJTVnhzZXhtM1JQNW9HMDVBaUhIbzIvdU9uWVUvSmIyNU91M3g0dk93MEhhTkszSjQwRzFrZnJSTmYyRS9uMFF0TjdDdTZlTmZ6aUNNODlmWG9KNk1Od2ZOQTcrSUcwdTkyb3A2bnI3M0ducklPcTRWUnk0NkVMRkc2Q1B1eEhEYzdvZjJZeTZTMUdoajZ5alVrVUlRdmFnSFNRQlNXUHN3QXo0QmJZQjAwZVNRUy9COGM5ZUFrd1VVTFJwakhlT0dETnZtU01GandHL3RWUGVpYXYyMW12TXZDb1JEWU5MUzF4TzgySFU3dG1YVEJCcXl0N3dYaDl3NG9iTHArYXpuaWU0aFJlRkNrRUVSVnQ2aDhUV2l5K1ZaRFNObDNlUXpKQ1pvTDFlUmdoN1lidHRwMUFCRWpGNlFDLzZVRmp6SkRQbzI3bnd5dWlYVVljdjZGKzIrRzRJMS94WC9UNG1HeFJPTXFTTW1FRE9NMTZhTWY1TU1LcnN5cVVEOHZDUVZqa0RXYzN2SGxPV0ppa1VDS2VGaFl1MFNJT3k2R2R5R25ZNlJIa0p1Y1c4Nzdma1dudTluc1RHWmZEWTNkL21Nbi9lcTNqS0RDQ2Z6NzhEazVLU0ZId1IwaWlTa0U1T2JrVnVzY3JjdHg4Zkl3UVRVVVh3cTRrbEVyd09VbTRYQWhJVVZBbDF4QXBhd3kwUDhVdDA0NWhBWVdRMWRLZFlYaXpUdmdsNUFKSjJXUUlQSUlyV3NSSDJIWG1DQStaSTVJRUhJSFJMS3JsQ0xkT0h4RWdQQ0pONEJHSzBicUpqckRyekJFZU1rY2tDVHdDQkk1UE1Ndk1BUTR4KzZmc2NYdkloVklzNldTWDZRejBpTm4vR3ZpK3E1ZFFqWXBtcGF0djllNENmZWJKZmIza2dzSzdqbjI5YUdoVHJmZjFFdDVBWldlT1c3TFQwM2JzenRoK3NOcmhPMzIySmVDbkNYNkN0bjhPdnBDekh1ZXV4L0lBYlJaTnA4dnAxSTdmMXZ1ck1RcXRsSHc5RE5tR1djTFlvV3lOaHZQMnczaUN2bXY4OG80OHY0RnlHSFVxQVlGaGxFbmYvZHhtV05mNllkYXJCYmtzQkw2dVJWTlFiaHM1OWtEeTNqdVhMUCtGRWo3WWYrbjlUUDZFVWtsdXNRY001eU9FOTl0cUc0RFhxeTVpM25SSHptOTQ5WXcyVUFoSks5Y0dGSTV6UDZSRjVHc0JMY05NbVMvK0hzaHZ3K2w4aE5ITXpHenBaMlExVmNvbTFQbXMreDJvTVp5eVQ3WlE4R1RxMlU4bTRPMnArZE9lVE5TUVU3YkJmYnlNOTNyOEJoMGNIay9Qa0Z2VFpidUZscmEvUUcvUE5iRVNuQllpZERIMEFZYWt0UXBTbDFUV0VXUFhoWVEzVldVZ3AxdUFSQU9ick5ZcTE3dkNTVzZkY1ErS0JxdXdWRUNCNHd3cmxWdXZWYmdySStzYUNKbUcwS2dvRmdqcllvWlFwS2pNVEJqOGN1dTBYd0Z5ZnFVaDUxZUEwSzhNb1l4MGtrZCsyWFhHTHc5NXY1S1E5OHREeHE4MG9VeTJTQkg1WmRjWnZ6emsvVXBDM2k4UEdiL1NoREpaSzh2Rkw3ZE8reFVnNTFjYWNuNEZDUDNLRU1xOEdGSkZmdGwxeGk4UCtWY3lDVjBiT2IrdWllL25BVkZVR001SDV3SFRwajlEdFhxbmQ3NG93MlYxUHc0bjh1YmRoMDh2NFI1KzFPMmt5UU8wMmgwMnFLL2RmUEROZkxWK3cxMERnZ2Z2bzdDdGJkbCs5U0lwQ3J3UlJzeHJ1UEt2V2pkd3RlQ3g5WC82YnRVZFVSWTRVMGJXYjBmOTVhTDc3WG8zNFRWT3VoSHkvc1BmdjZ4YVY0eGU3ZjlIbjN2ZXN2Z08rVGpESFM1NUQ1Yk1ESFlSOHdhR2pPek5tVVA1cWF6OTdXbjRwOXQyeDJPM3JnUHNycTRnQ1ZkMnRtcGVLYXdoa2ZucGZsMEdTU0VmSTF2K21zQ3dzenE3WFZHcW9NSk9MSnd5OG00OTlhQ0YxdkVoZ2dsMncvajE5ZithZ1d5QzErVUhScVFZRTFyYnIrM2twM2Q5TnczOWVzNjZ5QzZNek1kMU1jN0hkYkVWejRncmg0ZFdUNDlyZEFqampSbXZtbHhjWXlhaGhmMG9CVE1WVk9lRzQyUnRaOGI1NmZjVnZDcEpISVBNL0NZeDNva1BGSmhTZGpCOU80emszT3ZMYWVpN2xzejRjZVlFOVkzK0VNSkh4emNoQkRhTDhCR2l4SWl1RkhET0JDMFh3aTQ1YS9ETlhrT2d2c01qTFl4ZHB5RlJNcnhYQk1pdE14QjJ1Q2FDN0RvTkZhcWlaUmtId2F6VEVGN0hXTEZBYnAyQmNNU1AzSFByTk9TSFZnLzVEeklwa1FvYmJWWTdoWlQwNjRTcVhFWlFaVDdQWmlBd1lueUJVS0xsNURXSjRCcGVSKzZoUkhXWmc4Q29LQmNJSlZKTkJrSWozaXdRU2dRVklBMlZBdHBhSFVGd04rWTU5MUJIRmJrblpkNDN3aHVGazFBUXlLM1RBaTJRRlNnRFdZRUM1QVJLUTA2Z0JiSUNaU0FyVUlDY1FHbklDUlFnSjFBYWNnSXRrQlVvQTFtQkFvUUM1WHdqWEpvdkc0dEFkcDBSS0VCT29EVGtCUEtRRnlnSmVZRUM1QVJLUTA0Z0QzbUJrcEFYeUVOZW9DVGtCUXFRRXlnTk9ZRThaQVRLK0dicXBpb2pnZXc2STFDQW5FQnB5QW5rSVM5UUV2SUNCY2dKbElhY1FCN3lBaVVoTDVDSHZFQkp5QXNVSUNkUUduSUNlVWpLdkc4RVJpR3V3cEJnVjhteElnQjJRa2dUc1UyWUQ1TElsVTJZRHRKSWJCTm1neVJ5WlJNbWd5UnlaUlBtZ2pRUzIxZzlNbDdoWk1sNGtNT3VrbklFd0lZNlRjUTJRWTRrY21VVDVFZ2pzVTJRSTRsYzJRUTVrc2lWVFpBampjUTI3cjg1SXZ2L0EyeGZId2tLWlc1a2MzUnlaV0Z0Q21WdVpHOWlhZ28wTUNBd0lHOWlhZ284UEM5RGIyNTBaVzUwY3lBME1TQXdJRkl2VFdWa2FXRkNiM2hiTUNBd0lEVTVOU0E0TkRKZEwxQmhjbVZ1ZENBeUlEQWdVaTlTWlhOdmRYSmpaWE04UEM5R2IyNTBQRHd2UmpFZ05pQXdJRkkrUGo0K0wxUnlhVzFDYjNoYk1DQXdJRFU1TlNBNE5ESmRMMVI1Y0dVdlVHRm5aVDQrQ21WdVpHOWlhZ28wTXlBd0lHOWlhZ284UEM5R2FXeDBaWEl2Um14aGRHVkVaV052WkdVdlRHVnVaM1JvSURFek16SStQbk4wY21WaGJRcDRuSTJYVFhQYk5oQ0c3L3dWZStvNE16SktnQUEvZW5PYXV2Rk1PNU02T3VZQ2s1Q01taUlWRW5LcS92b3V3QStSdGdoMmtrbTgxajdZZDdIQVl2VTlDRW5HS1UzaDdmL05Qb2hpSWlCSkVpSVlDTWFBSlNUREQxU3dDLzRLdmdjZnQ4SFA5eFFvZyswdTROVDZwZ2xKSTlnV3djMlhSclY1bzU5VUFidTZnU2VaRzlWb1dZS3VkaW8zdXE3SWgrM2Z3VzlidDFRSTlzL2o3NmhHd0E4Ym1BbEl3eGdPL2M5V1JjaWdETDVlOHhjaUpja0E5SWFmaUdMMEZ0YnZFTkNRRVQ2WUMvNHpIMFFTU2xpOHhzeWNEZ0hqSWFGMEJabzdJWlNsUkdScjBNeko3bGxDK0ZwS2M2ZER3QmtsWWJRQ3paMFFTak9TcnNtYk85a0tyUkZZSGxzL2xvemw2VTF2ZVM1SXQvTXJ6TXhwTEk4Zm1qdU41Vm1CWms1amVmelEzR2tzangrYU80M2xXWUZtVGwxNTNoRERWZWYycXR2aThJZ3diaTg2WHY0RzErRnhIQ2U0MXMxZFdhcG1yMVVMUDhGRFpXcTBaSldyZG5MWmg4V29YWXlHRWFHNElHVWtZNjV6ZEN1b2FvbGdpU0RwRkhoVTBqV1VKWURiRmpJRlBrbWo0S0ZRbGRFN3JZcEZ6cmEwT0JXRWQ5Z1hWZWxjbDZWZWxrWUZ3VzJZTUkreWZWN3lqdXkrUjFOdkZqSjJHL0pieHZ5YXNNTngzbXVTMWNrczd1NGc2QUo4MXEvTHhSZ1VYZHhSRVgybjZHcTNUbGhLUWo0MjdKaWp1WHdqYUdoekhwbmU5a05SeW9sSUo0RTYydzhOcjhFQTlmWktKRHlRK05nbFdTOE50N0MzUGZuUTVBSlphYmlSZnNnNlJkRUZjdmZPVDZBdTdIUnNxcXV6VjNRTjBLRExDdzI2QnNqcDhoTXh4SGdySTNyUjFkdCtYU1BVNi9KRHZhNFJzcnBXaU5nVk9tSVRYWjI5b211QUJsMWVhTkExUUU3WG5IamJQMlBLN1haZTZaOWY2OXhPU1o5MWErcm1QTDEwdmprTmhIMlhPRTVwRWY1SU12RitTZ3U3OWdFaXlZam9aclJmVDAyRFRiQThRMTNoUCsxUjVkZ1FjMm1iYVF2dDZYaXNHd1BiR29lM3ZBWlpGWEJYNXZWelhjS3BWUVR1RzZYQXFIOE01SFZsY0NISVpZWHpYVjZlQ2dXbDNxblduRXNGalc1ZllJYzl1bTVhcUJ1YjB3MWNhVUdqd2hqdnRYQUtjZUZXRi9pRWRKSk1QYXJLWmFQZzI0MGllN0xCV0srNjJrT3J6YW56M0VDZDU2ZWpNellvNzNBNFZkcWNCeG8veHd5ZzNrRnRubFdEdjM1cWpYdW1OdXZxT081ZjdOUXBrNU52SDhoYlo5WTcyN0xRalBERU9RL2IyQjdxRnlmV1NITnFmN2tXeWczVVZHUmt2a0pmTHJlQ2FqWTJTcTczdUEvRzRITjd4RHdLZVNhTENiQkJVMGdKenp5YXJxOFFYYkxpZU9sRS8xYTc4NkJ6S0JwZHZZd3FmR21sZHVxNkxORWZlTWZickxCd3NzV3k0ZTkrNkVxdDU4T0YrNEl5a1dPTGV4M2preVFpZkVyNVZNSWpubE5mUVVJM1c3M24rcnZhOGV0eWFUU2NueTk0UHNlQ3R2Q3M1S3N1enh1UXhhdHU4WXNUbnNmV0hXRTROdlcra1lmMXpZZ3lZZDlFdS9vZitxQU5yaUw3VGRHVmtTOTQ2SjlhMWJ5cVlvUGJhNTUxQmEzY0tkaWY4SnJoWktQYTVSaEQ4NHBpSExiVGE4M3JYaDR3Z1N2TjY1M01DSnN4ZFRMdnBidUNoWmI3cXJaWlcxbXdQUjhWTVBpazVaT3lwMXNha0h1Rlo1ZkFuL1UxNEtsUnNuVWRLTWNQZTNjdTFyTmgyWEI4M21iejRMckd2MTFIV1p4ZkJjT0R6SEJZWjEwK2R6aTZtdVVCaTlsUmUrTHVadEc3NHFBcjNEVFZyRXlqTE1wSTBvRVAxYTQ4cWVwZkNhOTRoN0Z5aXpIeDZVNW1LQTUxMFMybHR6VHhCOE9KT2VsZWlzL0s5bEtqVy9qNGY4TmQ0QzVjaUgvWFpraUcyOU85dTUySlMyR0ZGcjlWSldTQzlLWVg2WWUva1Jsc0wyVFBDQUpoMGdmcEYvQU10K2pFeEFXeTg0Q2ZzQ0ZFVE1RMFJHZXZoQmdnRjhKTDJCQXNzMTlETHlFNmV5WEVBTGtRWHNLR3dKMk02U1JFWjYrRUdDQVhZa3I4QjhSNlE4VUtaVzVrYzNSeVpXRnRDbVZ1Wkc5aWFnbzBNaUF3SUc5aWFnbzhQQzlEYjI1MFpXNTBjeUEwTXlBd0lGSXZUV1ZrYVdGQ2IzaGJNQ0F3SURVNU5TQTROREpkTDFCaGNtVnVkQ0F5SURBZ1VpOVNaWE52ZFhKalpYTThQQzlHYjI1MFBEd3ZSakVnTmlBd0lGSXZSaklnTkRRZ01DQlNMMFl6SURRMUlEQWdVaTlHTkNBME5pQXdJRkkrUGo0K0wxUnlhVzFDYjNoYk1DQXdJRFU1TlNBNE5ESmRMMVI1Y0dVdlVHRm5aVDQrQ21WdVpHOWlhZ296SURBZ2IySnFDanc4TDBOeVpXRjBhVzl1UkdGMFpTaEVPakl3TWpVd01qQTNNVGd3TWpBNExUQTFKekF3SnlrdlRXOWtSR0YwWlNoRU9qSXdNalV3TWpBM01UZ3dNakE0TFRBMUp6QXdKeWt2VUhKdlpIVmpaWElvYVZSbGVIU3VJRU52Y21VZ09DNHdMalVnWENoQlIxQk1JSFpsY25OcGIyNWNLU0NwTWpBd01DMHlNREkwSUVGd2NubHpaU0JIY205MWNDQk9WaWsrUGdwbGJtUnZZbW9LTVNBd0lHOWlhZ284UEM5UVlXZGxjeUF5SURBZ1VpOVVlWEJsTDBOaGRHRnNiMmMrUGdwbGJtUnZZbW9LTmlBd0lHOWlhZ284UEM5Q1lYTmxSbTl1ZEM5SVpXeDJaWFJwWTJFdlJXNWpiMlJwYm1jdlYybHVRVzV6YVVWdVkyOWthVzVuTDFOMVluUjVjR1V2Vkhsd1pURXZWSGx3WlM5R2IyNTBQajRLWlc1a2IySnFDamNnTUNCdlltb0tQRHd2UW1GelpVWnZiblF2U0dWc2RtVjBhV05oTFU5aWJHbHhkV1V2Ulc1amIyUnBibWN2VjJsdVFXNXphVVZ1WTI5a2FXNW5MMU4xWW5SNWNHVXZWSGx3WlRFdlZIbHdaUzlHYjI1MFBqNEtaVzVrYjJKcUNqZ2dNQ0J2WW1vS1BEd3ZRbUZ6WlVadmJuUXZTR1ZzZG1WMGFXTmhMVUp2YkdRdlJXNWpiMlJwYm1jdlYybHVRVzV6YVVWdVkyOWthVzVuTDFOMVluUjVjR1V2Vkhsd1pURXZWSGx3WlM5R2IyNTBQajRLWlc1a2IySnFDamtnTUNCdlltb0tQRHd2UW1GelpVWnZiblF2U0dWc2RtVjBhV05oTFVKdmJHUXZSVzVqYjJScGJtY3ZWMmx1UVc1emFVVnVZMjlrYVc1bkwxTjFZblI1Y0dVdlZIbHdaVEV2Vkhsd1pTOUdiMjUwUGo0S1pXNWtiMkpxQ2pFd0lEQWdiMkpxQ2p3OEwwSmhjMlZHYjI1MEwwaGxiSFpsZEdsallTMUNiMnhrTDBWdVkyOWthVzVuTDFkcGJrRnVjMmxGYm1OdlpHbHVaeTlUZFdKMGVYQmxMMVI1Y0dVeEwxUjVjR1V2Um05dWRENCtDbVZ1Wkc5aWFnb3hNU0F3SUc5aWFnbzhQQzlDWVhObFJtOXVkQzlJWld4MlpYUnBZMkV0UW05c1pDOUZibU52WkdsdVp5OVhhVzVCYm5OcFJXNWpiMlJwYm1jdlUzVmlkSGx3WlM5VWVYQmxNUzlVZVhCbEwwWnZiblErUGdwbGJtUnZZbW9LTVRJZ01DQnZZbW9LUER3dlFtRnpaVVp2Ym5RdlNHVnNkbVYwYVdOaExVSnZiR1F2Ulc1amIyUnBibWN2VjJsdVFXNXphVVZ1WTI5a2FXNW5MMU4xWW5SNWNHVXZWSGx3WlRFdlZIbHdaUzlHYjI1MFBqNEtaVzVrYjJKcUNqRXpJREFnYjJKcUNqdzhMMEpoYzJWR2IyNTBMMGhsYkhabGRHbGpZUzFDYjJ4a0wwVnVZMjlrYVc1bkwxZHBia0Z1YzJsRmJtTnZaR2x1Wnk5VGRXSjBlWEJsTDFSNWNHVXhMMVI1Y0dVdlJtOXVkRDQrQ21WdVpHOWlhZ294TkNBd0lHOWlhZ284UEM5Q1lYTmxSbTl1ZEM5SVpXeDJaWFJwWTJFdFFtOXNaQzlGYm1OdlpHbHVaeTlYYVc1QmJuTnBSVzVqYjJScGJtY3ZVM1ZpZEhsd1pTOVVlWEJsTVM5VWVYQmxMMFp2Ym5RK1BncGxibVJ2WW1vS01UVWdNQ0J2WW1vS1BEd3ZRbUZ6WlVadmJuUXZTR1ZzZG1WMGFXTmhMVUp2YkdRdlJXNWpiMlJwYm1jdlYybHVRVzV6YVVWdVkyOWthVzVuTDFOMVluUjVjR1V2Vkhsd1pURXZWSGx3WlM5R2IyNTBQajRLWlc1a2IySnFDakUySURBZ2IySnFDanc4TDBKaGMyVkdiMjUwTDBobGJIWmxkR2xqWVMxQ2IyeGtMMFZ1WTI5a2FXNW5MMWRwYmtGdWMybEZibU52WkdsdVp5OVRkV0owZVhCbEwxUjVjR1V4TDFSNWNHVXZSbTl1ZEQ0K0NtVnVaRzlpYWdveE55QXdJRzlpYWdvOFBDOUNZWE5sUm05dWRDOUlaV3gyWlhScFkyRXRRbTlzWkM5RmJtTnZaR2x1Wnk5WGFXNUJibk5wUlc1amIyUnBibWN2VTNWaWRIbHdaUzlVZVhCbE1TOVVlWEJsTDBadmJuUStQZ3BsYm1Sdlltb0tNVGdnTUNCdlltb0tQRHd2UW1GelpVWnZiblF2U0dWc2RtVjBhV05oTFVKdmJHUXZSVzVqYjJScGJtY3ZWMmx1UVc1emFVVnVZMjlrYVc1bkwxTjFZblI1Y0dVdlZIbHdaVEV2Vkhsd1pTOUdiMjUwUGo0S1pXNWtiMkpxQ2pFNUlEQWdiMkpxQ2p3OEwwSmhjMlZHYjI1MEwwaGxiSFpsZEdsallTMUNiMnhrTDBWdVkyOWthVzVuTDFkcGJrRnVjMmxGYm1OdlpHbHVaeTlUZFdKMGVYQmxMMVI1Y0dVeEwxUjVjR1V2Um05dWRENCtDbVZ1Wkc5aWFnb3lNQ0F3SUc5aWFnbzhQQzlDWVhObFJtOXVkQzlJWld4MlpYUnBZMkV0UW05c1pDOUZibU52WkdsdVp5OVhhVzVCYm5OcFJXNWpiMlJwYm1jdlUzVmlkSGx3WlM5VWVYQmxNUzlVZVhCbEwwWnZiblErUGdwbGJtUnZZbW9LTWpFZ01DQnZZbW9LUER3dlFtRnpaVVp2Ym5RdlNHVnNkbVYwYVdOaExVSnZiR1F2Ulc1amIyUnBibWN2VjJsdVFXNXphVVZ1WTI5a2FXNW5MMU4xWW5SNWNHVXZWSGx3WlRFdlZIbHdaUzlHYjI1MFBqNEtaVzVrYjJKcUNqSXlJREFnYjJKcUNqdzhMMEpoYzJWR2IyNTBMMGhsYkhabGRHbGpZUzFDYjJ4a0wwVnVZMjlrYVc1bkwxZHBia0Z1YzJsRmJtTnZaR2x1Wnk5VGRXSjBlWEJsTDFSNWNHVXhMMVI1Y0dVdlJtOXVkRDQrQ21WdVpHOWlhZ295TXlBd0lHOWlhZ284UEM5Q1lYTmxSbTl1ZEM5SVpXeDJaWFJwWTJFdFFtOXNaQzlGYm1OdlpHbHVaeTlYYVc1QmJuTnBSVzVqYjJScGJtY3ZVM1ZpZEhsd1pTOVVlWEJsTVM5VWVYQmxMMFp2Ym5RK1BncGxibVJ2WW1vS01qUWdNQ0J2WW1vS1BEd3ZRbUZ6WlVadmJuUXZTR1ZzZG1WMGFXTmhMVUp2YkdRdlJXNWpiMlJwYm1jdlYybHVRVzV6YVVWdVkyOWthVzVuTDFOMVluUjVjR1V2Vkhsd1pURXZWSGx3WlM5R2IyNTBQajRLWlc1a2IySnFDakkxSURBZ2IySnFDanc4TDBKaGMyVkdiMjUwTDBobGJIWmxkR2xqWVMxQ2IyeGtMMFZ1WTI5a2FXNW5MMWRwYmtGdWMybEZibU52WkdsdVp5OVRkV0owZVhCbEwxUjVjR1V4TDFSNWNHVXZSbTl1ZEQ0K0NtVnVaRzlpYWdveU5pQXdJRzlpYWdvOFBDOUNZWE5sUm05dWRDOUlaV3gyWlhScFkyRXRRbTlzWkM5RmJtTnZaR2x1Wnk5WGFXNUJibk5wUlc1amIyUnBibWN2VTNWaWRIbHdaUzlVZVhCbE1TOVVlWEJsTDBadmJuUStQZ3BsYm1Sdlltb0tNamNnTUNCdlltb0tQRHd2UW1GelpVWnZiblF2U0dWc2RtVjBhV05oTFVKdmJHUXZSVzVqYjJScGJtY3ZWMmx1UVc1emFVVnVZMjlrYVc1bkwxTjFZblI1Y0dVdlZIbHdaVEV2Vkhsd1pTOUdiMjUwUGo0S1pXNWtiMkpxQ2pJNElEQWdiMkpxQ2p3OEwwSmhjMlZHYjI1MEwwaGxiSFpsZEdsallTMUNiMnhrTDBWdVkyOWthVzVuTDFkcGJrRnVjMmxGYm1OdlpHbHVaeTlUZFdKMGVYQmxMMVI1Y0dVeEwxUjVjR1V2Um05dWRENCtDbVZ1Wkc5aWFnb3lPU0F3SUc5aWFnbzhQQzlDWVhObFJtOXVkQzlJWld4MlpYUnBZMkV0UW05c1pDOUZibU52WkdsdVp5OVhhVzVCYm5OcFJXNWpiMlJwYm1jdlUzVmlkSGx3WlM5VWVYQmxNUzlVZVhCbEwwWnZiblErUGdwbGJtUnZZbW9LTXpBZ01DQnZZbW9LUER3dlFtRnpaVVp2Ym5RdlNHVnNkbVYwYVdOaExVSnZiR1F2Ulc1amIyUnBibWN2VjJsdVFXNXphVVZ1WTI5a2FXNW5MMU4xWW5SNWNHVXZWSGx3WlRFdlZIbHdaUzlHYjI1MFBqNEtaVzVrYjJKcUNqTXhJREFnYjJKcUNqdzhMMEpoYzJWR2IyNTBMMGhsYkhabGRHbGpZUzFDYjJ4a0wwVnVZMjlrYVc1bkwxZHBia0Z1YzJsRmJtTnZaR2x1Wnk5VGRXSjBlWEJsTDFSNWNHVXhMMVI1Y0dVdlJtOXVkRDQrQ21WdVpHOWlhZ296TWlBd0lHOWlhZ284UEM5Q1lYTmxSbTl1ZEM5SVpXeDJaWFJwWTJFdFFtOXNaQzlGYm1OdlpHbHVaeTlYYVc1QmJuTnBSVzVqYjJScGJtY3ZVM1ZpZEhsd1pTOVVlWEJsTVM5VWVYQmxMMFp2Ym5RK1BncGxibVJ2WW1vS016TWdNQ0J2WW1vS1BEd3ZRbUZ6WlVadmJuUXZTR1ZzZG1WMGFXTmhMVUp2YkdRdlJXNWpiMlJwYm1jdlYybHVRVzV6YVVWdVkyOWthVzVuTDFOMVluUjVjR1V2Vkhsd1pURXZWSGx3WlM5R2IyNTBQajRLWlc1a2IySnFDak0wSURBZ2IySnFDanc4TDBKaGMyVkdiMjUwTDBobGJIWmxkR2xqWVMxQ2IyeGtMMFZ1WTI5a2FXNW5MMWRwYmtGdWMybEZibU52WkdsdVp5OVRkV0owZVhCbEwxUjVjR1V4TDFSNWNHVXZSbTl1ZEQ0K0NtVnVaRzlpYWdvek5TQXdJRzlpYWdvOFBDOUNZWE5sUm05dWRDOUlaV3gyWlhScFkyRXRRbTlzWkM5RmJtTnZaR2x1Wnk5WGFXNUJibk5wUlc1amIyUnBibWN2VTNWaWRIbHdaUzlVZVhCbE1TOVVlWEJsTDBadmJuUStQZ3BsYm1Sdlltb0tNellnTUNCdlltb0tQRHd2UW1GelpVWnZiblF2U0dWc2RtVjBhV05oTFVKdmJHUXZSVzVqYjJScGJtY3ZWMmx1UVc1emFVVnVZMjlrYVc1bkwxTjFZblI1Y0dVdlZIbHdaVEV2Vkhsd1pTOUdiMjUwUGo0S1pXNWtiMkpxQ2pNM0lEQWdiMkpxQ2p3OEwwSmhjMlZHYjI1MEwwaGxiSFpsZEdsallTMUNiMnhrTDBWdVkyOWthVzVuTDFkcGJrRnVjMmxGYm1OdlpHbHVaeTlUZFdKMGVYQmxMMVI1Y0dVeEwxUjVjR1V2Um05dWRENCtDbVZ1Wkc5aWFnb3pPQ0F3SUc5aWFnbzhQQzlDWVhObFJtOXVkQzlJWld4MlpYUnBZMkV0UW05c1pDOUZibU52WkdsdVp5OVhhVzVCYm5OcFJXNWpiMlJwYm1jdlUzVmlkSGx3WlM5VWVYQmxNUzlVZVhCbEwwWnZiblErUGdwbGJtUnZZbW9LTXprZ01DQnZZbW9LUER3dlFtRnpaVVp2Ym5RdlNHVnNkbVYwYVdOaExVSnZiR1F2Ulc1amIyUnBibWN2VjJsdVFXNXphVVZ1WTI5a2FXNW5MMU4xWW5SNWNHVXZWSGx3WlRFdlZIbHdaUzlHYjI1MFBqNEtaVzVrYjJKcUNqUTBJREFnYjJKcUNqdzhMMEpoYzJWR2IyNTBMMGhsYkhabGRHbGpZUzFDYjJ4a0wwVnVZMjlrYVc1bkwxZHBia0Z1YzJsRmJtTnZaR2x1Wnk5VGRXSjBlWEJsTDFSNWNHVXhMMVI1Y0dVdlJtOXVkRDQrQ21WdVpHOWlhZ28wTlNBd0lHOWlhZ284UEM5Q1lYTmxSbTl1ZEM5SVpXeDJaWFJwWTJFdFFtOXNaQzlGYm1OdlpHbHVaeTlYYVc1QmJuTnBSVzVqYjJScGJtY3ZVM1ZpZEhsd1pTOVVlWEJsTVM5VWVYQmxMMFp2Ym5RK1BncGxibVJ2WW1vS05EWWdNQ0J2WW1vS1BEd3ZRbUZ6WlVadmJuUXZTR1ZzZG1WMGFXTmhMVUp2YkdRdlJXNWpiMlJwYm1jdlYybHVRVzV6YVVWdVkyOWthVzVuTDFOMVluUjVjR1V2Vkhsd1pURXZWSGx3WlM5R2IyNTBQajRLWlc1a2IySnFDaklnTUNCdlltb0tQRHd2UTI5MWJuUWdNeTlMYVdSeld6UWdNQ0JTSURRd0lEQWdVaUEwTWlBd0lGSmRMMVI1Y0dVdlVHRm5aWE0rUGdwbGJtUnZZbW9LZUhKbFpnb3dJRFEzQ2pBd01EQXdNREF3TURBZ05qVTFNelVnWmlBS01EQXdNREF3TmpBNU15QXdNREF3TUNCdUlBb3dNREF3TURBNU5qRXdJREF3TURBd0lHNGdDakF3TURBd01EVTVNekFnTURBd01EQWdiaUFLTURBd01EQXdNVGN3TUNBd01EQXdNQ0J1SUFvd01EQXdNREF3TURFMUlEQXdNREF3SUc0Z0NqQXdNREF3TURZeE16Z2dNREF3TURBZ2JpQUtNREF3TURBd05qSXlOaUF3TURBd01DQnVJQW93TURBd01EQTJNekl5SURBd01EQXdJRzRnQ2pBd01EQXdNRFkwTVRVZ01EQXdNREFnYmlBS01EQXdNREF3TmpVd09DQXdNREF3TUNCdUlBb3dNREF3TURBMk5qQXlJREF3TURBd0lHNGdDakF3TURBd01EWTJPVFlnTURBd01EQWdiaUFLTURBd01EQXdOamM1TUNBd01EQXdNQ0J1SUFvd01EQXdNREEyT0RnMElEQXdNREF3SUc0Z0NqQXdNREF3TURZNU56Z2dNREF3TURBZ2JpQUtNREF3TURBd056QTNNaUF3TURBd01DQnVJQW93TURBd01EQTNNVFkySURBd01EQXdJRzRnQ2pBd01EQXdNRGN5TmpBZ01EQXdNREFnYmlBS01EQXdNREF3TnpNMU5DQXdNREF3TUNCdUlBb3dNREF3TURBM05EUTRJREF3TURBd0lHNGdDakF3TURBd01EYzFORElnTURBd01EQWdiaUFLTURBd01EQXdOell6TmlBd01EQXdNQ0J1SUFvd01EQXdNREEzTnpNd0lEQXdNREF3SUc0Z0NqQXdNREF3TURjNE1qUWdNREF3TURBZ2JpQUtNREF3TURBd056a3hPQ0F3TURBd01DQnVJQW93TURBd01EQTRNREV5SURBd01EQXdJRzRnQ2pBd01EQXdNRGd4TURZZ01EQXdNREFnYmlBS01EQXdNREF3T0RJd01DQXdNREF3TUNCdUlBb3dNREF3TURBNE1qazBJREF3TURBd0lHNGdDakF3TURBd01EZ3pPRGdnTURBd01EQWdiaUFLTURBd01EQXdPRFE0TWlBd01EQXdNQ0J1SUFvd01EQXdNREE0TlRjMklEQXdNREF3SUc0Z0NqQXdNREF3TURnMk56QWdNREF3TURBZ2JpQUtNREF3TURBd09EYzJOQ0F3TURBd01DQnVJQW93TURBd01EQTRPRFU0SURBd01EQXdJRzRnQ2pBd01EQXdNRGc1TlRJZ01EQXdNREFnYmlBS01EQXdNREF3T1RBME5pQXdNREF3TUNCdUlBb3dNREF3TURBNU1UUXdJREF3TURBd0lHNGdDakF3TURBd01Ea3lNelFnTURBd01EQWdiaUFLTURBd01EQXdOREl5T1NBd01EQXdNQ0J1SUFvd01EQXdNREF5TVRnMUlEQXdNREF3SUc0Z0NqQXdNREF3TURVM05qVWdNREF3TURBZ2JpQUtNREF3TURBd05ETTJOQ0F3TURBd01DQnVJQW93TURBd01EQTVNekk0SURBd01EQXdJRzRnQ2pBd01EQXdNRGswTWpJZ01EQXdNREFnYmlBS01EQXdNREF3T1RVeE5pQXdNREF3TUNCdUlBcDBjbUZwYkdWeUNqdzhMMGxFSUZzOE5URTNZakU1WldSak9UTTBPV0ptTkRsak9UWmtZVGxpTWpkbVptVXhaVGxoWlRFek1qYzRaV1E1TmpkbFptVTBOak0zTXpJek5ETXpaRGxsWm1NM1pXUTVZemcyWm1Ka01XWTBaVFJoTldRM1pqRXlPVGRpTVRoa016TTRNRGMyTW1FNE1qZzJaV0U1TmpGaVpqSm1ZV05sTlRZd1lqWTNPVGN5TlRNNFlXVStQRFV4TjJJeE9XVmtZemt6TkRsaVpqUTVZemsyWkdFNVlqSTNabVpsTVdVNVlXVXhNekkzT0dWa09UWTNaV1psTkRZek56TXlNelF6TTJRNVpXWmpOMlZrT1dNNE5tWmlaREZtTkdVMFlUVmtOMll4TWprM1lqRTRaRE16T0RBM05qSmhPREk0Tm1WaE9UWXhZbVl5Wm1GalpUVTJNR0kyTnprM01qVXpPR0ZsUGwwdlNXNW1ieUF6SURBZ1VpOVNiMjkwSURFZ01DQlNMMU5wZW1VZ05EYytQZ29sYVZSbGVIUXRRMjl5WlMwNExqQXVOUXB6ZEdGeWRIaHlaV1lLT1RZM05Rb2xKVVZQUmdvPQ=="
+    },
+    {
+      "resourceType": "Practitioner",
+      "id": "sender",
+      "identifier": [
+        {
+          "system": "https://fhir.infoway-inforoute.ca/NamingSystem/ca-bc-license-physician",
+          "value": "001111"
+        }
+      ]
+    },
+    {
+      "resourceType": "Practitioner",
+      "id": "recipient",
+      "identifier": [
+        {
+          "system": "https://fhir.infoway-inforoute.ca/NamingSystem/ca-bc-license-physician",
+          "value": "002222"
+        }
+      ]
+    }
+  ],
+  "status": "not-done",
+  "priority": "routine",
+  "subject": {
+    "reference": "Patient/9d789b92-61d3-4724-b253-90277e51b33e"
+  },
+  "recipient": [
+    {
+      "reference": "#recipient"
+    }
+  ],
+  "sender": {
+    "reference": "#sender"
+  },
+  "payload": [
+    {
+      "contentReference": {
+        "reference": "#9d789b92-61d3-4724-b253-90277e51b33e"
+      }
+    },
+    {
+      "contentReference": {
+        "reference": "#PatientSummary-PDF-5"
+      }
+    }
+  ]
+}

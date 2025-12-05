@@ -1,0 +1,786 @@
+<CapabilityStatement xmlns="http://hl7.org/fhir">
+    <status value="active"></status>
+    <date value="2025-02-27T16:54:13+00:00"></date>
+    <publisher value="WELL Health Technologies Corp"></publisher>
+    <kind value="instance"></kind>
+    <software>
+        <name value="HAPI FHIR Server"></name>
+        <version value="5.1.0"></version>
+    </software>
+    <implementation>
+        <description value="HAPI FHIR"></description>
+        <url value="https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic"></url>
+    </implementation>
+    <fhirVersion value="4.0.1"></fhirVersion>
+    <format value="application/fhir+xml"></format>
+    <format value="application/fhir+json"></format>
+    <rest>
+        <mode value="server"></mode>
+        <security>
+            <extension url="http://fhir-registry.smarthealthit.org/StructureDefinition/oauth-uris">
+                <extension url="authorize">
+                    <valueUri
+                            value="https://wellhealth.oktapreview.com/oauth2/aus1trldvwYSoOtK01d7/v1/authorize"></valueUri>
+                </extension>
+                <extension url="token">
+                    <valueUri
+                            value="https://wellhealth.oktapreview.com/oauth2/aus1trldvwYSoOtK01d7/v1/token"></valueUri>
+                </extension>
+                <extension url="introspect">
+                    <valueUri
+                            value="https://wellhealth.oktapreview.com/oauth2/aus1trldvwYSoOtK01d7/v1/introspect"></valueUri>
+                </extension>
+            </extension>
+            <service>
+                <coding>
+                    <system value="http://hl7.org/fhir/restful-security-service"></system>
+                    <code value="SMART-on-FHIR"></code>
+                </coding>
+                <text value="OAuth2 using SMART-on-FHIR profile"></text>
+            </service>
+        </security>
+        <resource>
+            <type value="AllergyIntolerance"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/AllergyIntolerance"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+            <searchParam>
+                <name value="clinical-status"></name>
+                <type value="token"></type>
+                <documentation value="active | inactive | resolved"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="guid"></name>
+                <type value="string"></type>
+            </searchParam>
+            <searchParam>
+                <name value="patient"></name>
+                <type value="reference"></type>
+                <documentation value="Who the sensitivity is for"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="recorder"></name>
+                <type value="reference"></type>
+                <documentation value="Who recorded the sensitivity"></documentation>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="Appointment"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Appointment"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="update"></code>
+            </interaction>
+            <interaction>
+                <code value="delete"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+            <searchParam>
+                <name value="appointment-type"></name>
+                <type value="string"></type>
+                <documentation
+                        value="The style of appointment or patient that has been booked in the slot (not service type)"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="date"></name>
+                <type value="date"></type>
+                <documentation value="Appointment date/time."></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="patient"></name>
+                <type value="reference"></type>
+                <documentation value="One of the individuals of the appointment is this patient"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="practitioner"></name>
+                <type value="reference"></type>
+                <documentation value="One of the individuals of the appointment is this practitioner"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="program"></name>
+                <type value="number"></type>
+            </searchParam>
+            <searchParam>
+                <name value="status"></name>
+                <type value="string"></type>
+                <documentation value="The overall status of the appointment"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="useGMT"></name>
+                <type value="string"></type>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="Basic"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Basic"></profile>
+            <interaction>
+                <code value="update"></code>
+            </interaction>
+            <interaction>
+                <code value="delete"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+            <searchParam>
+                <name value="code"></name>
+                <type value="string"></type>
+                <documentation value="Kind of Resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="extension"></name>
+                <type value="string"></type>
+            </searchParam>
+            <searchParam>
+                <name value="extension"></name>
+                <type value="string"></type>
+            </searchParam>
+            <searchParam>
+                <name value="patient"></name>
+                <type value="reference"></type>
+                <documentation value="Identifies the focus of this resource"></documentation>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="Condition"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Condition"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+            <searchParam>
+                <name value="patient"></name>
+                <type value="reference"></type>
+                <documentation value="Who has the condition?"></documentation>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="DiagnosticReport"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/DiagnosticReport"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="patient"></name>
+                <type value="reference"></type>
+                <documentation value="The subject of the report if a patient"></documentation>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="DocumentReference"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/DocumentReference"></profile>
+            <interaction>
+                <code value="update"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="category"></name>
+                <type value="string"></type>
+                <documentation value="Categorization of document"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+            <searchParam>
+                <name value="author"></name>
+                <type value="reference"></type>
+                <documentation value="Who and/or what authored the document"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="guid"></name>
+                <type value="string"></type>
+            </searchParam>
+            <searchParam>
+                <name value="issueCodes"></name>
+                <type value="string"></type>
+            </searchParam>
+            <searchParam>
+                <name value="patient"></name>
+                <type value="reference"></type>
+                <documentation value="Who/what is the subject of the document"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="program-id"></name>
+                <type value="reference"></type>
+            </searchParam>
+            <searchParam>
+                <name value="status"></name>
+                <type value="string"></type>
+                <documentation value="current | superseded | entered-in-error"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="type"></name>
+                <type value="token"></type>
+                <documentation value="Kind of document (LOINC if possible)"></documentation>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="Group"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Group"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+            <searchParam>
+                <name value="provider-no"></name>
+                <type value="reference"></type>
+            </searchParam>
+            <searchParam>
+                <name value="type"></name>
+                <type value="string"></type>
+                <documentation value="The type of resources the group contains"></documentation>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="Immunization"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Immunization"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="patient"></name>
+                <type value="reference"></type>
+                <documentation value="The patient for the vaccination record"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="Invoice"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Invoice"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="update"></code>
+            </interaction>
+            <interaction>
+                <code value="delete"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+            <searchParam>
+                <name value="participant"></name>
+                <type value="reference"></type>
+                <documentation value="Individual who was involved"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="subject"></name>
+                <type value="reference"></type>
+                <documentation value="Recipient(s) of goods and services"></documentation>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="Location"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Location"></profile>
+            <interaction>
+                <code value="update"></code>
+            </interaction>
+            <interaction>
+                <code value="delete"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="type"></name>
+                <type value="token"></type>
+                <documentation value="A code for the type of location"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="Medication"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Medication"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+        </resource>
+        <resource>
+            <type value="MedicationRequest"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/MedicationRequest"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="update"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="patient"></name>
+                <type value="reference"></type>
+                <documentation value="Returns prescriptions for a specific patient"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="guid"></name>
+                <type value="string"></type>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="MedicationStatement"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/MedicationStatement"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="patient"></name>
+                <type value="reference"></type>
+                <documentation value="Returns statements for a specific patient."></documentation>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="Observation"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Observation"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="category"></name>
+                <type value="string"></type>
+                <documentation value="The classification of the type of observation"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="patient"></name>
+                <type value="reference"></type>
+                <documentation value="The subject that the observation is about (if patient)"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="code"></name>
+                <type value="string"></type>
+                <documentation value="The code of the observation type"></documentation>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="OperationDefinition"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/OperationDefinition"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+        </resource>
+        <resource>
+            <type value="Organization"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Organization"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+        </resource>
+        <resource>
+            <type value="Patient"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Patient"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="update"></code>
+            </interaction>
+            <interaction>
+                <code value="delete"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+            <searchParam>
+                <name value="active"></name>
+                <type value="string"></type>
+                <documentation value="Whether the patient record is active"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="address"></name>
+                <type value="string"></type>
+                <documentation
+                        value="A server defined search that may match any of the string fields in the Address, including line, city, district, state, country, postalCode, and/or text"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="address-city"></name>
+                <type value="string"></type>
+                <documentation value="A city specified in an address"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="address-postalcode"></name>
+                <type value="string"></type>
+                <documentation value="A postalCode specified in an address"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="address-state"></name>
+                <type value="string"></type>
+                <documentation value="A state specified in an address"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="alias"></name>
+                <type value="string"></type>
+            </searchParam>
+            <searchParam>
+                <name value="birthdate"></name>
+                <type value="date"></type>
+                <documentation value="The patient's date of birth"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="email"></name>
+                <type value="string"></type>
+                <documentation value="A value in an email contact"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="family"></name>
+                <type value="string"></type>
+                <documentation value="A portion of the family name of the patient"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="gender"></name>
+                <type value="string"></type>
+                <documentation value="Gender of the patient"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="given"></name>
+                <type value="string"></type>
+                <documentation value="A portion of the given name of the patient"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="identifier"></name>
+                <type value="token"></type>
+                <documentation value="A patient identifier"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="name"></name>
+                <type value="string"></type>
+                <documentation
+                        value="A server defined search that may match any of the string fields in the HumanName, including family, give, prefix, suffix, suffix, and/or text"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="phone"></name>
+                <type value="string"></type>
+                <documentation value="A value in a phone contact"></documentation>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="Practitioner"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Practitioner"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="update"></code>
+            </interaction>
+            <interaction>
+                <code value="delete"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+            <searchParam>
+                <name value="active"></name>
+                <type value="string"></type>
+                <documentation value="Whether the practitioner record is active"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="document"></name>
+                <type value="number"></type>
+            </searchParam>
+            <searchParam>
+                <name value="identifier"></name>
+                <type value="token"></type>
+                <documentation value="A practitioner's Identifier"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="specialist"></name>
+                <type value="string"></type>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="Procedure"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Procedure"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+            <searchParam>
+                <name value="patient"></name>
+                <type value="reference"></type>
+                <documentation value="Search by subject - a patient"></documentation>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="Schedule"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Schedule"></profile>
+        </resource>
+        <resource>
+            <type value="Subscription"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Subscription"></profile>
+            <interaction>
+                <code value="update"></code>
+            </interaction>
+            <interaction>
+                <code value="delete"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+        </resource>
+        <resource>
+            <type value="Task"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/Task"></profile>
+            <interaction>
+                <code value="read"></code>
+            </interaction>
+            <interaction>
+                <code value="update"></code>
+            </interaction>
+            <interaction>
+                <code value="delete"></code>
+            </interaction>
+            <interaction>
+                <code value="create"></code>
+            </interaction>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchInclude value="Task:owner"></searchInclude>
+            <searchInclude value="Task:requester"></searchInclude>
+            <searchParam>
+                <name value="_id"></name>
+                <type value="string"></type>
+                <documentation value="The ID of the resource"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="_lastUpdated"></name>
+                <type value="date"></type>
+            </searchParam>
+            <searchParam>
+                <name value="owner"></name>
+                <type value="reference"></type>
+                <documentation value="Search by task owner"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="patient"></name>
+                <type value="reference"></type>
+                <documentation value="Search by patient"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="period"></name>
+                <type value="date"></type>
+                <documentation value="Search by period Task is/was underway"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="priority"></name>
+                <type value="token"></type>
+                <documentation value="Search by task priority"></documentation>
+            </searchParam>
+        </resource>
+        <resource>
+            <type value="ValueSet"></type>
+            <profile value="http://hl7.org/fhir/StructureDefinition/ValueSet"></profile>
+            <interaction>
+                <code value="search-type"></code>
+            </interaction>
+            <searchParam>
+                <name value="url"></name>
+                <type value="string"></type>
+                <documentation value="The uri that identifies the value set"></documentation>
+            </searchParam>
+            <searchParam>
+                <name value="id"></name>
+                <type value="string"></type>
+            </searchParam>
+        </resource>
+        <operation>
+            <name value="createChart"></name>
+            <definition
+                    value="https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/OperationDefinition/Patient--createChart"></definition>
+        </operation>
+        <operation>
+            <name value="summary"></name>
+            <definition
+                    value="https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/OperationDefinition/Patient--summary"></definition>
+        </operation>
+        <operation>
+            <name value="summary"></name>
+            <definition
+                    value="https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/OperationDefinition/Patient-i-summary"></definition>
+        </operation>
+        <operation>
+            <name value="getByHin"></name>
+            <definition
+                    value="https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/OperationDefinition/Patient--getByHin"></definition>
+        </operation>
+        <operation>
+            <name value="getTemplate"></name>
+            <definition
+                    value="https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/OperationDefinition/Schedule--getTemplate"></definition>
+        </operation>
+        <operation>
+            <name value="addConsentType"></name>
+            <definition
+                    value="https://apps-health.kai-oscar.com/kaiemr/api/fhir/r4/clinic/OperationDefinition/ValueSet--addConsentType"></definition>
+        </operation>
+    </rest>
+</CapabilityStatement>
